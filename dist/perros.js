@@ -66,7 +66,9 @@ vec3 nrmDe(float f){return texelFetch(nrmTex,celda(f),0).xyz*(255./127.)-128./12
  material.customProgramCacheKey=()=>'perro-vat-2'
  return material
 }
-export const anticipoPerro=()=>new T.InstancedMesh(new T.BufferGeometry(),pelo(new T.Texture(),null,null,1,0),1)
+const mancha=mapa=>new T.MeshBasicMaterial({color:0x0c0a08,alphaMap:mapa,transparent:true,opacity:.55,
+ depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
+export const anticipoPerro=()=>[pelo(new T.Texture(),null,null,1,0),mancha(new T.Texture())].map(m=>new T.InstancedMesh(new T.BufferGeometry(),m,1))
 let modelo=null,cargando=false
 async function cargar(){
  const buf=await bytes('perro',AbortSignal.timeout(10000)),dv=new DataView(buf),n=dv.getUint32(4,true)
@@ -170,8 +172,7 @@ export function perros(){
   }
   const mapa=new T.DataTexture(alfa,d,d);mapa.needsUpdate=true;mapa.magFilter=mapa.minFilter=T.LinearFilter
   const disco=new T.PlaneGeometry(1,1).rotateX(-PI/2)
-  sombras=new T.InstancedMesh(disco,new T.MeshBasicMaterial({color:0x0c0a08,alphaMap:mapa,transparent:true,opacity:.55,
-   depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),MAX+escenas.length)
+  sombras=new T.InstancedMesh(disco,mancha(mapa),MAX+escenas.length)
   sombras.instanceMatrix.setUsage(T.DynamicDrawUsage);sombras.count=0;sombras.boundingSphere=new T.Sphere()
   sombras.userData.anticiparMateriales=true
   sombras.renderOrder=1;sombras.userData.sinPiso=sombras.userData.perros=true;scene.add(sombras)
