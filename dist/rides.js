@@ -549,7 +549,11 @@ function build(spec,paint,buildId){
  root.userData.montura={clave:real?spec.malla:spec.forma+spec.tipo,moto,sillin:[0,saddle,sz],punoDer:puño,punoIzq:[-puño[0],puño[1],puño[2]],ejePuno:[.93,-.03,.36],
   ...moto?{pies:real?[crank[1]+.02,crank[2]]:[.352,.04],pieX:real?px+.015:.182}:B?{biela:B.eje,largoBiela:B.largo,pedalX:B.pedales[0],pedalIzq:B.pedales[1],altoPedal:B.alto}:{biela:[crank[1],crank[2]],largoBiela:.148,pedalX:px,altoPedal:.013},...moto?null:{tronco:city?12:28}}
  if(B)root.userData.girarBielas=angulo=>girarBielas(root,spec.malla,angulo)
- root.userData.articular=(r,peso,apoyo,alzar)=>articular(tramos,r,peso,apoyo,alzar)
+ root.userData.articular=(r,peso,apoyo,alzar)=>{
+  root.userData.soltura=peso
+  // La figura se tiende ella sola (pilotosTrafico.js).
+  if(!peso||root.userData.jinete!=='figura')articular(tramos,r,peso,apoyo,alzar)
+ }
  Object.assign(root.userData,{ride:true,build:buildId,wheels,rider,pedalear,real:real?spec.malla:null})
  // Su sombra se dibuja en cada cuadro con los demás actores (sombras.js). El
  // mapa de la ciudad sólo se renueva cada 8 m: allí quedaría una copia atrasada.
@@ -586,7 +590,7 @@ export function pose(q){if(q?.ride){
  q.inclinacionVial=q.obj.rotation.x
  mostrarPiloto(q)
  // Escondido no hace falta moverle las piernas.
- if(!q.jinete)q.obj.userData.pedalear?.(q.obj.userData.wheels[0].rotation.x*PEDALEO)
+ if(!q.jinete&&!q.horneado)q.obj.userData.pedalear?.(q.obj.userData.wheels[0].rotation.x*PEDALEO)
 }}
 // Al dejar una montura del tráfico se puede volver a subir mientras siga
 // en el sector visible. Fuera de él se reutiliza su modelo en la flota.
@@ -648,6 +652,15 @@ export function monturaAjena(id){
  return q
 }
 export function quitarMonturaAjena(q){const i=ajenas.indexOf(q);if(i>=0)ajenas.splice(i,1);scene.remove(q.obj)}
+
+// La gente de verdad sobre esas monturas se pide ya entrado al juego. Si la red falla, se insiste cada 20 s.
+let gente=null,pidiendo=false,espera=0
+export function pintarPilotos(ligeros,camara,dt,telefono){
+ if(gente){gente.pintar(camara,dt);return}
+ if(pidiendo||(espera-=dt)>0)return
+ pidiendo=true
+ import('./pilotosTrafico.js').then(m=>m.pilotosTrafico({T,scene,ligeros,telefono})).then(r=>{gente=r},e=>{console.warn('Pilotos del tráfico',e);espera=20}).finally(()=>{pidiendo=false})
+}
 
 // Pilotos independientes. Comparten los acabados, nunca los huesos o
 // la posición de las bicicletas y motos que puede tomar el jugador.

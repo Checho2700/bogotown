@@ -181,6 +181,15 @@ export function motorista(e,b,{quieto=false}={}){
  }
  return P
 }
+// Quien cayó de la bicicleta o la moto: la cadera donde iba, el cuerpo flojo, brazos adelante y piernas a medio estirar. El giro hasta
+// el piso lo pone rodantes.js.
+export function tendido(e,b){
+ const P=new Pose(e),[,sy,sz]=b.sillin,A=e.alto,centro=resta(e.rep[0],[0,e.rep[11][1],e.rep[11][2]]),c=[0,sy+.085*A,sz-.02]
+ tronco(P,suma(c,girar(rx(-.1),[0,centro[1],centro[2]])),.1,.3,{vuelta:.15,cabeza:.25,mira:.2})
+ for(const h of [5,8]){const u=e.rep[h][0]>0?1:-1,o=suma(P.J[2],girar(P.R[2],resta(e.rep[h],e.rep[2])));manoLibre(P,h,suma(o,[-u*.03,-.2*A,-(u>0?.38:.3)*A]),[u*.25,-1,.3],[0,-.2,-1],[-u,.3,0])}
+ for(const h of [11,14]){const u=e.rep[h][0]>0?1:-1;pie(P,h,[u*.12,c[1]-(u>0?.74:.62)*A,c[2]-(u>0?.12:.34)*A],.5,.15,[u*.15,0,-1])}
+ return P
+}
 // El niño que va en la silla: sentado, piernas adelante y manos en la barra.
 export function sentado(e,s,k,f){
  const P=new Pose(e),t=2*PI*f,esc=v=>v.map(x=>x/k),A=esc(s.asiento),M=s.manos&&esc(s.manos)

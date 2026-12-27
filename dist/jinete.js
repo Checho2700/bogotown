@@ -9,8 +9,9 @@ export const LADEO={bici:.12,moto:.07}
 // Vueltas del pedal por vuelta de la rueda (rides.js mueve las bielas con la misma).
 export const PEDALEO=-.48
 
-// El piloto simple de rides.js sólo se ve si nadie se sentó en su lugar (q.jinete, de accion.js y multijugador.js).
-export function mostrarPiloto(q){const d=q.obj.userData;d.jinete=!!q.jinete;d.rider.visible=!!q.tomado&&!q.jinete}
+// El piloto simple de rides.js sólo se ve si nadie se sentó en su lugar: q.jinete es un personaje completo (accion.js y
+// multijugador.js) y q.horneado, una figura de pilotosTrafico.js.
+export function mostrarPiloto(q){const d=q.obj.userData;d.jinete=q.jinete?true:q.horneado?'figura':false;d.rider.visible=!!q.tomado&&!d.jinete}
 export function sentar(q,si){if(!!q.jinete!==si){q.jinete=si;mostrarPiloto(q);if(!si)q.obj.userData.girarBielas?.()}}
 
 // `g` es el personaje en reposo, sin mover; `poses` es de su modelo.

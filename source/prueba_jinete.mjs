@@ -11,7 +11,7 @@ import {sentar} from '../dist/jinete.js'
 import {prepararAutos} from '../dist/autosReales.js'
 const dist=new URL('../dist/',import.meta.url),{PI,hypot,cos,sin}=Math
 globalThis.self=globalThis
-globalThis.createImageBitmap=async()=>({width:128,height:128})
+globalThis.createImageBitmap=async()=>({width:128,height:128,close(){}})
 globalThis.document={createElement:()=>({getContext:()=>({fillRect(){},fillText(){}})})}
 globalThis.fetch=async url=>new Response(await readFile(new URL(url,dist)))
 await prepararAutos()
@@ -21,7 +21,7 @@ const texto=(await readFile(new URL('rides.js',dist),'utf8'))
  .replace(/from '\.\/([\w.]+)'/g,(_,n)=>`from '${new URL(n,dist).href}'`)
 const ruta=join(tmpdir(),'jinete-'+process.pid+'.mjs')
 await writeFile(ruta,texto)
-const {createRides,pose,scene}=await import(pathToFileURL(ruta).href).finally(()=>unlink(ruta))
+const {createRides,pilotos,pose,scene}=await import(pathToFileURL(ruta).href).finally(()=>unlink(ruta))
 const flota=createRides(),clones=new Map()
 const q0=flota[0],av=protagonista(T,scene,{persona:'hombre20'})
 const simple=q=>q.obj.userData.rider.visible
@@ -84,3 +84,36 @@ assert.ok(av.raiz.getObjectByName('Contacto').visible)
 const q=flota[1];q.tomado=true;pose(q);let t=performance.now()
 for(let i=0;i<4000;i++){q.obj.userData.wheels[0].rotation.x-=.05;av.montar(.016,q,5)}
 console.log({monturas:clones.size,peorMano:+peorMano.toFixed(4),peorPie:+peorPie.toFixed(4),msPorCuadro:+((performance.now()-t)/4000).toFixed(4)})
+
+// ---- El tráfico: figuras livianas (calle/trafico.bin) sobre las mismas anclas, sin ningún niño.
+{
+ const {gunzipSync}=await import('node:zlib'),{pilotosTrafico}=await import('../dist/pilotosTrafico.js'),{PILOTOS}=await import('./personas/ciclovia_figuras.mjs')
+ const crudo=await readFile(new URL('calle/trafico.bin',dist)),b=gunzipSync(crudo)
+ assert.ok(crudo.length<700*1024,'trafico.bin pesa '+crudo.length)
+ for(const f of PILOTOS)assert.ok(!f.nino&&!/ni[nñ][oa]/.test(f.cabeza+f.cuerpo),'Entre carros no van niños: '+f.clave)
+ for(const movil of [false,true]){
+  const ligeros=pilotos(movil),camara=new T.PerspectiveCamera(),r=await pilotosTrafico({T,scene:new T.Scene(),ligeros,telefono:movil,traer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length)})
+  assert.ok(r.figuras.every(f=>!f.nino)&&r.filas.every(m=>m.every(Number.isFinite)))
+  ligeros.forEach((q,i)=>{Object.assign(q,{activo:true,marcha:5,x:(i%4)*3,z:-4-(i>>2)*9,a:.3});q.obj.visible=true;pose(q)})
+  assert.ok(ligeros.every(simple),'mientras llega se ve el simple')
+  for(let k=0;k<9;k++){r.pintar(camara,.05);if(k<8)assert.ok(ligeros.every(simple))}
+  const dibujados=()=>r.mallas.reduce((n,m)=>n+(m.visible?m.count:0),0)
+  assert.ok(ligeros.every(q=>!simple(q)&&q.obj.userData.jinete==='figura'));assert.equal(dibujados(),ligeros.length)
+  assert.ok(r.mallas.length===2&&r.mallas[0].material===r.mallas[1].material)
+  for(const [q,s] of r.estados)assert.ok(q.tipo==='bike'||r.figuras.includes(s.f)&&PILOTOS.find(f=>f.clave===s.f.clave).casco==='moto',q.modelo+' sin casco')
+  assert.ok(new Set([...r.estados.values()].map(s=>s.f.clave)).size>=(movil?6:9),'variados')
+  // La figura va donde va la moto y la sigue en la caída, tendida, sin que vuelva el simple.
+  const q=ligeros.find(q=>q.tipo==='moto'),k=[...r.mallas].map(m=>m.count)
+  q.vuelco={};q.obj.userData.rider.position.set(.4,-.5,0);q.obj.userData.rider.rotation.z=1.5;q.obj.userData.articular({salida:1},1,0,0);r.pintar(camara,.05)
+  const base=r.estados.get(q).f.sec[q.obj.userData.montura.clave],hay=r.mallas.some(m=>Array.from({length:m.count},(_,i)=>i).some(i=>m.geometry.attributes.gestoC.getY(i)===base+2&&m.geometry.attributes.gestoC.getZ(i)===1))
+  assert.ok(hay&&!simple(q),'tendido');q.obj.userData.articular({salida:1},0,0,0);q.obj.userData.rider.position.set(0,0,0);q.obj.userData.rider.rotation.z=0;q.vuelco=null
+  // Se detiene: pie en el piso y un solo ladeo.
+  q.marcha=0;pose(q);for(let i=0;i<30;i++)r.pintar(camara,.05);assert.ok(Math.abs(q.obj.rotation.z-.07)<1e-6)
+  // Le quitan la moto: sale de la lista y su figura se va.
+  ligeros.splice(ligeros.indexOf(q),1);q.activo=false;q.tomado=true;r.pintar(camara,.05)
+  assert.ok(!q.horneado&&dibujados()===ligeros.length&&simple(q));sentar(q,true);assert.ok(!simple(q))
+  const t=performance.now();for(let i=0;i<500;i++)r.pintar(camara,.016)
+  console.log(movil?'celular':'computador',{pilotos:ligeros.length+1,poses:r.filas.length,ms:+((performance.now()-t)/500).toFixed(4),triangulosCerca:r.mallas[0].geometry.index.count/3,lejos:r.mallas[1].geometry.index.count/3})
+ }
+ let simples=0;q0.obj.userData.rider.traverse(o=>{if(o.isMesh)simples+=o.geometry.index.count/3});console.log({KB:crudo.length>>10,triangulosDelSimple:simples})
+}
