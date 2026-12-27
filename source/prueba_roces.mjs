@@ -97,7 +97,11 @@ test('el golpe dice dónde fue y contra qué',()=>{
 })
 test('los restos se apagan solos y no crean objetos por cuadro',async()=>{
  const T=await import('../dist/three.module.min.js'),{crearRestos}=await import('../dist/restosChoque.js')
- const scene=new T.Scene(),r=crearRestos(T,scene)
+ const humo=(T,scene)=>{
+  const m=new T.Mesh();scene.add(m);let t=0
+  return {emitir(){t=2.2;m.visible=true},animar(dt){m.visible=(t-=dt)>0}}
+ }
+ const scene=new T.Scene(),r=crearRestos(T,scene,humo)
  const p={x:0,z:0}
  r.mover(dt,p);assert.equal(r.nube.visible,false)
  r.soltar({x:4,z:5,nx:1,nz:0,auto:true},1,9)

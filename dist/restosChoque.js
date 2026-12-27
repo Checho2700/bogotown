@@ -1,10 +1,10 @@
 // Chispas o cascotes en el punto del choque, con polvo, para que se vea contra
 // qué fue. La cámara va detrás: tienen que asomar por encima del capó.
 // Una sola nube de puntos para todos los golpes, sin objetos nuevos por cuadro.
-import {humoCompartido} from './desgaste.js'
 const {sin,cos,min,max,PI}=Math
 const total=96,vida=.95,lejos=-1e4
-export function crearRestos(T,scene){
+// humo: humoCompartido de desgaste.js.
+export function crearRestos(T,scene,humo){
  const lugar=new T.BufferAttribute(new Float32Array(total*3).fill(lejos),3).setUsage(T.DynamicDrawUsage)
  const color=new T.BufferAttribute(new Float32Array(total*3),3).setUsage(T.DynamicDrawUsage)
  const vel=new Float32Array(total*3),edad=new Float32Array(total).fill(vida),piso=new Float32Array(total),peso=new Float32Array(total)
@@ -20,11 +20,11 @@ export function crearRestos(T,scene){
   // g: {x,z,nx,nz,auto}, con la normal hacia el carro que se maneja.
   soltar(g,y,fuerza){
    const n=min(32,8+Math.round(fuerza*2))
-   polvo??=humoCompartido(T,scene)
-   for(let k=0,m=min(9,3+Math.round(fuerza*.5));k<m;k++){
+   polvo??=humo(T,scene)
+   for(let k=0,m=min(14,5+Math.round(fuerza*.8));k<m;k++){
     const s=++serie*2.39996
-    punto.set(g.x+g.nx*.1-g.nz*.55*sin(s),y+.15+.45*Math.random(),g.z+g.nz*.1+g.nx*.55*sin(s))
-    polvo.emitir(nube,punto,g.auto?.3:.12,s)
+    punto.set(g.x+g.nx*.1-g.nz*.55*sin(s),y+.3+.8*Math.random(),g.z+g.nz*.1+g.nx*.55*sin(s))
+    polvo.emitir(nube,punto,g.auto?.55:.3,s)
    }
    resta=2.6
    for(let k=0;k<n;k++){
