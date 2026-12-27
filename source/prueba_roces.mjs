@@ -80,3 +80,27 @@ test('el roce no gasta el cuadro',()=>{
  for(let i=0;i<120;i++){consultas=0;andar(1);peor=Math.max(peor,consultas)}
  assert.ok(peor<260,'consultas por paso: '+peor)
 })
+test('el golpe dice dónde fue y contra qué',()=>{
+ {
+  const {p,andar,poner}=calle(muro)
+  poner(-1,0,.5,12);p.puntoGolpe=null
+  while(!p.puntoGolpe)andar(1)
+  assert.ok(abs(p.puntoGolpe.x-2)<.2,'en el muro: '+p.puntoGolpe.x)
+  assert.ok(p.puntoGolpe.nx<-.95);assert.equal(p.puntoGolpe.auto,false)
+ }
+ const auto={x:.3,z:-8,a:0}
+ const {p,andar,poner}=calle(()=>0,false,{cars:[auto]})
+ poner(0,0,0,10);p.puntoGolpe=null
+ while(!p.puntoGolpe)andar(1)
+ assert.equal(p.puntoGolpe.auto,true)
+ assert.ok(abs(p.puntoGolpe.z-(p.z-2.27))<.3,'en la trompa');assert.ok(p.puntoGolpe.nz>.95)
+})
+test('los restos se apagan solos y no crean objetos por cuadro',async()=>{
+ const T=await import('../dist/three.module.min.js'),{crearRestos}=await import('../dist/restosChoque.js')
+ const scene=new T.Scene(),r=crearRestos(T,scene)
+ r.mover(dt);assert.equal(r.nube.visible,false)
+ r.soltar({x:4,z:5,nx:1,nz:0,auto:true},1,9)
+ assert.equal(r.nube.visible,true)
+ for(let i=0;i<60;i++)r.mover(dt)
+ assert.equal(r.nube.visible,false);assert.equal(scene.children.length,1)
+})
