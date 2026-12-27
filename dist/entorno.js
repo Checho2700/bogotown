@@ -9,7 +9,7 @@ import {aireSimpleGLSL,luzAire} from './atmosfera.js'
 import {esMovil} from './moviles.js'
 import {luzReflejo} from './luzDelDia.js'
 import {lejana,uniformsLejana,solLejanoGLSL} from './sombraLejana.js'
-import {soltarAlSubir,desplegar} from './soltar.js'
+import {soltarAlSubir,desplegar,vidrioMedido} from './soltar.js'
 import {cota} from './soloProfundidad.js'
 import {brillo} from './brillo.js'
 
@@ -272,6 +272,7 @@ export function entorno(T,scene,copia,camera,mats,planos,ligero,multiple=false,r
    // Usar los límites de la malla de vidrio. El suelo suele extender la
    // caja de toda la tesela 256 m, aunque las ventanas cubran sólo un lado.
    planos.agregar(o,g.boundingBox.clone().applyMatrix4(o.matrixWorld))
+   vidrioMedido(g)
    hojas.push(o)
   })
   if(hojas.length)fachadas.set(raiz,hojas)

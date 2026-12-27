@@ -1562,7 +1562,7 @@ function* construir(t,d,n,locales,g,prepararProgramas,cortar,calle,catalogo){
   const propia=Batch.grupoDe?.get(o)===g
   yield* empacar(T,o,4096,propia);soltarMalla(T,o,propia)
   // Con la pantalla de carga puesta, derecho a su búfer definitivo: por tramos quedaba dos veces en la GPU hasta el primer cuadro.
-  if(propia)scene.userData.entregarGeometria?.(o.geometry)
+  if(propia&&o.geometry.attributes.position.count>2048)scene.userData.entregarGeometria?.(o.geometry)
  }
  // En computador, después de que la copia de los espejos leyó: subir y plegar por turnos.
  if(!telefono)for(const o of g.children)if(o.isMesh&&!o.isInstancedMesh&&!o.userData.geometriaCompartida&&Batch.grupoDe?.get(o)===g)plegarAlSubir(T,o)

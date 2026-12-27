@@ -158,6 +158,17 @@ for(const f of ['edificiosFoto.js','iluminacion.js'])assert.ok(!/fetch\([^)]*Abo
   soltarMalla(T,o);for(const q of [N,C.data,g.attributes.position,g.attributes.uv,g.index])q.onUploadCallback()
   assert.equal(N.array.length+C.data.array.length,0);assert.equal(N.count,n);assert.equal(g.attributes.position.array.length,espejo?n*3:0);assert.equal(g.index.count,30)
  }
+ // La posición de un vidrio espera a que se midan sus paños, haya subido antes o después.
+ {
+  const {vidrioMedido}=await import('../dist/soltar.js')
+  for(const antes of [true,false]){
+   const g=new T.BufferGeometry(),pos=p.slice();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(new T.BufferAttribute(new Uint32Array(6000),1))
+   soltarMalla(T,{geometry:g,material:{userData:{espejo:true}}},true);const q=g.attributes.position
+   if(antes)q.onUploadCallback();assert.equal(pos.length,n*3,'sin medir no se suelta')
+   vidrioMedido(g);if(!antes){assert.equal(pos.length,n*3);q.onUploadCallback()}
+   assert.deepEqual([pos.length,q.array.length,g.index.array.length],[0,0,6000])
+  }
+ }
  // De una malla propia los arreglos se devuelven ya; no el índice (encuadre.js lo recorta) ni el que leen las briznas.
  for(const enUso of [false,true]){
   const g=new T.BufferGeometry(),pos=p.slice(),normal=nor.slice(),color=col.slice(),indice=new Uint32Array(6000)
