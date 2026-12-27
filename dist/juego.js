@@ -1026,16 +1026,22 @@ for(let [id,code] of [['go','KeyW'],['back','KeyS']]){
 }
 addEventListener('contextmenu',e=>e.preventDefault())
 const map=$('#map').getContext('2d')
-let base=document.createElement('canvas');base.width=1400;base.height=1640
-let ctx=base.getContext('2d')
-ctx.translate(700,1270);ctx.scale(4,4);ctx.clearRect(-175,-320,350,420)
-for(let [id,lo,hi,ring] of data[0]){
- ctx.beginPath();for(let [x,z] of ring)ctx.lineTo(x,z)
- ctx.fillStyle=lo?'#3d505b':'#354954';ctx.fill();ctx.strokeStyle='#192b33';ctx.lineWidth=.65;ctx.stroke()
-}
-for(let [street,path] of roads){
- ctx.lineWidth=street.includes('15')?10:6.7;ctx.strokeStyle='#8098a3';ctx.lineCap='round'
- ctx.beginPath();for(let [x,z] of path)ctx.lineTo(x,z);ctx.stroke()
+// El plano del núcleo pesa 8,8 MiB y sólo se ve en Chicó: se pinta al llegar. En celular se suelta al alejarse.
+let base=null
+function planoNucleo(){
+ if(base)return base
+ base=document.createElement('canvas');base.width=1400;base.height=1640
+ const ctx=base.getContext('2d')
+ ctx.translate(700,1270);ctx.scale(4,4);ctx.clearRect(-175,-320,350,420)
+ for(let [id,lo,hi,ring] of data[0]){
+  ctx.beginPath();for(let [x,z] of ring)ctx.lineTo(x,z)
+  ctx.fillStyle=lo?'#3d505b':'#354954';ctx.fill();ctx.strokeStyle='#192b33';ctx.lineWidth=.65;ctx.stroke()
+ }
+ for(let [street,path] of roads){
+  ctx.lineWidth=street.includes('15')?10:6.7;ctx.strokeStyle='#8098a3';ctx.lineCap='round'
+  ctx.beginPath();for(let [x,z] of path)ctx.lineTo(x,z);ctx.stroke()
+ }
+ return base
 }
 // El fondo es cartografía fija. Mantener un margen de 80 píxeles alrededor
 // del recorte y conservar coches y textos en la capa móvil.
@@ -1088,7 +1094,8 @@ function mini(){
  map.drawImage(plano,80+xp-mapX,80+zp-mapZ,440,440,0,0,440,440)
  map.save();map.translate(220,220)
  map.scale(scale,scale);map.translate(-p.x,-p.z)
- if(abs(p.x)<255&&abs(p.z+115)<259)map.drawImage(base,-175,-317.5,350,410)
+ if(abs(p.x)<255&&abs(p.z+115)<259)map.drawImage(planoNucleo(),-175,-317.5,350,410)
+ else if(telefono&&base&&hypot(p.x,p.z+115)>900){base.width=0;base=null}
  if(abs(p.x+418)<235&&abs(p.z+280)<204){
   map.save()
   map.lineCap=map.lineJoin='round'
