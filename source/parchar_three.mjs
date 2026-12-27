@@ -12,7 +12,7 @@
 // 3. Uniforms. La última matriz enviada se guarda como la recibe la tarjeta, en decimales de 32 bits: comparar y copiar es una sola
 //    vuelta y sale en la mitad. (En un arreglo corriente que nace vacío, esa misma vuelta tarda el doble que la de Three.) Los
 //    arreglos se comparan antes de enviarlos, como Three ya hace con los sueltos: la matriz del sol iba unas 57 veces por cuadro
-//    con el mismo valor.
+//    con el mismo valor. Los de vectores y matrices, sin aplanarlos antes: los seis planos de los espejos salen siete veces más rápido.
 // 4. Unidades fijas. Three reparte las unidades de textura desde cero en cada material, y una misma textura (el ruido, el mapa del
 //    sol, las nubes) caía en una distinta cada vez: 223 enlaces y 190 cambios de unidad por cuadro. Aquí cada textura de material
 //    guarda la suya. No caben todas (un Galaxy S22 tiene 48 unidades y la vista usa unas 80 texturas): la que vuelve pide la que
@@ -23,7 +23,10 @@
 //    opciones, se suben sus datos y ya, sin volver a declarar sus parámetros.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
-const arreglo=(nombre,n,enviar)=>[`function ${nombre}(e,t){const n=Mr(t,this.size,${n});e.${enviar}n)}`,`function ${nombre}(e,t){const n=Mr(t,this.size,${n});__igual(this,n)||e.${enviar}n)}`]
+const arreglo=(nombre,n,enviar,directo)=>[`function ${nombre}(e,t){const n=Mr(t,this.size,${n});e.${enviar}n)}`,
+ `function ${nombre}(e,t){${directo?`if(!0===t[0]?.${directo[0]})return void(${directo[1]}(this,t)||e.${enviar}this.cache));`:''}const n=Mr(t,this.size,${n});__igual(this,n)||e.${enviar}n)}`]
+// Comparar y copiar un arreglo de vectores o matrices sin aplanarlo antes en otro. Verdadero si ya estaban esos números.
+const vectores=(nombre,campos)=>`function ${nombre}(e,t){const n=e.size,r=${campos.length}*n;let i=e.cache,a=!0;i.length!==r&&(i=e.cache=new Float32Array(r).fill(NaN));for(let e=0,r=0;e<n;e++,r+=${campos.length}){const n=t[e],${campos.map(c=>`${c}=Math.fround(n.${c})`).join()};if(${campos.map((c,i)=>`i[r+${i}]!==${c}`).join('||')}){${campos.map((c,i)=>`i[r+${i}]=${c}`).join()},a=!1}}return a}`
 export const cambios=[
  // --- 1 y 2: atributos
  ['function Ln(e){const t=new WeakMap;return{get:function(e){return e.isInterleavedBufferAttribute&&(e=e.data),t.get(e)},',
@@ -49,12 +52,14 @@ export const cambios=[
  ['function Vi(){let e=new WeakMap;return{has:function(t){return e.has(t)},get:function(t){let n=e.get(t);return void 0===n&&(n={},e.set(t,n)),n},remove:function(t){e.delete(t)},update:function(t,n,r){e.get(t)[n]=r},dispose:function(){e=new WeakMap}}}',
   'function Vi(){let e={};return{has:function(t){const n=t.__propio;return void 0!==n&&null!==n&&n.__reg===e&&n.__de===t},get:function(t){let n=t.__propio;return void 0!==n&&null!==n&&n.__reg===e&&n.__de===t||(n={__reg:e,__de:t},t.__propio=n),n},remove:function(t){const n=t.__propio;n&&(n.__de=null),t.__propio=null},update:function(t,n,r){this.get(t)[n]=r},dispose:function(){e={}}}}'],
  // --- 3: uniforms
- ['function Mr(e,t,n){','function __igual(e,t){const n=t.length;let r=e.cache,i=!0;if(r.length!==n)return e.cache=Float32Array.from(t),!1;for(let e=0;e<n;e++){const n=Math.fround(t[e]);r[e]!==n&&(r[e]=n,i=!1)}return i}function Mr(e,t,n){'],
+ ['function Mr(e,t,n){',vectores('__igual2',['x','y'])+vectores('__igual3',['x','y','z'])+vectores('__igual4',['x','y','z','w'])+
+  'function __igualM(e,t){const n=e.size,r=16*n;let i=e.cache,a=!0;i.length!==r&&(i=e.cache=new Float32Array(r).fill(NaN));for(let e=0,r=0;e<n;e++){const n=t[e].elements;for(let e=0;e<16;e++,r++){const t=Math.fround(n[e]);i[r]!==t&&(i[r]=t,a=!1)}}return a}'+
+  'function __igual(e,t){const n=t.length;let r=e.cache,i=!0;if(r.length!==n)return e.cache=Float32Array.from(t),!1;for(let e=0;e<n;e++){const n=Math.fround(t[e]);r[e]!==n&&(r[e]=n,i=!1)}return i}function Mr(e,t,n){'],
  ['if(xr(n,r))return;Er.set(r),e.uniformMatrix4fv(this.addr,!1,Er),Rr(n,r)','let a=n,o=!1;16!==a.length&&(a=this.cache=new Float32Array(16).fill(NaN));for(let e=0;e<16;e++){const t=Math.fround(r[e]);a[e]!==t&&(a[e]=t,o=!0)}o&&e.uniformMatrix4fv(this.addr,!1,a)'],
  ['if(xr(n,r))return;Sr.set(r),e.uniformMatrix3fv(this.addr,!1,Sr),Rr(n,r)','let a=n,o=!1;9!==a.length&&(a=this.cache=new Float32Array(9).fill(NaN));for(let e=0;e<9;e++){const t=Math.fround(r[e]);a[e]!==t&&(a[e]=t,o=!0)}o&&e.uniformMatrix3fv(this.addr,!1,a)'],
  ['function Xr(e,t){e.uniform1fv(this.addr,t)}','function Xr(e,t){__igual(this,t)||e.uniform1fv(this.addr,t)}'],
- arreglo('Yr',2,'uniform2fv(this.addr,'),arreglo('Kr',3,'uniform3fv(this.addr,'),arreglo('jr',4,'uniform4fv(this.addr,'),
- arreglo('Zr',9,'uniformMatrix3fv(this.addr,!1,'),arreglo('$r',16,'uniformMatrix4fv(this.addr,!1,'),
+ arreglo('Yr',2,'uniform2fv(this.addr,',['isVector2','__igual2']),arreglo('Kr',3,'uniform3fv(this.addr,',['isVector3','__igual3']),arreglo('jr',4,'uniform4fv(this.addr,',['isVector4','__igual4']),
+ arreglo('Zr',9,'uniformMatrix3fv(this.addr,!1,'),arreglo('$r',16,'uniformMatrix4fv(this.addr,!1,',['isMatrix4','__igualM']),
  // --- 4: unidades fijas
  ['let D=0;function w(t,n){','let D=0;const __f={n:e.getParameter(e.MAX_COMBINED_TEXTURE_IMAGE_UNITS)-5,dueno:[],usada:[],turno:9,libre:0};function w(t,n){'],
  ['this.resetTextureUnits=function(){D=0}','this.resetTextureUnits=function(){D=0},this.fijando=!1,this.abrirFijas=function(){this.fijando=__f.n>=24,__f.turno++},this.unidadFija=function(e){const t=i.get(e),n=t.__unidad;let r=-1;if(void 0!==n){if(__f.dueno[n]===t)return __f.usada[n]=__f.turno,4+n;__f.usada[n]<__f.turno-4&&(r=n)}'+
