@@ -23,7 +23,8 @@ export function soltarImagen(t){
  const c=t?.source?.data
  if(!c||!(globalThis.HTMLImageElement&&c instanceof HTMLImageElement||globalThis.ImageBitmap&&c instanceof ImageBitmap))return
  t.source.data={width:c.width,height:c.height,soltada:true}
- c.close?.()
+ // Un <img> sin dirección suelta ya sus píxeles abiertos; si no, esperan al recolector.
+ if(c.close)c.close();else c.removeAttribute?.('src')
 }
 export function soltarLienzos(T){
  // Three llama a onUpdate al terminar de subir. Sumarse sin quitarle el lugar a quien ya lo use.
