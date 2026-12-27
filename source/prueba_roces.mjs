@@ -7,6 +7,7 @@ const leer=async n=>(await readFile(new URL('../dist/'+n,import.meta.url),'utf8'
  .replace(/^import .*$/gm,'').replace(/^export /gm,'').replace(/^ ?\{blocked\}$/m,'')
 const choques=await leer('choques.js'),control=await leer('control.js')
 const {hypot,abs,sin,cos,PI}=Math,dt=1/60
+const abierta='const cierre={},chocaCuerpo=()=>false;'
 
 function calle(solido,ride=false,{cars=[],invade}={}){
  const obj=()=>({visible:true,scale:{x:1,z:1},rotation:{x:0,z:0}})
@@ -15,9 +16,9 @@ function calle(solido,ride=false,{cars=[],invade}={}){
  if(!ride)cars.unshift(c)
  const ubicarAuto=(q,x,z,a)=>{q.x=x;q.z=z;q.a=a;q.obj.rotation.x=q.obj.rotation.z=0}
  const bloqueo=(x,z,r)=>solido(x,z,r)
- const golpes=new Function('cars','traffic','ubicarAuto','bloqueo','chocaPilar',choques+';return {conducir,inercia,detenerGolpe}')(cars,[],ubicarAuto,bloqueo,()=>false)
+ const golpes=new Function('cars','traffic','ubicarAuto','bloqueo','chocaPilar',abierta+choques+';return {conducir,inercia,detenerGolpe}')(cars,[],ubicarAuto,bloqueo,()=>false)
  const deps={blocked:bloqueo,calleCercana:()=>[0,''],ubicarAuto,cars,traffic:[],rides,poseRide:()=>{},...golpes}
- const {actor:p,step}=new Function(...Object.keys(deps),control+';return {actor,step}')(...Object.values(deps))
+ const {actor:p,step}=new Function(...Object.keys(deps),abierta+control+';return {actor,step}')(...Object.values(deps))
  Object.assign(p,{x:0,z:0,a:0,v:0,steer:0,seat:c,impacto:0,movilidad:invade&&{invade}})
  const piso={offset:0,permiteAuto:()=>true}
  const andar=(n,f=1,s=0)=>{for(let i=0;i<n;i++){step(dt,f,s,false,false,piso);assert.ok(Number.isFinite(p.x+p.z+p.a+p.v))}}
