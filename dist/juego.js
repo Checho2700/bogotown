@@ -1051,7 +1051,9 @@ $('#mini').addEventListener('wheel',e=>{
 const norteMini=$('#norteMini'),atajoMini=$('#mini span')
 let rumboMini,tramosMini=[],etiquetasMini=[],ultimaMarca
 function orientarMini(a){
- if(a===rumboMini)return
+ // El rumbo se acerca al nuevo sin llegar nunca, y cada milésima de grado obligaba al navegador a volver a componer y pintar la
+ // interfaz en ese cuadro. Media milésima de radián mueve el borde del minimapa menos de una décima de píxel: no se ve.
+ if(abs(a-rumboMini)<5e-4)return
  rumboMini=a
  // El canvas incluye las marcas de misiones, tiendas y jugadores en coordenadas
  // del mundo. Girarlo de una pieza conserva la caché y deja fija la flecha.
