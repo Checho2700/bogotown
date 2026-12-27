@@ -118,6 +118,15 @@ for(const [semilla,unidades] of [[3,96],[11,48],[29,32],[7,28]]){
  m.tramosVista={inicios:Int32Array.of(0,24,0),cuentas:Int32Array.of(6,9,99),n:2};r.render(s,c);assert.equal(t.cuenta.drawElements,1);assert.equal(t.cuenta.multiDraw,1);assert.equal(r.info.render.triangles,5)
  m.tramosVista=null;r.render(s,c);assert.equal(t.cuenta.drawElements,2);assert.equal(t.cuenta.multiDraw,1)
 }
+// Un programa ya consultado no retiene sus sombreadores. Desprender uno ya borrado es un error en el navegador: va antes.
+{
+ const T=nuestro,t=tarjeta(),r=new T.WebGLRenderer({canvas:t.lienzo,context:t.gl}),s=new T.Scene(),c=new T.PerspectiveCamera(),m=new T.Mesh(new T.BoxGeometry(),new T.MeshPhongMaterial()),orden=[];r.debug.checkShaderErrors=false;s.add(m);m.position.z=-5
+ for(const k of ['detachShader','deleteShader'])t.gl[k]=(...a)=>orden.push([k,a.at(-1)])
+ r.compile(s,c);const [p]=r.info.programs,dos=[p.vertexShader,p.fragmentShader];assert.ok(dos[0]&&dos[1]);assert.equal(orden.length,0)
+ p.getUniforms();assert.deepEqual(orden.map(x=>x[0]),['detachShader','detachShader','deleteShader','deleteShader']);for(const i of [0,1,2,3])assert.equal(orden[i][1],dos[i%2])
+ assert.equal(p.vertexShader,null);assert.equal(p.fragmentShader,null)
+ r.render(s,c);assert.equal(orden.length,4);assert.equal(t.cuenta.drawElements,1)
+}
 console.warn=avisos
 assert.ok(quita.pixelStorei>0)
 console.log(`Three parchado: ${dibujos} dibujos iguales; ${antes} llamadas → ${ahora}`,quita)

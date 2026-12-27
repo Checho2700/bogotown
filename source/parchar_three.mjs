@@ -22,6 +22,9 @@
 // 5. Texturas de datos que cambian en cada cuadro (los huesos de cada persona): si es la misma, del mismo tamaño y con las mismas
 //    opciones, se suben sus datos y ya, sin volver a declarar sus parámetros.
 // 6. Tramos. Una malla con `tramosVista` dibuja sólo esos pedazos de su índice, en una llamada (encuadre.js). Sin él, como siempre.
+// 7. Sombreadores. Ya enlazado y consultado un programa, Three borraba sus dos sombreadores sin desprenderlos: así la tarjeta no los
+//    suelta, y el navegador guardaba además su texto. Eran 156 programas y 9 MB de texto en la Zona T, más lo compilado. Se desprenden
+//    ahí mismo (antes de borrarlos: después el navegador no deja) y nadie los sostiene.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 const arreglo=(nombre,n,enviar,directo)=>[`function ${nombre}(e,t){const n=Mr(t,this.size,${n});e.${enviar}n)}`,
@@ -79,7 +82,10 @@ export const cambios=[
   '{gl:t.__webglTexture,fuente:n.source,ancho:n.image.width,alto:n.image.height,formato:o.convert(n.format,n.colorSpace),tipo:o.convert(n.type),conversion:__cambio(n)?e.NONE:e.BROWSER_DEFAULT_WEBGL,llave:t.__cacheKey,a:n.wrapS,b:n.wrapT,c:n.magFilter,d:n.minFilter,e:n.anisotropy,f:n.format,g:n.type,h:n.internalFormat,i:n.colorSpace,j:n.flipY,k:n.premultiplyAlpha,l:n.unpackAlignment}:null)}function z('],
  ['function H(t,n){let r=!1;','function __mismos(e,t,n){const r=n.image;return e.gl===t.__webglTexture&&e.llave===t.__cacheKey&&e.fuente===n.source&&e.ancho===r.width&&e.alto===r.height&&e.a===n.wrapS&&e.b===n.wrapT&&e.c===n.magFilter&&e.d===n.minFilter&&e.e===n.anisotropy&&e.f===n.format&&e.g===n.type&&e.h===n.internalFormat&&e.i===n.colorSpace&&e.j===n.flipY&&e.k===n.premultiplyAlpha&&e.l===n.unpackAlignment&&!n.generateMipmaps&&0===n.mipmaps.length&&0===n.updateRanges.length&&!0===n.source.dataReady}function H(t,n){let r=!1;'],
  // --- 6: tramos
- ['_.renderInstances(f,m,t)}else _.render(f,m)}','_.renderInstances(f,m,t)}else{const e=i.tramosVista;void 0!==e&&null!==e?_.renderMultiDraw(e.inicios,e.cuentas,e.n):_.render(f,m)}}']
+ ['_.renderInstances(f,m,t)}else _.render(f,m)}','_.renderInstances(f,m,t)}else{const e=i.tramosVista;void 0!==e&&null!==e?_.renderMultiDraw(e.inicios,e.cuentas,e.n):_.render(f,m)}}'],
+ // --- 7: sombreadores
+ ['const S=E+g+s,T=E+v+l,M=gi(i,i.VERTEX_SHADER,S),x=gi(i,i.FRAGMENT_SHADER,T);','const S=E+g+s,T=E+v+l;let M=gi(i,i.VERTEX_SHADER,S),x=gi(i,i.FRAGMENT_SHADER,T);'],
+ ['i.deleteShader(M),i.deleteShader(x),A=new _i(i,_)','i.detachShader(_,M),i.detachShader(_,x),i.deleteShader(M),i.deleteShader(x),M=x=t.vertexShader=t.fragmentShader=null,A=new _i(i,_)']
 ]
 export function parchar(texto){
  for(const [antes,despues] of cambios){
