@@ -1219,6 +1219,11 @@ function entradaLejana(m,q,realista){
   `)
  }
 }
+// El material de un peatón realista, para enlazar su programa antes de que aparezca el primero.
+export function muestraPersona(material){
+ const m=material.clone();entradaLejana(m,{},true)
+ return m
+}
 function crear(q){
  const modelo=plantillas.get(plantillaDe(q)),{gltf,clone}=modelo
  const g=clone(gltf.scene),mix=new T.AnimationMixer(g),clip=modelo.ciclos[q.len?'Walk':'Idle']

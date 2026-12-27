@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import * as T from '../dist/three.module.min.js'
 const deFabrica=globalThis.fetch
 import {esTelefono,telefono} from '../dist/telefono.js'
-import {turnos,repartirDescargas,insistir} from '../dist/turnos.js'
+import {turnos,repartirDescargas,abrirAparte,insistir} from '../dist/turnos.js'
 import {otraVez} from '../dist/graficos.js'
 import {empacar,soltarMalla} from '../dist/soltar.js'
 const leer=f=>readFileSync(new URL('../dist/'+f,import.meta.url),'utf8'),W='Mozilla/5.0 '
@@ -53,6 +53,18 @@ assert.equal(globalThis.fetch,deFabrica,'en computador nadie toca fetch')
   const reloj={t:0,armados:0,pedido:(t,fallos,tropezar,llego)=>llego(t.id)};reloj.pasos=function*(){for(let k=0;k<1800;k++){reloj.t+=100;reloj.armados++;yield}}
   await crear(false,{cuando:0},reloj).centrar(40,-60);assert.ok(reloj.armados>=1800&&reloj.t>=180000,'armó '+reloj.armados)
  }
+}
+// Las imágenes se abren y se reducen en un ayudante; si no puede con una, o se cae, se abren aquí.
+{
+ const aqui=[],hilos=[],g={createImageBitmap:async(a,...o)=>{aqui.push([a,...o]);return {de:'aquí'}},Worker:class{constructor(){hilos.push(this);this.cola=[]}postMessage(m){this.cola.push(m)}terminate(){this.fin=true}}}
+ abrirAparte(g);assert.equal(hilos.length,1)
+ const h=hilos[0],foto=new Blob(['x']),o={resizeWidth:512},responder=i=>{const [k]=h.cola.shift();h.onmessage({data:[k,i]})}
+ const a=g.createImageBitmap(foto,o),b=g.createImageBitmap(foto);assert.deepEqual(h.cola.map(m=>m.slice(1)),[[foto,o],[foto,undefined]])
+ responder({de:'ayudante'});responder(null);assert.equal((await a).de,'ayudante');assert.equal((await b).de,'aquí');assert.equal(aqui.length,1)
+ await g.createImageBitmap(foto,0,0,8,8);await g.createImageBitmap({lienzo:1});assert.deepEqual(aqui.slice(1),[[foto,0,0,8,8],[{lienzo:1}]],'sólo archivos enteros van al ayudante')
+ const c=g.createImageBitmap(foto,o);h.onerror({});assert.equal((await c).de,'aquí');assert.ok(h.fin);await g.createImageBitmap(foto,o);assert.equal(aqui.length,5);assert.equal(h.cola.length,1)
+ const sin={createImageBitmap:async()=>1,Worker:class{constructor(){throw Error('bloqueado')}}};abrirAparte(sin);assert.equal(await sin.createImageBitmap(foto),1)
+ assert.match(leer('turnos.js'),/if\(\/Android\/\.test\(navigator\.userAgent\)\)abrirAparte/)
 }
 // Tantas a la vez como se diga, contando hasta el último byte; las urgentes primero.
 {

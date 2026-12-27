@@ -33,8 +33,8 @@ import {suavizado,hour,horaLocal,cambiarAngular,lenteReferencia,lighting} from '
 import {actualizarTramos,materialTela} from './tramos.js'
 import {anticiparExcavacion} from './desniveles.js'
 import {primero,entradaCilindro,libre as tramoLibre} from './impactos.js'
-import {vida,bajarConductor,tocarPeaton,alarmaPeatones} from './vida.js'
-import {perros} from './perros.js'
+import {vida,muestraPersona,bajarConductor,tocarPeaton,alarmaPeatones} from './vida.js'
+import {perros,anticipoPerro} from './perros.js'
 import {deportistas} from './deportistas.js'
 import {desgaste} from './desgaste.js'
 import {plano94} from './ramales94.js'
@@ -339,6 +339,11 @@ if(realistas.length)modeloInicial?.then(modelo=>{
   const o=piel.clone(false)
   o.material=tela
   grupo.add(o)
+  if(scene.userData.anticiparPrograma){
+   const peaton=piel.clone(false),reflejado=piel.clone(false)
+   peaton.material=reflejado.material=muestraPersona(tela)
+   grupo.add(peaton);scene.userData.anticiparEnEspejo?.(reflejado)
+  }
  }
  if(precompilar?.paralelo||deUnoEnUno)precompilar?.(grupo)
  else pielInicial=grupo
@@ -373,6 +378,12 @@ const sinVariantes=e=>console.warn('No se pudo adelantar el enlace de materiales
 let variantes=null
 if(deUnoEnUno&&precompilar&&!soloVista){
  pedirVariantes(true).then(v=>{variantes=v},sinVariantes)
+ // Lo que se estrenaba jugando (prepararProgramas.js): entra a la misma fila.
+ const anticipar=scene.userData.anticiparPrograma
+ if(anticipar){
+  anticipoPerro().forEach(anticipar)
+  import('./casasPopulares.js').then(m=>m.anticipoCasas(T,mats)).then(l=>l.forEach(anticipar)).catch(e=>console.warn('No se pudieron adelantar las casas.',e))
+ }
  ciudad.alCeder=()=>variantes?.paso()
 }
 const preparandoCiudad=Promise.all([ciudad.centrar(p.x,p.z),piso.preparar(p.x,p.z)])
@@ -1445,6 +1456,9 @@ async function prepararInicio(){
   if(hypot(p.x,p.z+115)<760)cercanos.push(...conjunto)
   else for(const o of conjunto)if(o.material===mats.old)cercanos.push(o)
   if(pielInicial)cercanos.push(pielInicial)
+  // La mancha bajo el protagonista, que no siempre sale en el primer cuadro.
+  const contacto=scene.getObjectByName('Contacto')
+  if(contacto)cercanos.push(contacto)
   try{
    anticiparInicio(T,scene,camera,renderer,cercanos)
    // Este mapa de 1024 ya está descargado. Preparar sólo su primera subida,
@@ -1492,6 +1506,7 @@ function comprobarInicio(){
    requestAnimationFrame(presentar);return
   }
   if(valla)gl.deleteSync(valla)
+  try{precompilar?.consultar()}catch(e){console.warn('No se pudieron consultar los programas.',e)}
   $('#track').style.setProperty('--avance',1)
   apurarAutos(false);ciudad.soloBajar=false
   dispatchEvent(new Event('juego-listo'))
