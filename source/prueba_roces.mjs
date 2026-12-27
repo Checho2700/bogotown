@@ -98,9 +98,14 @@ test('el golpe dice dónde fue y contra qué',()=>{
 test('los restos se apagan solos y no crean objetos por cuadro',async()=>{
  const T=await import('../dist/three.module.min.js'),{crearRestos}=await import('../dist/restosChoque.js')
  const scene=new T.Scene(),r=crearRestos(T,scene)
- r.mover(dt);assert.equal(r.nube.visible,false)
+ const p={x:0,z:0}
+ r.mover(dt,p);assert.equal(r.nube.visible,false)
  r.soltar({x:4,z:5,nx:1,nz:0,auto:true},1,9)
  assert.equal(r.nube.visible,true)
- for(let i=0;i<60;i++)r.mover(dt)
- assert.equal(r.nube.visible,false);assert.equal(scene.children.length,1)
+ const alto=()=>Math.max(...r.nube.geometry.attributes.position.array.filter((_,i)=>i%3===1))
+ for(let i=0;i<15;i++)r.mover(dt,p)
+ assert.ok(alto()>1.35,'asoman sobre el capó: '+alto())
+ for(let i=0;i<165;i++)r.mover(dt,p)
+ assert.ok(scene.children.every(m=>!m.visible));assert.equal(scene.children.length,2)
+ r.soltar({x:4,z:5,nx:1,nz:0,auto:false},1,5);assert.equal(scene.children.length,2)
 })

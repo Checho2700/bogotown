@@ -1197,7 +1197,7 @@ function tick(now){
    p.golpeUrbano=null
   }
   p.impacto=0;p.puntoGolpe=null
-  restos.mover(dt)
+  restos.mover(dt,p)
   p.nivel=piso.offset
   // Si ya se construyeron puentes o estaciones en este cuadro, ceder
   // parte del tiempo de la cuadra. Mantener un mínimo para que avance.
