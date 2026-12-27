@@ -189,7 +189,7 @@ export function repartirSubidas(T,scene,renderer){
  // cuadro que cuidar y los arreglos se sueltan ahí mismo. En juego sigue por tramos.
  let aparte=null
  function entregar(g){
-  if(plan.enJuego||gl.isContextLost())return
+  if(plan.enJuego||gl.isContextLost())return false
   if(!aparte){
    const malla=new T.Mesh(),sala=new T.Scene()
    malla.material.visible=malla.frustumCulled=false;sala.add(malla)
@@ -199,6 +199,7 @@ export function repartirSubidas(T,scene,renderer){
   malla.geometry=g
   try{renderer.setRenderTarget(destino);renderer.render(sala,camara)}
   finally{malla.geometry=vacia;renderer.setRenderTarget(previo,cara,nivel)}
+  return true
  }
  function comenzar(){
   // Un cuadro sin margen sólo avanza un tramo.
