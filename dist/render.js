@@ -24,6 +24,7 @@ import {soltarLienzos,soltarImagen} from './soltar.js'
 import {telefono} from './telefono.js'
 import {insistir} from './turnos.js'
 import {apartes,abrirAparte} from './texturasAparte.js'
+import {dosVueltas} from './dosVueltas.js'
 import {sinOpcionesRepetidas} from './opcionesTextura.js'
 import {brillo,darBrillo,orientarCielo,corregirAlbedo,hojaClara,destelloGLSL} from './brillo.js'
 import * as T from './three.module.min.js';
@@ -76,6 +77,7 @@ if(!telefono){
 // en la consola un sombreador que no compila: en celular no se piden.
 if(telefono)renderer.debug.checkShaderErrors=false
 const gl=renderer.getContext(),di=gl.getExtension('WEBGL_debug_renderer_info')
+dosVueltas(renderer,T)
 sinOpcionesRepetidas(gl,renderer.domElement)
 export const software=di&&/swiftshader|llvmpipe/i.test(gl.getParameter(di.UNMASKED_RENDERER_WEBGL))
 brillo.activo&&=!mobile&&!software
