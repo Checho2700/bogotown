@@ -798,16 +798,18 @@ export class Batch{
   recortar(vertices){this.length=3*vertices;this.lista.length=(this.ancha?3:4)*vertices}
   devolver(){this.lista.devolver()}
  }
- static lote(m,compactar=true){
+ static lote(m,compactar=true,soldar=compactar){
   const editable=m==='grass'||m==='paving',A=Batch.Lista
   // El arbolado consulta y modifica el terreno antes de terminarlo. Sus
   // coordenadas y colores intermedios conservan la precisión de Number.
   return {m,pos:editable?[]:new A(Float32Array),n:compactar&&m!=='baldosaT'&&!Batch.normalExacta.has(m)&&!Batch.suelosNormales.has(m)?new Batch.Compacta(false):new A(Float32Array),
    c:editable?[]:compactar&&!Batch.colorExacto.has(m)?new Batch.Compacta(true):new A(Float32Array),
-   u:compactar&&Batch.sinUV.has(m)?null:new A(Float32Array),i:editable?[]:new A(Uint32Array)}
+   u:soldar&&Batch.sinUV.has(m)?null:new A(Float32Array),i:editable?[]:new A(Uint32Array)}
  }
  constructor(group=scene,split=true,compactar=true){
   this.g=group;this.chunks={};this.split=split;this.compactar=compactar&&Batch.compacto!==false
+  // En celular no nace compacto, pero sí sin vértices repetidos ni láminas que nadie lee: todo lo que sigue es más chico.
+  this.soldar=compactar
   this.origen=V();this.lado=V();this.normal=V()
  }
  face(m,p,c,uv=Batch.uv,norms=null){
@@ -838,7 +840,7 @@ export class Batch{
   const tam=agrupar?96:64
   const dividir=this.split&&(!agrupar||m==='solid'||m==='oak'||m==='ash')
   const key=dividir?m+'_'+Math.floor(A[0]/tam+.5)+'_'+Math.floor(A[2]/tam+.5):m
-  const o=this.chunks[key]??=Batch.lote(m,this.compactar),a=o.pos.length/3
+  const o=this.chunks[key]??=Batch.lote(m,this.compactar,this.soldar),a=o.pos.length/3
   // Las caras planas comparten una normal y normalmente un color. Los
   // vectores de trabajo pertenecen al lote y no se guardan en las mallas.
   if(!norms){
@@ -897,9 +899,9 @@ export class Batch{
   // En una cuadra sin divisiones cada lado del tubo comparte la arista
   // anterior. Mantener la costura final (otra UV) y el orden de los triángulos.
   // Los filtros de fachada necesitan recibir cada cara por separado.
-  if(this.compactar&&!this.split&&this.g?.userData?.calleFija&&this.face===caraPropia&&!Array.isArray(c)&&
+  if(this.soldar&&!this.split&&this.g?.userData?.calleFija&&this.face===caraPropia&&!Array.isArray(c)&&
      (m==='trunk'||m==='solid'||m==='steel'||m==='hilo')){
-   const o=this.chunks[m]??=Batch.lote(m,this.compactar),color=col(c)
+   const o=this.chunks[m]??=Batch.lote(m,this.compactar,this.soldar),color=col(c)
    for(let i=0;i<circulo.length;i+=2){
     n.copy(u).multiplyScalar(circulo[i]).addScaledVector(v,circulo[i+1])
     const j=o.pos.length/3,t=franja+(i/2)/N
@@ -934,9 +936,9 @@ export class Batch{
   for(const o of Object.values(this.chunks)){
    const mat=(this.materiales??mats)[o.m]
    if(!mat)throw Error(o.m)
-   const dejaNormal=!this.compactar||o.m==='baldosaT'||Batch.suelosNormales.has(o.m)||!!mat.userData?.normalesSuelo
+   const suelo=o.m==='baldosaT'||Batch.suelosNormales.has(o.m)||!!mat.userData?.normalesSuelo,dejaNormal=!this.compactar||suelo
    // Los suelos no: sus normales se vuelven a calcular por vértice sobre el relieve.
-   if(!dejaNormal&&o.pos.array)yield* Batch.unir(o)
+   if(this.soldar&&!suelo&&o.pos.array)yield* Batch.unir(o)
    const g=new T.BufferGeometry(),nv=o.pos.length/3,Tipo=nv>65535?Uint32Array:Uint16Array
    for(const [k,attr,s] of [['position','pos',3],['color','c',3],['normal','n',3],['uv','u',2],['index','i',1]]){
     const a=o[attr]

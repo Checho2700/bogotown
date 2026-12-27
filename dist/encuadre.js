@@ -59,7 +59,9 @@ function* limites(g,bloquesPorTurno){
  preparadas.set(g,datos)
  return datos
 }
-export function* desglosar(T,g,bloquesPorTurno=64){
+// `justo` (celular): el índice recortado nace del tamaño de lo que se ve y crece si hace falta. Entero, cada malla grande tenía otra
+// copia completa de su índice en JavaScript y otra en la GPU.
+export function* desglosar(T,g,bloquesPorTurno=64,justo=false){
  const {idx,cajas,grandes,cantidad}=yield* limites(g,bloquesPorTurno)
  // Una máscara por grupo. Comparar también las entradas y salidas
  // completas sin comprobar otra vez los 16 bloques interiores.
@@ -101,14 +103,20 @@ export function* desglosar(T,g,bloquesPorTurno=64){
   if(!n)return null
   // Evitar tocar el búfer si la malla cabe casi entera en el campo de visión.
   if(n*10>=cantidad*9)return g
-  if(!parcial){
-   parcial=new T.BufferGeometry()
+  if(!parcial||parcial.index.array.length<Math.min(n*paso,indice.length)){
+   if(parcial){
+    // La misma geometría con otro índice: hay quien la tiene anotada. Soltarla retira de la GPU sólo el índice chico.
+    parcial.attributes={};parcial.dispose();parcial.setDrawRange(0,Infinity)
+   }else{
+    parcial=new T.BufferGeometry()
+    g.addEventListener('dispose',liberar)
+   }
    parcial.attributes=g.attributes
    parcial.boundingBox=g.boundingBox
    parcial.boundingSphere=g.boundingSphere
    // Largo par: ver el redondeo del tramo que se sube, más abajo.
-   parcial.setIndex(new T.BufferAttribute(new indice.constructor(indice.length+(indice.length&1)),1).setUsage(T.DynamicDrawUsage))
-   g.addEventListener('dispose',liberar)
+   const largo=justo?Math.min(indice.length,Math.ceil(n*1.4+8)*paso):indice.length
+   parcial.setIndex(new T.BufferAttribute(new indice.constructor(largo+(largo&1)),1).setUsage(T.DynamicDrawUsage))
    desde=prefijo=0
   }
   if(desde<cantidad){
@@ -203,7 +211,7 @@ export function encuadre(T,scene,camera,movil=false,escritorio=false,enVuelo=nul
  // golpe. Calcular sus cajas por turnos antes de activar la cuadra.
  if(movil)scene.userData.prepararEncuadre=function*(sector){
   for(const o of sector.children)if(o.isMesh&&acotable(o.geometry)){
-   preparados.set(o,yield* desglosar(T,o.geometry))
+   preparados.set(o,yield* desglosar(T,o.geometry,64,true))
    yield
   }
  }
@@ -277,7 +285,7 @@ export function encuadre(T,scene,camera,movil=false,escritorio=false,enVuelo=nul
       cola.add(item);item.resultado=item.g
      }else if(item.acotable){
       if(!item.recorte){
-       const pasos=desglosar(T,item.g)
+       const pasos=desglosar(T,item.g,64,movil)
        let p
        do p=pasos.next();while(!p.done)
        item.recorte=p.value

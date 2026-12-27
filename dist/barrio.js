@@ -533,6 +533,9 @@ export function build([data,inventory]){
  // multiplicar las llamadas de dibujo por cada cuadrícula de 64 metros.
  b.apoyoSalto=scene.userData.saltos?.lote()
  b.porMaterial=mobile
+ // Se arma de primero, lejos del pico de la carga: en celular también nace compacto. Lejos de Chicó nadie lo dibuja y con decimales
+ // eran 46 MiB en JavaScript.
+ b.compactar=true
  // Al activar el detalle de todo el barrio, los opacos pueden compartir
  // dibujo e índice espacial. Conservar la ordenación de los transparentes.
  b.agruparOpacos=!mobile

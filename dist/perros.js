@@ -12,6 +12,7 @@ import {bloqueo,calleCercana} from './espacio.js'
 import {bytes} from './vida.js'
 import {modeloPersona,escenaEditable,personaDe} from './modelosPersonas.js'
 import {sueloDePie} from './personajes.js'
+import {soltarDatos} from './soltar.js'
 const {sin,cos,atan2,hypot,min,max,abs,floor,sqrt,PI}=Math
 const envolver=a=>atan2(sin(a),cos(a)),limitar=(x,a,b)=>max(a,min(b,x))
 const MAX=mobile?6:12,RADIO=mobile?42:62,DUENOS=mobile?1:3
@@ -75,8 +76,9 @@ async function cargar(){
  const cab=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,n)))
  const al4=b=>b+(-b%4+4)%4
  let o=8+n
- const idx=new Uint16Array(buf,o,cab.i);o+=al4(cab.i*2)
- const uv=new Uint16Array(buf,o,cab.v*2);o+=al4(cab.v*4)
+ // Copiados: como ventanas sobre el archivo lo retenían entero, 1,6 MiB.
+ const idx=new Uint16Array(buf,o,cab.i).slice();o+=al4(cab.i*2)
+ const uv=new Uint16Array(buf,o,cab.v*2).slice();o+=al4(cab.v*4)
  const N=cab.v*3,F=cab.cuadros
  const qp=new Int16Array(buf,o,N*F);o+=al4(N*F*2)
  const qn=new Int8Array(buf,o,N*F);o+=al4(N*F)
@@ -99,7 +101,7 @@ async function cargar(){
    pos[t]=lo[c]+(a[k]+32768)/65535*(hi[c]-lo[c]);nrm[t]=b[k]+128
   }
  }
- const textura=(datos,tipo)=>{const t=new T.DataTexture(datos,W,R*F,T.RGBAFormat,tipo);t.needsUpdate=true;return t}
+ const textura=(datos,tipo)=>{const t=new T.DataTexture(datos,W,R*F,T.RGBAFormat,tipo);t.needsUpdate=true;return soltarDatos(t)}
  const posTex=textura(pos,T.FloatType),nrmTex=textura(nrm,T.UnsignedByteType)
  const quieto=cab.ciclos.find(c=>c[0]==='quieto')[1],g=new T.BufferGeometry()
  const reposo=new Float32Array(N),normal=new Float32Array(N)

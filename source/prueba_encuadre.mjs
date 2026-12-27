@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import * as T from '../dist/three.module.min.js'
-import {encuadre} from '../dist/encuadre.js'
+import {encuadre,desglosar} from '../dist/encuadre.js'
 import {montarThree,descomprimir} from '../dist/chico.js'
 import {construir} from '../dist/geometria.js'
 
@@ -181,4 +181,30 @@ for(const movil of [true,false]){
   corte.restaurar()
   assert.ok(arbol.visible)
  }
+}
+
+// En celular el índice recortado nace del tamaño de lo visible y crece: mismos triángulos y orden que el entero, también en lo que
+// la GPU recibe por tramos, y siempre en la misma geometría.
+{
+ let azar=7;const r=()=>(azar=Math.imul(azar,48271)%2147483647,Math.abs(azar)/2147483647)
+ const idx=[],pts=[]
+ for(let j=0;j<400*72+13;j++){const b=Math.floor(j/72),x=(b%20-10)*9+r(),z=(Math.floor(b/20)-10)*9+r(),k=pts.length/3;pts.push(x,r()*5,z,x+1,r()*5,z,x,r()*5,z+1);idx.push(k,k+1,k+2)}
+ const crear=()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setIndex(new T.BufferAttribute(new Uint32Array(idx),1));return g}
+ const hacer=justo=>{const pasos=desglosar(T,crear(),64,justo);let p;do p=pasos.next();while(!p.done);return p.value}
+ const entero=hacer(false),justo=hacer(true),cam=new T.PerspectiveCamera(40,2,.1,300),f=new T.Frustum(),m=new T.Matrix4()
+ const gpu=new Map(),subir=g=>{const i=g.index;let b=gpu.get(i);if(!b)gpu.set(i,b=i.array.slice());else for(const {start,count} of i.updateRanges)b.set(i.array.subarray(start,start+count),start);i.clearUpdateRanges();return b}
+ const vistas=new Set();let indices=0,menor=1
+ for(let k=0;k<600;k++){
+  cam.fov=k%50<25?18:70;cam.updateProjectionMatrix();cam.position.set((r()-.5)*150,3,(r()-.5)*150);cam.rotation.y=r()*6.3;cam.updateMatrixWorld()
+  f.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+  const a=entero(f),b=justo(f)
+  assert.equal(!a,!b);if(!a||a.index.count===idx.length&&a.drawRange.count===Infinity)continue
+  assert.equal(a.drawRange.count,b.drawRange.count)
+  // A veces pasan varias vistas antes de que Three suba el índice.
+  if(k%3===0)continue
+  const n=a.drawRange.count,A=subir(a),B=subir(b);for(let i=0;i<n;i++)if(A[i]!==B[i])assert.fail('vista '+k+' índice '+i)
+  if(!vistas.has(b.index)){vistas.add(b.index);indices++}
+  menor=Math.min(menor,b.index.array.length/a.index.array.length);assert.equal(b,justo(f))
+ }
+ assert.ok(indices>2&&menor<.5,'crece: '+indices+' índices, el menor '+menor)
 }
