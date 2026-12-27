@@ -122,6 +122,7 @@ export function prepararProgramas(T,scene,camera,renderer){
   return true
  }
  scene.userData.subirImagen=registrar.imagen
+ if(telefono)scene.userData.subirCapas=t=>{if(activo&&grandes.capas(t)&&!pendiente)programar()}
  registrar.mapas=objetos=>{
   if(!activo||!renderer.initTexture)return
   for(const o of objetos)if(o.material)for(const k of mapas)textura(o.material[k])

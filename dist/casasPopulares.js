@@ -46,8 +46,8 @@ async function leerLamina(fam){
 }
 const listas={},paquetes=new Map()
 // Se piden al preparar la primera celda: quien sólo consulta predios no carga el motor gráfico.
-let addMat,calle
-const motor=async()=>{({addMat}=await import('./render.js'));({calle}=await import('./casasCalle.js'))}
+let addMat,calle,escena
+const motor=async()=>{({addMat,scene:escena}=await import('./render.js'));({calle}=await import('./casasCalle.js'))}
 const leerFamilia=async k=>{listas[k]={imagen:await una(laminas,k,leerLamina),capas:await una(texturas,k,leerPieles)}}
 // Para módulos de barrio que arman sus propias casas con estas láminas y pieles (quintaCamacho.js).
 export const prepararFamilias=fams=>Promise.all([motor(),...fams.map(leerFamilia)])
@@ -109,6 +109,8 @@ function materialDe(fam,T,mats){
  const soltar=()=>{p.onUpdate=null;devolver(p.image.data);p.image.data=capas.datos=null}
  p.onUpdate=soltar
  subidas.push({t:p,async leer(){p.image.data=(await leerPieles(fam)).datos;p.onUpdate=soltar}})
+ // En celular suben de a cuatro capas antes de que se vea la primera casa: de una vez detenían el cuadro 40 ms.
+ escena?.userData.subirCapas?.(p)
  materialPiel(T,PIEL+fam,blanco,p,hondos)
 }
 const materialLamina=(T,clave,map)=>addMat(clave,null,{map,alphaTest:.45,side:T.DoubleSide,specular:0x2a2c2e,shininess:42})

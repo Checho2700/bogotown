@@ -17,7 +17,7 @@ globalThis.fetch=async u=>{pedidos.push(u);if(!hayRed)throw Error('sin red');ret
 globalThis.agregar=(k,_,o)=>mats[k]=new T.MeshPhongMaterial(o)
 const {setTimeout:esperar,warn}={setTimeout:globalThis.setTimeout,warn:console.warn},un=ms=>new Promise(r=>esperar(r,ms))
 try{
- const fuente=(await readFile(new URL('casasPopulares.js',dist),'utf8')).replace("({addMat}=await import('./render.js'));({calle}=await import('./casasCalle.js'))",'addMat=globalThis.agregar').replaceAll("'./","'"+dist)
+ const fuente=(await readFile(new URL('casasPopulares.js',dist),'utf8')).replace("({addMat,scene:escena}=await import('./render.js'));({calle}=await import('./casasCalle.js'))",'addMat=globalThis.agregar').replaceAll("'./","'"+dist)
  const archivo=join(tmp,'casas.mjs');await writeFile(archivo,fuente)
  const casas=await import(pathToFileURL(archivo)),id='-25_57'
  await casas.prepararCelda(id);casas.materialesFamilia(T,mats)
