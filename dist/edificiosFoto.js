@@ -5,7 +5,8 @@
 import {reemplazosSur} from './surVirrey.js' // floristerías del Virrey, hechas a mano encima de su modelo de fotos
 import {telefono} from './telefono.js'
 import {conPlazo} from './turnos.js'
-import {inflar} from './inflar.js'
+import {desinflar} from './inflar.js'
+import {devolver} from './soltar.js'
 import {T,mats,addMat,scene} from './render.js'
 // Predios con modelo a mano encima del de fotos: las floristerías, la Gobernación (salitreA.js) y la Clínica Colombia
 // (clinicaColombia.js), porque sus fotos sólo vieron dos caras,
@@ -53,17 +54,65 @@ export function compactar(e){
  delete e.caras
  return e
 }
+const inicio='{"edificios":{',compacto='{"fachadas":{',cierre='},"avisos":',paso=96*1024
+async function sumar(edificios,pedazo,turno){
+ const grupo=JSON.parse('{'+pedazo+'}')
+ // Un predio grande tarda un par de milisegundos: no juntar varios en el mismo cuadro.
+ let empezo=performance.now()
+ for(const id of Object.keys(grupo)){
+  if(performance.now()-empezo>2){await turno();empezo=performance.now()}
+  edificios[id]=compactar(grupo[id])
+ }
+}
+// Un sector abierto pesa casi 1 MiB y en la carga entran decenas. Leído entero, su texto quedaba muerto esperando al recolector. Se
+// lee a medida que se descomprime, en los mismos pedazos, y sólo se junta lo que falta por leer.
+export async function leerFlujo(flujo,turno=ceder){
+ const lector=flujo.getReader(),letras=new TextDecoder(),edificios={}
+ let texto='',fin=false
+ async function mas(){
+  const {done,value}=await lector.read()
+  if(done){texto+=letras.decode();fin=true}
+  else{texto+=letras.decode(value,{stream:true});devolver(value)}
+ }
+ while(!fin&&texto.length<inicio.length)await mas()
+ const cabeza=[inicio,compacto].find(c=>texto.startsWith(c))
+ if(!cabeza){
+  while(!fin)await mas()
+  return leerCatalogo(texto,turno)
+ }
+ texto=texto.slice(cabeza.length)
+ for(;;){
+  // Cortar antes del límite; si un solo predio ya lo supera, leerlo solo. Sin el cierre a la vista, lo último podría ser su comienzo.
+  const ultimo=texto.indexOf(cierre),tope=ultimo<0?texto.length-cierre.length:ultimo-1
+  let k=-1
+  if(texto.length>=paso&&!(ultimo>=0&&ultimo<=paso)){
+   k=texto.lastIndexOf('},"',Math.min(paso-1,tope))
+   if(k<0){k=texto.indexOf('},"',paso);if(k>tope)k=-1}
+  }
+  if(k>=0){
+   const pedazo=texto.slice(0,k+1)
+   texto=texto.slice(k+2)
+   await sumar(edificios,pedazo,turno);await turno()
+  }else if(ultimo>=0){
+   if(ultimo)await sumar(edificios,texto.slice(0,ultimo),turno)
+   while(!fin)await mas()
+   const datos=JSON.parse(inicio+texto.slice(ultimo))
+   datos.edificios=edificios
+   return datos
+  }else if(fin)throw Error('Catálogo incompleto')
+  else await mas()
+ }
+}
 export async function leerCatalogo(texto,turno=ceder){
  // Si cambia el formato, un cliente de la versión anterior ignora el sector
  // nuevo y conserva el catastro. El lector actual acepta ambos formatos.
- const inicio='{"edificios":{',compacto='{"fachadas":{',paso=96*1024
  if(texto.startsWith(compacto))texto=inicio+texto.slice(compacto.length)
  if(texto.length<2*paso||!texto.startsWith(inicio)){
   const datos=JSON.parse(texto)
   for(const id in datos.edificios)compactar(datos.edificios[id])
   return datos
  }
- const fin=texto.lastIndexOf('},"avisos":')
+ const fin=texto.lastIndexOf(cierre)
  if(fin<0)return JSON.parse(texto)
  const datos=JSON.parse(inicio+texto.slice(fin))
  let desde=inicio.length
@@ -75,13 +124,7 @@ export async function leerCatalogo(texto,turno=ceder){
    const i=previo>=desde?previo:texto.indexOf('},"',desde+paso)
    if(i>=desde&&i<fin)hasta=i+1
   }
-  const grupo=JSON.parse('{'+texto.slice(desde,hasta)+'}')
-  // Un predio grande tarda un par de milisegundos: no juntar varios en el mismo cuadro.
-  let empezo=performance.now()
-  for(const id of Object.keys(grupo)){
-   if(performance.now()-empezo>2){await turno();empezo=performance.now()}
-   datos.edificios[id]=compactar(grupo[id])
-  }
+  await sumar(datos.edificios,texto.slice(desde,hasta),turno)
   desde=hasta+1
   if(desde<fin)await turno()
  }
@@ -92,9 +135,8 @@ export const espera=n=>Math.min(60000,5000*3**n)
 async function traer(id){
  const r=await fetch(archivoFoto(id,'bin'),{priority:'low',...conPlazo(10000)})
  if(!r.ok)throw Error('Edificios '+id+' '+r.status)
- const abierto=await inflar(await r.arrayBuffer()),texto=new TextDecoder().decode(abierto)
- abierto.transfer?.(0)
- const datos=await leerCatalogo(texto)
+ // El plazo es para la red: bajar primero el archivo comprimido y abrirlo después, que jugando se reparte en muchos cuadros.
+ const datos=await leerFlujo(desinflar(await r.arrayBuffer()))
  if(!datos.edificios||!Array.isArray(datos.avisos))throw Error('Catálogo inválido '+id)
  cargados.set(id,datos)
  return true
