@@ -170,4 +170,22 @@ for(const f of ['edificiosFoto.js','iluminacion.js'])assert.ok(!/fetch\([^)]*Abo
   assert.deepEqual([b.length,pos.length,indice.length,g.attributes.position.array.length,g.index.array.length],[0,enUso?n*3:0,6000,0,0])
  }
 }
+// Un lienzo se vacía apenas sube la última textura que lo usa; el que se vuelve a pintar (`repinta`) queda como estaba.
+{
+ class Lienzo{constructor(w,h){this.width=w;this.height=h}}
+ const previo=globalThis.HTMLCanvasElement;globalThis.HTMLCanvasElement=Lienzo
+ const {soltarLienzos,vaciarLienzo}=await import('../dist/soltar.js'),de=o=>Object.getOwnPropertyDescriptor(o,'needsUpdate'),antes=de(T.CanvasTexture.prototype)
+ try{
+  soltarLienzos(T)
+  const c=new Lienzo(64,32),a=new T.CanvasTexture(c),b=new T.CanvasTexture(c),sube=t=>t.onUpdate(t)
+  assert.deepEqual([a.version,b.version],[1,1]);vaciarLienzo(c);assert.equal(c.width,64,'dos lo esperan')
+  sube(a);assert.equal(c.width,64,'falta la otra');sube(b);assert.deepEqual([c.width,c.height,a.image.width,b.image.height],[0,0,64,32])
+  const d=new Lienzo(8,8),e=new T.CanvasTexture(d);e.userData.repinta=true;sube(e);assert.deepEqual([d.width,e.image===d],[8,true])
+  const f=new Lienzo(8,8);new T.CanvasTexture(f);vaciarLienzo(f);assert.equal(f.width,0)
+ }finally{globalThis.HTMLCanvasElement=previo;delete T.Texture.prototype.onUpdate;if(antes)Object.defineProperty(T.CanvasTexture.prototype,'needsUpdate',antes);else delete T.CanvasTexture.prototype.needsUpdate}
+ // Los corredores que repintan un aviso cuando llega su logo están anotados en calles.js; nadie más lo hace.
+ const {readdirSync}=await import('node:fs'),repintan=readdirSync(new URL('../dist/',import.meta.url)).filter(f=>f.endsWith('.js')&&/CanvasTexture/.test(leer(f))&&/new Image\b/.test(leer(f))&&!f.startsWith('three'))
+ assert.deepEqual(repintan.sort(),['calle100.js','calle116.js','calle94.js'],'anotar el corredor en REPINTAN (calles.js)')
+ const {calles}=await import('../dist/calles.js');assert.deepEqual(['0_-3','0_-9','0_-1','0_4','0_9','0_1','99_99'].map(calles.repinta),[true,true,true,false,false,false,false])
+}
 console.log('Celulares aparte; el computador, como siempre.')

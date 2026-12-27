@@ -1,15 +1,22 @@
+import {telefono} from './telefono.js'
 // En celular la memoria manda: iOS cobra a la página lo que tiene en JavaScript más lo que tiene en la GPU, y la cierra al pasar
 // de su tope. Lo que ya subió a la GPU no se guarda otra vez. Si se pierden los gráficos, el celular vuelve a cargar
 // (graficos.js), porque ya no quedan copias para rehacerlos. En computador sólo se suelta lo que se puede rehacer: soltarAlSubir.
-// Los lienzos de los letreros se pintan una vez. Tras subirlos se deja de sostenerlos: si alguien piensa volver a pintar uno,
-// lo tiene agarrado y sigue vivo; si no, el navegador lo recoge.
+// Los lienzos de los letreros se pintan una vez y al subirlos sobran: se vacían ahí mismo. Esperando al recolector se juntaban más
+// de 100 MiB en la memoria de la GPU, justo en el pico de la carga. Los avisos que se vuelven a pintar cuando les llega su imagen
+// (calles.js) van marcados con `repinta`: de ésos sólo se deja de sostener el lienzo, y si alguien lo tiene agarrado sigue vivo.
+const porSubir=new WeakMap() // cuántas texturas de un mismo lienzo faltan por subir
 export function soltarLienzo(t){
  const fuente=t?.source,c=fuente?.data
  if(!c||!(globalThis.HTMLCanvasElement&&c instanceof HTMLCanvasElement||globalThis.OffscreenCanvas&&c instanceof OffscreenCanvas))return
- const hilo=new WeakRef(c),medidas={width:c.width,height:c.height,soltada:true}
- Object.defineProperty(fuente,'data',{configurable:true,enumerable:true,get:()=>hilo.deref()??medidas,
+ const medidas={width:c.width,height:c.height,soltada:true},faltan=(porSubir.get(c)??1)-1,hilo=t.userData.repinta?new WeakRef(c):null
+ porSubir.set(c,faltan)
+ if(!hilo&&!faltan)c.width=c.height=0
+ Object.defineProperty(fuente,'data',{configurable:true,enumerable:true,get:()=>hilo?.deref()??medidas,
   set(v){Object.defineProperty(fuente,'data',{configurable:true,enumerable:true,writable:true,value:v})}})
 }
+// Uno que se cambió por su copia reducida, si nadie más lo va a subir.
+export function vaciarLienzo(c){if((porSubir.get(c)??1)<2)c.width=c.height=0}
 // Una imagen que nadie vuelve a subir (ladrillo, asfalto, la lámina de una persona), al terminar de subirla. Quedan sus medidas; quien
 // la necesite otra vez la abre de nuevo (`lamina`, en modelosPersonas.js).
 export function soltarImagen(t){
@@ -23,6 +30,18 @@ export function soltarLienzos(T){
  Object.defineProperty(T.Texture.prototype,'onUpdate',{configurable:true,
   get(){const f=this._alSubir;return f||this.isCanvasTexture?t=>{f?.(t);if(t===this)soltarLienzo(t)}:null},
   set(f){this._alSubir=f}})
+ // CanvasTexture se marca para subir al nacer: ahí se cuenta su lienzo.
+ const {set:marcar}=Object.getOwnPropertyDescriptor(T.Texture.prototype,'needsUpdate')
+ Object.defineProperty(T.CanvasTexture.prototype,'needsUpdate',{configurable:true,set(v){
+  const c=this.source.data
+  if(v===true&&!this.version&&c&&typeof c==='object')porSubir.set(c,(porSubir.get(c)??0)+1)
+  marcar.call(this,v)
+ }})
+}
+// Una textura de datos que se llena una sola vez: en celular, ya en la GPU, se devuelve su arreglo.
+export function soltarDatos(t){
+ if(telefono)t.onUpdate=()=>{const a=t.image.data;t.onUpdate=null;t.image.data=null;if(a)devolver(a)}
+ return t
 }
 // Cada vértice de una cuadra ocupaba 44 bytes. La normal cabe en 4 (8 en lo que refleja) y el color en 8: quedan 32 o 36.
 // Se hace por turnos, con la malla ya apoyada en el terreno y copiada para los espejos. `propia`: sus arreglos no los tiene nadie
