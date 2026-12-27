@@ -206,11 +206,11 @@ export function enemigos({T,scene,p,altura,salud,alDisparar,alGolpear,despejado=
    const r=.4+radio,Y=e.suelo??altura(e.x,e.z)
    const t=entradaCilindro(x-e.x,y-Y,z-e.z,u,v,w,r,alto(e)+.03)
    if(t>1)continue
-   if(!mejor||t<mejor.t)mejor={t,e}
+   if(!mejor||t<mejor.t)mejor={t,e,cabeza:y-Y+v*t>alto(e)*.85}
   }
   if(!mejor)return null
   let usado=false
-  return {t:mejor.t,golpe(daño){
+  return {t:mejor.t,cabeza:mejor.cabeza,golpe(daño){
    if(usado||!vivo(mejor.e))return
    usado=true
    return golpear(mejor.e,daño)

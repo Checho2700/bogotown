@@ -13,6 +13,7 @@ import {tr} from './idioma.js'
 const UMBRAL=[0,1,110,240,400,600]          // calor mínimo para 1..5 estrellas
 // Un único cargo por impacto. La gravedad prima sobre el número de balas.
 const DELITO={disparo:35,peaton:115,herida:20,bajaPeaton:240,robo:80,policia:245,bajaPolicia:400}
+const MUDA={mover(){},parar(){}}
 const ARMAS_NIVEL=[null,['beretta92'],['beretta92','glock17'],['glock17','mp5'],['mp5','galil'],['galil','galil']]
 
 export function policia({T,scene,p,altura,say,hud,salud,enemigos,ruidos,alCapturar,armado,despejado,accesible=()=>true}){
@@ -187,7 +188,7 @@ export function policia({T,scene,p,altura,say,hud,salud,enemigos,ruidos,alCaptur
   const armas=ARMAS_NIVEL[estrellas]
   // Los policías vienen adentro; se bajan al detenerse el carro.
   const agentes=[0,1].map(i=>agente(punto.x,punto.z,armas[i]??armas[0],estrellas))
-  const q={...punto,a:rumbo,contorno:fuente.contorno,nivel:punto.nivel||0,g,agentes,sirena:ruidos.sirena(),t:0,llegada,fin:{x:punto.x,z:punto.z}}
+  const q={...punto,a:rumbo,contorno:fuente.contorno,obj:g,id:fuente.id,sport:fuente.sport,suv:fuente.suv,lejos:fuente.lejos,silueta:fuente.silueta,salud:100,nivel:punto.nivel||0,g,agentes,sirena:ruidos.sirena(),t:0,llegada,fin:{x:punto.x,z:punto.z}}
   if(enMarcha){situar(q);llego=true}
   else moverPatrulla(q,0)
   patrullas.push(q)
@@ -248,6 +249,11 @@ export function policia({T,scene,p,altura,say,hud,salud,enemigos,ruidos,alCaptur
   for(let i=patrullas.length-1;i>=0;i--){
    const q=patrullas[i]
    q.t+=dt
+   // Averiada a tiros: se bajan donde quedó, sin sirena ni balizas.
+   if(q.salud===0&&!q.varada){
+    q.varada=true;q.sirena.parar();q.sirena=MUDA
+    if(!q.bajaron)desembarcar(q)
+   }
    if(!q.bajaron){
     if(q.seguimiento){
      const bajar=ruta.avanzar(q,dt,estrellas,radio)
@@ -258,7 +264,7 @@ export function policia({T,scene,p,altura,say,hud,salud,enemigos,ruidos,alCaptur
     }else moverPatrulla(q,dt)
    }
    const on=Math.floor(q.t*4)%2
-   q.g.userData.roja.visible=!!on;q.g.userData.azul.visible=!on
+   q.g.userData.roja.visible=!q.varada&&!!on;q.g.userData.azul.visible=!q.varada&&!on
    q.sirena.mover(q.g.position.x,q.g.position.z)
    const d=Math.hypot(q.g.position.x-p.x,q.g.position.z-p.z)
    if(d>170){quitarPatrulla(q);continue}

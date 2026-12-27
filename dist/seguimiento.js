@@ -33,15 +33,17 @@ export function seguimiento(T,camera,bloqueo,altura,techo=()=>Infinity){
   const lente=tan(camera.fov*Math.PI/360)/camera.zoom
   const avance=limitar(estado.velocidad/5.25,0,1)
   // En exploración el eje de la cámara atraviesa el centro del jugador.
-  // Acercar la vista y despejar la retícula sólo al levantar el arma.
-  const objetivo=estado.apuntar?1:0
+  // Con un arma en la mano el encuadre despeja la retícula desde antes del
+  // disparo: si se moviera al apretar, la bala saldría hacia otro punto.
+  // La vista sólo se acerca al apuntar.
+  const objetivo=estado.apuntar||estado.armado?1:0,cerca=estado.acercar??estado.apuntar?1:0
   mira=iniciado?acercar(mira,objetivo,11,dt):objetivo
   const inclinacion=limitar(pitch-.255+.085*mira,-1.38,1.43)
   const pendiente=tan(atan((.68+.14*mira)*lente)-limitar(inclinacion,-.65,1.2))
   // Bajo techo la cámara no sube más que el cielo raso: se acerca por el
   // mismo eje, así el encuadre no cambia al entrar a un bus.
   const tope=min(3.75,techo()),cubierto=tope<3.7,minima=cubierto?distanciaTecho:distanciaMinima
-  let deseada=(2.10-.59*objetivo+avance*.12)/lente
+  let deseada=(2.10-.59*cerca+avance*.12)/lente
   if(cubierto&&pendiente>0)deseada=min(deseada,max(1.25,tope/pendiente))
   const perfil=objetivo*limitar(.34*lente*camera.aspect,.32/deseada,.40)
   const saltoSuave=max(0,estado.salto+limitar(estado.vertical*.04,-.12,.12))
