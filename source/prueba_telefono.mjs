@@ -23,7 +23,7 @@ assert.equal(globalThis.fetch,deFabrica,'en computador nadie toca fetch')
   assert.ok(donde.length,'falta '+trozo)
   for(const i of donde)assert.ok(lineas.slice(Math.max(0,i-margen),i+1).some(l=>/(telefono|movil)(\)|\?|&&)/.test(l)),trozo+' sin `telefono`: '+lineas[i].trim())
  }
- guardada('juego.js','setInterval(()=>precompilar');guardada('ciudad.js','empacar(T,o)');guardada('render.js','soltarLienzos(T)');guardada('edificiosFoto.js',"'telefono/'");guardada('casasPopulares.js',"'casas/telefono/'");guardada('render.js','onUpdate=soltarImagen');guardada('modelosPersonas.js','onUpdate=soltarImagen')
+ guardada('juego.js','setInterval(()=>precompilar');guardada('ciudad.js','empacar(T,o,4096,propia)',2);guardada('subidas.js','entregarGeometria=');guardada('render.js','soltarLienzos(T)');guardada('edificiosFoto.js',"'telefono/'");guardada('casasPopulares.js',"'casas/telefono/'");guardada('render.js','onUpdate=soltarImagen');guardada('modelosPersonas.js','onUpdate=soltarImagen')
  assert.ok(leer('juego.js').includes('cercaInicial=telefono?265:530'),'el computador espera más ciudad antes de entrar')
  assert.ok(!leer('index.html').includes('data-auto'))
 }
@@ -113,7 +113,7 @@ for(const f of ['edificiosFoto.js','iluminacion.js'])assert.ok(!/fetch\([^)]*Abo
 {
  const e=leer('entorno.js'),i=e.indexOf('function activar('),j=e.indexOf('o.userData.sinCopias&&!preparados.has(o))return',i)
  assert.ok(i>0&&j>i&&j<e.indexOf('prepararLote(o)',i),'activar() mira sinCopias antes de copiar')
- const c=leer('ciudad.js');assert.ok(c.indexOf('prepararEspejo(g,d?')<c.indexOf('g.userData.sinCopias=true')&&c.indexOf('g.userData.sinCopias=true')<c.indexOf('soltarMalla(T,o)}'))
+ const c=leer('ciudad.js');assert.ok(c.indexOf('prepararEspejo(g,d?')<c.indexOf('g.userData.sinCopias=true')&&c.indexOf('g.userData.sinCopias=true')<c.indexOf('soltarMalla(T,o,propia)'))
 }
 // Dos recargas y ni una más hasta poder jugar, aunque cada carga tarde más de un minuto en caerse; sin dónde anotar, ninguna.
 // En computador y cuando falla un módulo, una.
@@ -157,6 +157,17 @@ for(const f of ['edificiosFoto.js','iluminacion.js'])assert.ok(!/fetch\([^)]*Abo
   for(let i=0;i<n;i+=7){a.fromArray(nor,i*3);b.fromBufferAttribute(N,i).normalize();assert.ok(a.angleTo(b)<(espejo?1e-4:.008));assert.ok(Math.abs(C.getY(i)-col[i*3+1])<2e-5)}
   soltarMalla(T,o);for(const q of [N,C.data,g.attributes.position,g.attributes.uv,g.index])q.onUploadCallback()
   assert.equal(N.array.length+C.data.array.length,0);assert.equal(N.count,n);assert.equal(g.attributes.position.array.length,espejo?n*3:0);assert.equal(g.index.count,30)
+ }
+ // De una malla propia los arreglos se devuelven ya; no el índice (encuadre.js lo recorta) ni el que leen las briznas.
+ for(const enUso of [false,true]){
+  const g=new T.BufferGeometry(),pos=p.slice(),normal=nor.slice(),color=col.slice(),indice=new Uint32Array(6000)
+  for(const [k,a] of [['position',pos],['normal',normal],['color',color]])g.setAttribute(k,new T.BufferAttribute(a,3))
+  g.setIndex(new T.BufferAttribute(indice,1));g.attributes.position.enUso=enUso
+  const o={geometry:g,material:{userData:{}}};for(const _ of empacar(T,o,4096,true)){}
+  assert.deepEqual([normal.length,color.length,pos.length],[0,0,n*3],'los decimales mueren al empacar')
+  const N=g.attributes.normal,b=N.array;soltarMalla(T,o,true);assert.equal(b.length,n*4,'nada se suelta antes de subir')
+  for(const q of [N,g.attributes.color.data,g.attributes.position,g.index])q.onUploadCallback()
+  assert.deepEqual([b.length,pos.length,indice.length,g.attributes.position.array.length,g.index.array.length],[0,enUso?n*3:0,6000,0,0])
  }
 }
 console.log('Celulares aparte; el computador, como siempre.')

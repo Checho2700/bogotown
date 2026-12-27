@@ -1,5 +1,6 @@
 import {plan} from './planificador.js'
 import {soltarArreglo,plegar,desplegarAlPedir,devolver} from './soltar.js'
+import {telefono} from './telefono.js'
 // Subir a la GPU los atributos de las mallas nuevas en tramos pequeños, fuera
 // de draw. Cada atributo se copia por partes a un buffer propio; cuando Three
 // crea el suyo en el primer dibujo, el contenido pasa de un buffer a otro
@@ -183,6 +184,21 @@ export function repartirSubidas(T,scene,renderer){
   }
   return true
  }
+ // En celular, mientras se carga: que Three cree ya los búferes de la malla, sin dibujarla (como en precargaGeometria.js). No hay
+ // cuadro que cuidar y los arreglos se sueltan ahí mismo. En juego sigue por tramos.
+ let aparte=null
+ function entregar(g){
+  if(plan.enJuego||gl.isContextLost())return
+  if(!aparte){
+   const malla=new T.Mesh(),sala=new T.Scene()
+   malla.material.visible=malla.frustumCulled=false;sala.add(malla)
+   aparte={malla,sala,vacia:malla.geometry,camara:new T.Camera(),destino:new T.WebGLRenderTarget(1,1,{depthBuffer:false})}
+  }
+  const {malla,sala,vacia,camara,destino}=aparte,previo=renderer.getRenderTarget(),cara=renderer.getActiveCubeFace(),nivel=renderer.getActiveMipmapLevel()
+  malla.geometry=g
+  try{renderer.setRenderTarget(destino);renderer.render(sala,camara)}
+  finally{malla.geometry=vacia;renderer.setRenderTarget(previo,cara,nivel)}
+ }
  function comenzar(){
   // Un cuadro sin margen sólo avanza un tramo.
   const t=performance.now()
@@ -202,6 +218,7 @@ export function repartirSubidas(T,scene,renderer){
  // Los lotes del espejo del núcleo, en segundo plano.
  scene.userData.anticiparEspejo=m=>encolar(null,m.geometry)
  scene.userData.subirGeometrias=subir
+ scene.userData.entregarGeometria=telefono?entregar:null
  scene.userData.pausaSubida=pausa
  scene.userData.subidaSinTope=sinTope
  scene.userData.subidaLista=lista

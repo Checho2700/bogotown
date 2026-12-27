@@ -25,8 +25,9 @@ export function soltarLienzos(T){
   set(f){this._alSubir=f}})
 }
 // Cada vértice de una cuadra ocupaba 44 bytes. La normal cabe en 4 (8 en lo que refleja) y el color en 8: quedan 32 o 36.
-// Se hace por turnos, con la malla ya apoyada en el terreno y copiada para los espejos.
-export function* empacar(T,o,paso=4096){
+// Se hace por turnos, con la malla ya apoyada en el terreno y copiada para los espejos. `propia`: sus arreglos no los tiene nadie
+// más, así que los de decimales se devuelven en el acto: muertos se juntaban más de 100 MiB en el pico de la carga.
+export function* empacar(T,o,paso=4096,propia=false){
  const {normal,color}=o.geometry.attributes,refleja=!!(o.material?.envMap||o.material?.userData?.espejo)
  if(normal?.array instanceof Float32Array&&normal.itemSize===3&&!normal.isInterleavedBufferAttribute&&normal.count*3===normal.array.length){
   const a=normal.array,n=normal.count,tope=refleja?32767:127,b=new (refleja?Int16Array:Int8Array)(n*4)
@@ -36,6 +37,7 @@ export function* empacar(T,o,paso=4096){
    if(i%paso===paso-1)yield
   }
   o.geometry.setAttribute('normal',new T.BufferAttribute(b,4,true))
+  if(propia&&!normal.enUso)devolver(a)
  }
  if(color?.array instanceof Float32Array&&color.itemSize===3&&!color.isInterleavedBufferAttribute&&color.count*3===color.array.length){
   const a=color.array,n=color.count
@@ -51,6 +53,7 @@ export function* empacar(T,o,paso=4096){
    }
    // Tres datos por vértice con paso de cuatro: así sigue siendo un color sin transparencia.
    o.geometry.setAttribute('color',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(b,4),3,0,true))
+   if(propia&&!color.enUso)devolver(a)
   }
  }
 }
@@ -126,12 +129,15 @@ export function devolverMalla(g){
   if(!f.alPedir&&!f.subido&&f.array.length)soltarArreglo.call(f)
  }
 }
-// planos.js mide los vidrios más tarde: de ésos se conservan posición, lámina e índice.
-export function soltarMalla(T,o){
- const g=o.geometry,vidrio=!!o.material?.userData?.espejo
+// planos.js mide los vidrios más tarde: de ésos se conservan posición, lámina e índice. De una malla `propia` cada arreglo se
+// devuelve apenas sube (subidas.js), sin esperar al recolector. El índice no: encuadre.js lo sigue recortando.
+export function soltarMalla(T,o,propia=false){
+ const g=o.geometry,datos=o.material?.userData,vidrio=!!datos?.espejo&&!datos.soloEntorno
  for(const [k,a] of [...Object.entries(g.attributes),['index',g.index]]){
   if(!a||vidrio&&k!=='normal'&&k!=='color')continue
   const fuente=a.isInterleavedBufferAttribute?a.data:a
-  if(fuente.usage===T.StaticDrawUsage)fuente.onUpload(vaciar)
+  if(fuente.usage!==T.StaticDrawUsage)continue
+  if(propia&&k!=='index'&&!fuente.enUso){fuente.sinCopia=true;fuente.onUpload(soltarArreglo)}
+  else fuente.onUpload(vaciar)
  }
 }
