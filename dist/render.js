@@ -464,7 +464,7 @@ let gradual
 export let ciclosSol,lejos
 export function iniciarEncuadre(){
  if(corteVista)return
- corteVista=prepararEncuadre(T,scene,camera,mobile,!mobile,enVuelo)
+ corteVista=prepararEncuadre(T,scene,camera,mobile,!mobile,enVuelo,mobile&&telefono&&renderer.extensions.has('WEBGL_multi_draw'))
  // El núcleo recibe calleFija tras asentar el terreno, antes del primer dibujo.
  if(!mobile&&new URLSearchParams(location.search).get('solGradual')!=='0'){
   gradual=solGradual(T,renderer,scene,sun)

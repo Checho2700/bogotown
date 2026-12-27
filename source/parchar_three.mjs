@@ -21,6 +21,7 @@
 //    malla por malla, y la última para subir texturas, como siempre.
 // 5. Texturas de datos que cambian en cada cuadro (los huesos de cada persona): si es la misma, del mismo tamaño y con las mismas
 //    opciones, se suben sus datos y ya, sin volver a declarar sus parámetros.
+// 6. Tramos. Una malla con `tramosVista` dibuja sólo esos pedazos de su índice, en una llamada (encuadre.js). Sin él, como siempre.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 const arreglo=(nombre,n,enviar,directo)=>[`function ${nombre}(e,t){const n=Mr(t,this.size,${n});e.${enviar}n)}`,
@@ -76,7 +77,9 @@ export const cambios=[
   'e.pixelStorei(e.UNPACK_FLIP_Y_WEBGL,n.flipY),e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,n.premultiplyAlpha),e.pixelStorei(e.UNPACK_ALIGNMENT,n.unpackAlignment),e.pixelStorei(e.UNPACK_COLORSPACE_CONVERSION_WEBGL,S0.conversion),r.texSubImage2D(e.TEXTURE_2D,0,0,0,S0.ancho,S0.alto,S0.formato,S0.tipo,n.image.data),o.__version=a.version,n.onUpdate&&n.onUpdate(n)}return void(t.__version=n.version)}let l=e.TEXTURE_2D;'],
  ['E(n)&&x(l),u.__version=d.version,n.onUpdate&&n.onUpdate(n)}t.__version=n.version}function z(','E(n)&&x(l),u.__version=d.version,n.onUpdate&&n.onUpdate(n)}t.__version=n.version,!0===n.isDataTexture&&(t.__repetir=0===n.mipmaps.length&&!n.generateMipmaps&&n.source.dataReady&&n.image.width<=a.maxTextureSize&&n.image.height<=a.maxTextureSize?'+
   '{gl:t.__webglTexture,fuente:n.source,ancho:n.image.width,alto:n.image.height,formato:o.convert(n.format,n.colorSpace),tipo:o.convert(n.type),conversion:__cambio(n)?e.NONE:e.BROWSER_DEFAULT_WEBGL,llave:t.__cacheKey,a:n.wrapS,b:n.wrapT,c:n.magFilter,d:n.minFilter,e:n.anisotropy,f:n.format,g:n.type,h:n.internalFormat,i:n.colorSpace,j:n.flipY,k:n.premultiplyAlpha,l:n.unpackAlignment}:null)}function z('],
- ['function H(t,n){let r=!1;','function __mismos(e,t,n){const r=n.image;return e.gl===t.__webglTexture&&e.llave===t.__cacheKey&&e.fuente===n.source&&e.ancho===r.width&&e.alto===r.height&&e.a===n.wrapS&&e.b===n.wrapT&&e.c===n.magFilter&&e.d===n.minFilter&&e.e===n.anisotropy&&e.f===n.format&&e.g===n.type&&e.h===n.internalFormat&&e.i===n.colorSpace&&e.j===n.flipY&&e.k===n.premultiplyAlpha&&e.l===n.unpackAlignment&&!n.generateMipmaps&&0===n.mipmaps.length&&0===n.updateRanges.length&&!0===n.source.dataReady}function H(t,n){let r=!1;']
+ ['function H(t,n){let r=!1;','function __mismos(e,t,n){const r=n.image;return e.gl===t.__webglTexture&&e.llave===t.__cacheKey&&e.fuente===n.source&&e.ancho===r.width&&e.alto===r.height&&e.a===n.wrapS&&e.b===n.wrapT&&e.c===n.magFilter&&e.d===n.minFilter&&e.e===n.anisotropy&&e.f===n.format&&e.g===n.type&&e.h===n.internalFormat&&e.i===n.colorSpace&&e.j===n.flipY&&e.k===n.premultiplyAlpha&&e.l===n.unpackAlignment&&!n.generateMipmaps&&0===n.mipmaps.length&&0===n.updateRanges.length&&!0===n.source.dataReady}function H(t,n){let r=!1;'],
+ // --- 6: tramos
+ ['_.renderInstances(f,m,t)}else _.render(f,m)}','_.renderInstances(f,m,t)}else{const e=i.tramosVista;void 0!==e&&null!==e?_.renderMultiDraw(e.inicios,e.cuentas,e.n):_.render(f,m)}}']
 ]
 export function parchar(texto){
  for(const [antes,despues] of cambios){

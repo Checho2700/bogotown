@@ -160,15 +160,16 @@ export function vidrioMedido(g){
  }
 }
 // planos.js mide los vidrios más tarde: de ésos se conservan posición, lámina e índice. De una malla `propia` cada arreglo se
-// devuelve apenas sube (subidas.js), sin esperar al recolector. El índice no: encuadre.js lo sigue recortando.
-export function soltarMalla(T,o,propia=false){
+// devuelve apenas sube (subidas.js), sin esperar al recolector. El índice sólo si encuadre.js
+// dibuja por `tramos`; si no, lo sigue recortando.
+export function soltarMalla(T,o,propia=false,tramos=false){
  const g=o.geometry,datos=o.material?.userData,vidrio=!!datos?.espejo&&!datos.soloEntorno
  for(const [k,a] of [...Object.entries(g.attributes),['index',g.index]]){
   if(!a)continue
   const fuente=a.isInterleavedBufferAttribute?a.data:a
   if(vidrio&&k!=='normal'&&k!=='color'){if(propia&&k!=='index')fuente.onUpload(anotarSubida);continue}
   if(fuente.usage!==T.StaticDrawUsage)continue
-  if(propia&&k!=='index'&&!fuente.enUso){fuente.sinCopia=true;fuente.onUpload(soltarArreglo)}
+  if(propia&&(k!=='index'||tramos)&&!fuente.enUso){fuente.sinCopia=true;fuente.onUpload(soltarArreglo)}
   else fuente.onUpload(vaciar)
  }
 }

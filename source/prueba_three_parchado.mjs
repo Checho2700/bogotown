@@ -111,6 +111,13 @@ for(const [semilla,unidades] of [[3,96],[11,48],[29,32],[7,28]]){
  const [a,b]=[de,nuestro].map(T=>jugar(T,5,140,{perder:false}));assert.deepEqual(b.salida,a.salida)
  for(const k of ['createBuffer','deleteBuffer','createTexture','deleteTexture','createVertexArray','deleteVertexArray','createProgram','deleteProgram','texStorage2D','bufferData','bufferSubData','texSubImage2D'])assert.equal(b.cuenta[k],a.cuenta[k],k)
 }
+// Una malla con `tramosVista` (encuadre.js) dibuja sólo esos pedazos de su índice, en una llamada; sin él, entera.
+{
+ const T=nuestro,t=tarjeta(),r=new T.WebGLRenderer({canvas:t.lienzo,context:t.gl}),s=new T.Scene(),c=new T.PerspectiveCamera(),m=new T.Mesh(new T.BoxGeometry(),new T.MeshBasicMaterial());r.debug.checkShaderErrors=false;s.add(m);m.position.z=-5
+ r.render(s,c);assert.equal(t.cuenta.drawElements,1);assert.equal(t.cuenta.multiDraw,undefined)
+ m.tramosVista={inicios:Int32Array.of(0,24,0),cuentas:Int32Array.of(6,9,99),n:2};r.render(s,c);assert.equal(t.cuenta.drawElements,1);assert.equal(t.cuenta.multiDraw,1);assert.equal(r.info.render.triangles,5)
+ m.tramosVista=null;r.render(s,c);assert.equal(t.cuenta.drawElements,2);assert.equal(t.cuenta.multiDraw,1)
+}
 console.warn=avisos
 assert.ok(quita.pixelStorei>0)
 console.log(`Three parchado: ${dibujos} dibujos iguales; ${antes} llamadas → ${ahora}`,quita)

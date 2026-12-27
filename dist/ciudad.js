@@ -1560,7 +1560,7 @@ function* construir(t,d,n,locales,g,prepararProgramas,cortar,calle,catalogo){
  if(telefono)g.userData.sinCopias=true
  if(telefono)for(const o of g.children)if(o.isMesh&&!o.isInstancedMesh&&!o.userData.geometriaCompartida){
   const propia=Batch.grupoDe?.get(o)===g
-  yield* empacar(T,o,4096,propia);soltarMalla(T,o,propia)
+  yield* empacar(T,o,4096,propia);soltarMalla(T,o,propia,scene.userData.recortePorTramos)
   // Con la pantalla de carga puesta, derecho a su búfer definitivo: por tramos quedaba dos veces en la GPU hasta el primer cuadro.
   if(propia&&o.geometry.attributes.position.count>2048)scene.userData.entregarGeometria?.(o.geometry)
  }

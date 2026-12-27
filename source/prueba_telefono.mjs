@@ -125,7 +125,7 @@ for(const f of ['edificiosFoto.js','iluminacion.js'])assert.ok(!/fetch\([^)]*Abo
 {
  const e=leer('entorno.js'),i=e.indexOf('function activar('),j=e.indexOf('o.userData.sinCopias&&!preparados.has(o))return',i)
  assert.ok(i>0&&j>i&&j<e.indexOf('prepararLote(o)',i),'activar() mira sinCopias antes de copiar')
- const c=leer('ciudad.js');assert.ok(c.indexOf('prepararEspejo(g,d?')<c.indexOf('g.userData.sinCopias=true')&&c.indexOf('g.userData.sinCopias=true')<c.indexOf('soltarMalla(T,o,propia)'))
+ const c=leer('ciudad.js');assert.ok(c.indexOf('prepararEspejo(g,d?')<c.indexOf('g.userData.sinCopias=true')&&c.indexOf('g.userData.sinCopias=true')<c.indexOf('soltarMalla(T,o,propia'))
 }
 // Dos recargas y ni una más hasta poder jugar, aunque cada carga tarde más de un minuto en caerse; sin dónde anotar, ninguna.
 // En computador y cuando falla un módulo, una.
