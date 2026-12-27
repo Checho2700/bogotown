@@ -1,5 +1,6 @@
 import {museoTM,interior127,andenVerde} from './sedes.js'
 import {prepararCupe} from './coupe.js'
+import {inflar} from './inflar.js'
 import {altura} from './relieve.js'
 import {invasionTM} from './carrilTM.js'
 import {bloqueoTM} from './pisoTM.js'
@@ -17,7 +18,7 @@ export async function bytes(file,signal){
  if(!r.ok)throw Error(file+' '+r.status)
  const buf=await r.arrayBuffer()
  if(new Uint8Array(buf)[0]!==31)return buf
- return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+ return inflar(buf)
 }
 let iniciado=false,cargaCoche=0
 function coche(p){
