@@ -48,7 +48,7 @@ try{
  await writeFile(join(tmp,'cars.js'),'export const traffic=[],cars=[]')
  // personajes.js pone a cada uno sobre el andén o la calzada (sueloDePie) y lo
  // orienta a la calle: sin calles ni sedes cargadas queda sobre el terreno.
- await writeFile(join(tmp,'espacio.js'),'export const calleCercana=()=>[Infinity],ubicarAuto=(c,x,z,a)=>Object.assign(c,{x,z,a})')
+ await writeFile(join(tmp,'espacio.js'),'export const calleCercana=()=>[Infinity],tocaAuto=()=>false,ubicarAuto=(c,x,z,a)=>Object.assign(c,{x,z,a})')
  await writeFile(join(tmp,'sedes.js'),'export const apoyoAndino=()=>0,apoyoRosa=()=>0,apoyoUnilago=()=>0,apoyoNoroccidente=()=>0,apoyoSantaAna=()=>0')
  for(const n of ['idioma','salto','cartografia','arsenal','personajes','misiones','salud','multijugador','enemigos']){
   await copyFile(new URL(n+'.js',raiz),join(tmp,n+'.js'))
