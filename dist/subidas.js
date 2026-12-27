@@ -195,6 +195,8 @@ export function repartirSubidas(T,scene,renderer){
    malla.material.visible=malla.frustumCulled=false;sala.add(malla)
    aparte={malla,sala,vacia:malla.geometry,camara:new T.Camera(),destino:new T.WebGLRenderTarget(1,1,{depthBuffer:false})}
   }
+  // Three pide la esfera después de subir, cuando la posición ya se devolvió: saldría NaN y esa malla no se descartaría nunca.
+  if(!g.boundingSphere)g.computeBoundingSphere()
   const {malla,sala,vacia,camara,destino}=aparte,previo=renderer.getRenderTarget(),cara=renderer.getActiveCubeFace(),nivel=renderer.getActiveMipmapLevel()
   malla.geometry=g
   try{renderer.setRenderTarget(destino);renderer.render(sala,camara)}

@@ -545,7 +545,8 @@ export function entorno(T,scene,copia,camera,mats,planos,ligero,multiple=false,r
   // de fondo, sin retrasar la cuadra; la copia entra al espejo al estar lista.
   // Nadie vuelve a leerla: no queda otra copia en JavaScript. Si se pierden los gráficos se rehace desde la escena (restaurar).
   // En celular, con la pantalla de carga puesta van de una vez a su búfer: en la cola quedaban dos veces en la GPU en el primer cuadro.
-  for(const m of mallas){soltarAlSubir(T,m.geometry);if(!scene.userData.entregarGeometria?.(m.geometry))scene.userData.encolarSubida?.(null,m.geometry)}
+  // El lote ya tiene su esfera: su geometría la comparte, en vez de volver a medir todos los vértices.
+  for(const m of mallas){if(m.boundingSphere)m.geometry.boundingSphere??=m.boundingSphere;soltarAlSubir(T,m.geometry);if(!scene.userData.entregarGeometria?.(m.geometry))scene.userData.encolarSubida?.(null,m.geometry)}
   return {mallas,simples,envios}
  }
  // Preparar la nueva copia dentro del presupuesto de generación de la
