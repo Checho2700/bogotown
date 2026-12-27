@@ -119,9 +119,10 @@ export function repartirSubidas(T,scene,renderer){
  // Copiarlo ahí dentro de la GPU cierra la pasada abierta: hay que guardar y
  // volver a cargar toda la pantalla, una vez por malla nueva. Llega entonces
  // desde la CPU (~0,1 ms por MiB), salvo los enormes.
+ // En celular ni ésos: casi siempre se dibuja el índice recortado (encuadre.js) y el entero esperaba para nada, 9 MiB en la Zona T.
  const enorme=1024*1024
  const atributos=g=>g.isBufferAttribute||g.isInterleavedBufferAttribute?[g]:
-  [...(g.index?.array.byteLength>=enorme?[g.index]:[]),...Object.values(g.attributes)]
+  [...(!telefono&&g.index?.array.byteLength>=enorme?[g.index]:[]),...Object.values(g.attributes)]
  function registrar(g,minimo=16384){
   const nuevas=[]
   if(!apto||!g||!g.attributes&&!g.array)return nuevas
