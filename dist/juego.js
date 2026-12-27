@@ -34,7 +34,7 @@ import {actualizarTramos,materialTela} from './tramos.js'
 import {anticiparExcavacion} from './desniveles.js'
 import {primero,entradaCilindro,libre as tramoLibre} from './impactos.js'
 import {vida,bajarConductor,tocarPeaton,alarmaPeatones} from './vida.js'
-import {perros} from './perros.js'
+import {perros,anticipoPerro} from './perros.js'
 import {deportistas} from './deportistas.js'
 import {desgaste} from './desgaste.js'
 import {plano94} from './ramales94.js'
@@ -373,6 +373,12 @@ const sinVariantes=e=>console.warn('No se pudo adelantar el enlace de materiales
 let variantes=null
 if(deUnoEnUno&&precompilar&&!soloVista){
  pedirVariantes(true).then(v=>{variantes=v},sinVariantes)
+ // Lo que se estrenaba jugando (prepararProgramas.js): entra a la misma fila.
+ const anticipar=scene.userData.anticiparPrograma
+ if(anticipar){
+  anticipar(anticipoPerro())
+  import('./casasPopulares.js').then(m=>m.anticipoCasas(T,mats)).then(l=>l.forEach(anticipar)).catch(e=>console.warn('No se pudieron adelantar las casas.',e))
+ }
  ciudad.alCeder=()=>variantes?.paso()
 }
 const preparandoCiudad=Promise.all([ciudad.centrar(p.x,p.z),piso.preparar(p.x,p.z)])

@@ -98,7 +98,7 @@ function materialDe(fam,T,mats){
  const soltar=()=>{t.onUpdate=null;t.image?.close?.()}
  t.onUpdate=soltar
  subidas.push({t,async leer(){t.image=await leerLamina(fam);t.onUpdate=soltar}})
- addMat(LAMINA+fam,null,{map:t,alphaTest:.45,side:T.DoubleSide,specular:0x2a2c2e,shininess:42})
+ materialLamina(T,LAMINA+fam,t)
  }
  if(!capas||mats[PIEL+fam])return
  const {n,lado}=capas,p=new T.DataArrayTexture(capas.datos,lado,lado,n),hondos=new Float32Array(32)
@@ -109,7 +109,11 @@ function materialDe(fam,T,mats){
  const soltar=()=>{p.onUpdate=null;devolver(p.image.data);p.image.data=capas.datos=null}
  p.onUpdate=soltar
  subidas.push({t:p,async leer(){p.image.data=(await leerPieles(fam)).datos;p.onUpdate=soltar}})
- const m=addMat(PIEL+fam,null,{map:blanco,side:T.DoubleSide,specular:0x141414,shininess:10}),antes=m.onBeforeCompile,clave=m.customProgramCacheKey
+ materialPiel(T,PIEL+fam,blanco,p,hondos)
+}
+const materialLamina=(T,clave,map)=>addMat(clave,null,{map,alphaTest:.45,side:T.DoubleSide,specular:0x2a2c2e,shininess:42})
+function materialPiel(T,nombre,blanco,p,hondos){
+ const m=addMat(nombre,null,{map:blanco,side:T.DoubleSide,specular:0x141414,shininess:10}),antes=m.onBeforeCompile,clave=m.customProgramCacheKey
  // La capa viaja en la parte entera de u (128 por capa); el relieve, en el alfa.
  m.onBeforeCompile=(s,r)=>{
   antes?.call(m,s,r);s.uniforms.pieles={value:p};s.uniforms.hondos={value:hondos}
@@ -125,6 +129,16 @@ function materialDe(fam,T,mats){
    }}`)
  }
  m.customProgramCacheKey=()=>'pieles3-'+(clave?.call(m)??'')
+ return m
+}
+// Mallas de muestra con los dos materiales de las casas, sin láminas, para enlazar sus programas durante la carga: casi cualquier
+// barrio los estrena a los pocos metros. La clave conserva la familia (render.js la lee hasta el guion) y no queda en mats.
+export async function anticipoCasas(T,mats){
+ ({addMat}=await import('./render.js'))
+ const geo=new T.BufferGeometry(),l=LAMINA+'-muestra',q=PIEL+'-muestra',mapa=()=>new T.Texture()
+ const m=[materialLamina(T,l,mapa()),materialPiel(T,q,mapa(),null,new Float32Array(32))]
+ delete mats[l];delete mats[q]
+ return m.map(m=>new T.Mesh(geo,m))
 }
 function azarDe(id){let s=Math.imul(id|0,0x9e3779b1)>>>0;return()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const toma=(r,l)=>l[floor(r()*l.length)]

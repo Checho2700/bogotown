@@ -257,6 +257,9 @@ export function prepararProgramas(T,scene,camera,renderer){
  }
  function alta({child}){registrar(child)}
  registrar.paralelo=paralelo
+ // Sin la extensión, un programa que nace jugando detiene la GPU de un celular de 50 a 300 ms. Los módulos que lo saben de antemano
+ // (perros, pasajeros, casas) entregan aquí una malla de muestra durante la carga; no se dibuja nunca.
+ if(telefono&&!paralelo)scene.userData.anticiparPrograma=registrar
  // Sin la extensión sólo se anticipan los sectores del generador.
  // Los actores y el resto de la escena conservan su carga inicial en lote.
  if(paralelo){
@@ -331,6 +334,8 @@ export function anticiparVariantes(T,scene,camera,renderer,vidrio,entorno=[],fig
  siluetas.add(new T.Mesh(geo,new T.MeshDepthMaterial(profundidad)),
   new T.Mesh(geo,new T.MeshDepthMaterial({...profundidad,map})),
   new T.Mesh(geo,new T.MeshDepthMaterial({...profundidad,side:T.DoubleSide})))
+ // Las manchas de los carros parqueados: en celular se enlazaba en marcha.
+ if(telefono)siluetas.add(new T.InstancedMesh(geo,new T.MeshDepthMaterial(profundidad),1))
  lote.add(new T.Mesh(geo,new T.MeshBasicMaterial({fog:false})),
   new T.LineSegments(geo,new T.LineBasicMaterial({vertexColors:true})),
   new T.Mesh(geo,new T.MeshPhongMaterial({map})),
