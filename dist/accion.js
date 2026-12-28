@@ -8,6 +8,7 @@ import {libre} from './impactos.js'
 import {efectos} from './efectos.js'
 import {arsenal,ARMAS,CALIBRES} from './arsenal.js'
 import {tr} from './idioma.js'
+import {seguirDedo} from './dedo.js'
 const {sin,cos,min,max,hypot,exp,atan2}=Math
 const $=id=>document.getElementById(id)
 export {movimiento}
@@ -151,7 +152,7 @@ export function accion({T,scene,camera,p,altura,bloqueo,piso,say,contacto,invali
  for(const [i,b] of botones.entries())b.onclick=()=>{b.blur();cambiar(i)}
  $('ojos').onclick=()=>{$('ojos').blur();alternar()}
  function pulsar(b,fn,fin){
-  b.onpointerdown=e=>{if(!habilitado())return;e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('held');fn()}
+  b.onpointerdown=e=>{if(!habilitado())return;e.preventDefault();seguirDedo(b,e.pointerId,b.onlostpointercapture);b.classList.add('held');fn()}
   b.onlostpointercapture=()=>{b.classList.remove('held');fin?.()}
   b.onclick=e=>{if(e.detail===0){fn();fin?.()}}
  }

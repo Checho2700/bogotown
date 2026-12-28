@@ -347,9 +347,13 @@ export async function setup(){
  const llegan=[]
  await Promise.all(files.map(async k=>{
   const falta=()=>{throw Error('Falta la imagen '+k)}
-  let t,traer
+  let t,traer,veces=0
   if(apartes.has(k))[t,traer]=abrirAparte(T,renderer,k+'.webp')
-  else t=await insistir(()=>loader.loadAsync(k+(k==='sky'?'.jpg?cumulos':k=='ao'?'.png':k==='asphalt_02'||k==='asphalt_02N'?'.webp?v=2':'.webp'))).catch(falta)
+  else{
+   const url=k+(k==='sky'?'.jpg?cumulos':k==='asphalt_02'||k==='asphalt_02N'?'.webp?v=2':'.webp')
+   // Cada intento con otra dirección: Safari puede guardar la imagen que falló y devolver esa misma falla sin volver a pedirla.
+   t=await insistir(()=>loader.loadAsync(url+(veces++?(url.includes('?')?'&':'?')+'intento='+veces:''))).catch(falta)
+  }
   tex[k]=t
   if(!k.endsWith('N')&&k!=='ao'&&k!=='variacion_suelo'&&k!=='granos_asfalto')t.colorSpace=T.SRGBColorSpace
   if(!['ash','oak','arbolado','ao','sky'].includes(k))t.wrapS=t.wrapT=T.RepeatWrapping

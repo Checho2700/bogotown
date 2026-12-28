@@ -409,7 +409,7 @@ for(const api of [undefined,()=>{throw Error('bloqueada')}]){
   t=>t,doble,glifo,(a)=>a,false,12,nada,nada)
  const p={x:0,z:0,a:0}
  const api=mapa(p,nada,nada,[['Parque','Calle 93',30,40,0,0]])
- $('#barrio').hidden=true
+ $('#barrio').hidden=true;$('#loading').classList.add('visto')
  $('#mini').onclick()
  const e={lx:0,ly:0,rx:0,ry:0,zoom:0,dx:0,dy:0,escribir:nada}
  const pintar=()=>{for(const f of cuadros.splice(0))f()}

@@ -127,7 +127,8 @@ function impactoUrbano(p,x,z,a,dt,cola=false){
  function probarPunto(q,ruedas,parqueada=false){
   if(ruedas){
    if(!q.obj.visible||q.vuelco||(parqueada?q.tomado:!q.activo))return
-  }else if(!q.g?.visible||q.reaccion)return
+  // Quien apenas se está asomando no se ve: no se puede atropellar (el mismo límite de los disparos, en vida.js).
+  }else if(!q.g?.visible||q.reaccion||q.cobertura?.value<.25)return
   if(abs((q.nivel||0)-nivel)>1.1)return
   const X=ruedas?q.x:q.px,Z=ruedas?q.z:q.pz
   const dx=X-x,dz=Z-z

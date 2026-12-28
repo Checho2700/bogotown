@@ -17,6 +17,7 @@ import {anticipoTransito,transito,limpiarTransito,zonaExterior,rutaLigera,muestr
 import {repartirSubidas} from './subidas.js'
 import {telefono} from './telefono.js'
 import {insistir} from './turnos.js'
+import {seguirDedo} from './dedo.js'
 import {prepararProgramas,anticiparInicio,anticiparVariantes,puertaProgramas,filaGPU} from './prepararProgramas.js'
 import {reflejar} from './metal.js'
 import {interiorMapa,enMapa} from './cobertura.js'
@@ -355,8 +356,10 @@ const piso=infraestructura(T,scene,p,soloVista,mats)
 const remota=opciones.get('lugar')
 const inicialInferior=remota==='paso94'||remota==='glorieta'
 // Lo que hay que tener listo para entrar, en metros. Lo de más allá se pide al quitar la pantalla de carga.
-const cercaInicial=telefono?265:530
-ciudad.alcanceInicial=cercaInicial
+// Primero las cuadras de al lado, sin que las otras les quiten red. Con mala conexión se entra con ésas y lo demás llega jugando,
+// detrás de la silueta lejana, como en el celular.
+const cercaInicial=telefono?265:530,cercaMinima=265,PACIENCIA=9000
+ciudad.alcanceInicial=cercaMinima
 // Programas que hacen falta al entrar o al rato de jugar. En celular se piden desde aquí, de a uno, mientras se arman las
 // cuadras: sin enlace en paralelo, pedidos todos al final eran varios segundos de carga sin nada más que hacer.
 async function pedirVariantes(goteo=false){
@@ -383,6 +386,7 @@ fachadas.actualizar({x:p.x,z:p.z,dx:Math.sin(p.a),dz:-Math.cos(p.a)})
 // se juntaban unos 300 MB justo antes de entrar.
 const subir=telefono&&setInterval(()=>precompilar?.adelantar(),12)
 try{await preparandoCiudad}finally{if(subir)clearInterval(subir)}
+if(performance.now()<PACIENCIA)ciudad.alcanceInicial=cercaInicial
 piso.instalar(inicialInferior,inicio?.[4])
 function ofrecerAuto(){
  if(piso.offset>.28)return
@@ -614,7 +618,7 @@ const vestuario=ropa({hud:$('#hud'),say,gente,liberar:()=>raton?.soltar(),vestir
 const hogar=casas({parqueo,hud:$('#hud'),say,gente,liberar:()=>raton?.soltar(),p,auto:()=>ultimoAuto,curar:n=>jugadorSalud.curar(n),alPagar:()=>ruidos.compra(),
  mundo:{T,scene,mats,altura,piso,camera,renderer,jugador,invalidar:()=>suavizado.invalidar(),
   puede:()=>viajando||jugadorSalud.muerto?tr('Espera a llegar'):ley.estrellas?tr('Con la policía detrás no te dejan subir'):null}})
-async function viajar(x,z,a,pitch,nombre,reinicio=false,tablero=0){
+async function viajar(x,z,a,pitch,nombre,reinicio=false,tablero=0,porMapa=false){
  if(viajando)return
  hogar.cancelar()
  soltarVista();viajando=true;stop();sincronizarAudio()
@@ -650,6 +654,8 @@ async function viajar(x,z,a,pitch,nombre,reinicio=false,tablero=0){
  piso.instalar(false,tablero);jugador.reiniciar()
  ofrecerAuto()
  hood=false;uiTime=-1e4;updateUI();say(tr(nombre))
+ // Llegar por el mapa no cuenta: se cumplían los encargos sin hacer el recorrido.
+ if(porMapa)mision.fallar(tr('Viajaste por el mapa y el encargo se canceló'))
  }catch(e){
   console.warn(e);say(tr('No se pudo llegar. Prueba otra calle.'))
   await ciudad.centrar(p.x,p.z).catch(console.warn)
@@ -679,7 +685,7 @@ const prediosChico=[null,data[0]]
 const navegacion=mapa(p,estado=>{
  paused=estado;stop()
  sincronizarAudio()
-},(x,z,...mas)=>{uso.viaje(x,z);return viajar(x,z,...mas)},paradasCiudad,()=>enEncargo()?[...(mision.activa?mision.puntos():[]),...camello.puntos(),...red.puntos()]:[...mision.puntos(),...tienda.puntos(),...mecanica.puntos(),...vestuario.puntos(),...hogar.puntos(),...camello.puntos(),...red.puntos()],()=>[prediosChico,...ciudad.vecinas(p.x,p.z,600)])
+},(x,z,a,pitch,nombre,reinicio,tablero)=>{uso.viaje(x,z);return viajar(x,z,a,pitch,nombre,reinicio,tablero,true)},paradasCiudad,()=>enEncargo()?[...(mision.activa?mision.puntos():[]),...camello.puntos(),...red.puntos()]:[...mision.puntos(),...tienda.puntos(),...mecanica.puntos(),...vestuario.puntos(),...hogar.puntos(),...camello.puntos(),...red.puntos()],()=>[prediosChico,...ciudad.vecinas(p.x,p.z,600)],enEncargo)
 // De desarrollo: sólo con ?pruebas=1 salen en el menú y responden las teclas I, L y T.
 const pruebas=opciones.get('pruebas')==='1'
 const herramienta=()=>{const b=document.createElement('button');b.className='wide';if(pruebas)$('#graficos').append(b);return b}
@@ -1021,11 +1027,12 @@ function stickMove(e){
  $('#stick').style.transform='translate('+right*r.width*.29+'px,'+(-fwd*r.width*.29)+'px)'
 }
 addEventListener('resize',()=>{zonaPad=null})
-pad.onpointerdown=e=>{zonaPad=null;stick=e.pointerId;pad.setPointerCapture(stick);stickMove(e)}
+pad.onpointerdown=e=>{zonaPad=null;stick=e.pointerId;seguirDedo(pad,stick,pad.onlostpointercapture);stickMove(e)}
 pad.onpointermove=stickMove
-pad.onlostpointercapture=()=>{right=fwd=0;stick=null;$('#stick').style.transform='none'}
+// Si otro dedo ya tomó la palanca, soltar el primero no la frena.
+pad.onlostpointercapture=e=>{if(e.pointerId!==stick)return;right=fwd=0;stick=null;$('#stick').style.transform='none'}
 for(let [id,code] of [['go','KeyW'],['back','KeyS']]){
- let b=$('#'+id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[code]=true;b.classList.add('held')}
+ let b=$('#'+id);b.onpointerdown=e=>{seguirDedo(b,e.pointerId,b.onlostpointercapture);keys[code]=true;b.classList.add('held')}
  b.onlostpointercapture=()=>{keys[code]=false;b.classList.remove('held')}
 }
 addEventListener('contextmenu',e=>e.preventDefault())
@@ -1436,7 +1443,7 @@ async function prepararInicio(){
   calentar?.(3)
   if(personaje&&personas&&autos&&!gente.lista.some(q=>q.cargando&&!q.cuerpo)){
    barra.style.setProperty('--avance',.95)
-   if(ciudad.listo(cercaInicial)&&fachadas.listo()&&!mats.iluminacion?.pendientes?.()&&!precompilar?.pendientes())break
+   if(ciudad.listo(ahora<PACIENCIA?cercaInicial:cercaMinima)&&fachadas.listo()&&!mats.iluminacion?.pendientes?.()&&!precompilar?.pendientes())break
   }
   // Los assets opcionales conservan su reintento normal si falla la red.
   // Si hay una cuadra a medio armar, seguir en cuanto el navegador atienda lo demás. Si sólo falta la red, esperar.
@@ -1446,7 +1453,7 @@ async function prepararInicio(){
  canal.port1.close()
  exigirGraficos()
  ciudad.alcanceInicial=Infinity
- ciudad.soloBajar=ciudad.listo(cercaInicial)
+ ciudad.soloBajar=ciudad.listo(cercaMinima)
  // Los perros no hacen falta para entrar.
  jauria.preparar()
  if(!precompilar?.paralelo&&!soloVista){
