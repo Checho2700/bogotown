@@ -2,7 +2,8 @@
 // Las piezas (torre, cerca, portería, juegos) son las de colina.js; aquí van los tipos vistos en estas calles, las cubiertas a dos
 // aguas y el dibujo por celda. Ficha por predio en source/colinaNorte/fichas.py.
 import {torres,cierres,porterias,asfaltos,adoquines,parques,cupos,arboles} from './colinaNorteDatos.js'
-import {tipos,torre,cerca,porteria,estilosCierre,juegos,alturaPiso,chocarCierre} from './colina.js'
+import {tipos,torre,cerca,porteria,estilosCierre,juegos,alturaPiso} from './colina.js'
+import {chocarCierre} from './colinaChoque.js'
 import {pieles} from './casasPieles.js'
 import {prepararFamilias,materialesFamilia,hayLamina} from './casasPopulares.js'
 import {prepararCelda as prepararRejas} from './cerramientos.js'

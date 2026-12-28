@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 import * as T from '../dist/three.module.min.js'
 import {choqueAereo,mapaAlturas,anotarTechos} from '../dist/choqueAereo.js'
-import {empacar,soltarMalla,techos} from '../dist/soltar.js'
+import {empacar,soltarMalla} from '../dist/soltar.js'
+import {techos} from '../dist/techos.js'
 import {crear,avanzar} from '../dist/avioneta.js'
 assert.equal(typeof crear,'function');assert.equal(typeof avanzar,'function')
 const caja=(x,z,w,h,l)=>new T.Mesh(new T.BoxGeometry(w,h,l).translate(x,h/2,z),new T.MeshBasicMaterial())

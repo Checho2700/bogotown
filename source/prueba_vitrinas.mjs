@@ -14,6 +14,8 @@ try{
   assert.equal(V.vitrinaPara(w,3)?.replace(/^(gr_\w+?)[01]$/,'$1')??null,p,'vitrina equivocada para '+w)
  for(const w in palabras){const p=V.vitrinaPara(w,3);assert.ok(!p||piezas[p],'sin pieza '+p);assert.ok(!p||piezas['gi_'+V.dibujoPara(w)],'sin dibujo para '+w)}
  // ---------- Cuadras de verdad ----------
+ // El comercio llega con la celda: traerlo todo para saber por dónde pasa.
+ {const {prepararReceta}=await cargar('casasComercio');for(const c of celdasCasas.keys())await prepararReceta(c)}
  const nombre=new Map(Object.entries(piezas).map(([k,p])=>[(p[6]??'')+p.slice(0,4).map(v=>v.toFixed(4)).join(),k])),letra=new Map(Object.entries(palabras).map(([k,p])=>[p.slice(0,4).map(v=>v.toFixed(4)).join(),k]))
  const base=new URL('../dist/',import.meta.url),mats=Object.fromEntries(['','-calle','-gremios','-vitrinas'].map(k=>['carpinteria'+k,{}])),celdas=[...V.celdasComercio].filter(c=>celdasCasas.has(c))
  assert.ok(celdas.length>300,'pocas celdas con comercio: '+celdas.length)
@@ -40,7 +42,7 @@ try{
  // ---------- Marcas ----------
  // Lo que se escribe en trazos: ni en Cedritos ni en Kennedy queda el nombre de una cadena.
  const cadena=/\b(KFC|OMA|JUAN VALDEZ|TOSTAO|FRISBY|SUBWAY|PRESTO|MC ?DONALD.?S|EL CORRAL|CREPES|DOMINO.?S|KOKORIKO|OXXO|D1|ARA|EXITO|CARULLA|OLIMPICA|SURTIMAX|SURTITODO|JUSTO Y BUENO|LA REBAJA|CRUZ VERDE|FARMATODO|LOCATEL|COLSUBSIDIO|CAFAM|BANCOLOMBIA|DAVIVIENDA|BBVA|AV VILLAS|BANCO (DE BOGOTA|POPULAR|CAJA SOCIAL|PICHINCHA|AGRARIO)|COLPATRIA|SERVIENTREGA|EFECTY|CLARO|MOVISTAR|TIGO|PANAMERICANA|BOSI|KOAJ|TOTTO|NIKE|ADIDAS|LILI PINK|PAT PRIMO|SEVEN SEVEN|SMART ?FIT|BODYTECH)\b/i,plano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
- const escritas=new Set()
+ const escritas=new Set();await L.prepararLogos()
  for(const m of ['colinaCedritosDatos','cedritosComercioDatos'])for(const [,,,,l] of Object.values((await cargar(m)).locales))for(const [,aviso] of l)if(aviso)escritas.add(L.seEscribe(aviso))
  for(const [,,n] of K.conNombre)if(!n.marca)escritas.add(n);for(const [l] of Object.values(K.oficios))for(const t of l)escritas.add(t)
  for(const m of ['calle80Comercio','fontibonCallesDatos'].map(cargar))for(const v of Object.values(await m))if(Array.isArray(v))for(const q of v)if(Array.isArray(q))for(const t of q)if(typeof t==='string')escritas.add(t)

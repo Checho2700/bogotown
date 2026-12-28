@@ -9,7 +9,9 @@ import {pieles} from './casasPieles.js'
 import {celdasCasas,bloqueDe} from './casasIndice.js'
 import {porNegocio} from './casasBase.js'
 import {celdasComercio} from './narinoVitrinas.js'
-import {barrioDe,sortear,calzadaDe,andenDe,franjasEn} from './casasBarrios.js'
+import {sortear,calzadaDe,andenDe} from './casasBarrios.js'
+import {barrioDe,prepararReceta} from './casasComercio.js'
+import {franjasEn} from './casasFranjas.js'
 import {conjuntoDe} from './sedes.js'
 import {telefono,liviana} from './telefono.js'
 import {yaEntro,alEntrar} from './entrada.js'
@@ -55,8 +57,13 @@ async function leerLamina(fam,carpeta=CASAS('lamina'+fam),signal){
 // Las láminas de comercio se encienden de noche como el difusor de las estaciones (render.js): alumbran sus propios colores, sin luces ni
 // caras de más. En la de gremios van de arriba abajo las vitrinas, los dibujos y las palabras; la fila de los bares alumbra más. En las
 // comunes sólo alumbra lo que narinoVitrinas.js pone con su tono de prendido (luzDe): el resto de la ciudad queda igual.
-const PRENDE='outgoingLight+=timeOfDay*diffuseColor.rgb*vec3(1.,.87,.68)*',COMUN=PRENDE+'step(.985,vColor.r)*step(vColor.r,.996)*.5;'
-const LUZ={'':COMUN,'-calle':COMUN,'-vitrinas':PRENDE+'step(.96,vColor.r)*.42;','-gremios':PRENDE+'(vMapUv.y>.7045?1.35:step(.96,vColor.r)*(vMapUv.x<.3325&&vMapUv.y>.3535&&vMapUv.y<.529?1.4:.42));'}
+// Un solo código para todas, con la clase en `luzLamina` (0, no alumbra): por familia serían cuatro programas, y en un celular sin enlace en
+// paralelo cada uno que nace jugando detiene la GPU de 50 a 300 ms.
+const CLASE={'':1,'-calle':1,'-vitrinas':2,'-gremios':3},LUZ=`if(luzLamina>.5){
+  float prendida=step(.96,vColor.r);
+  outgoingLight+=timeOfDay*diffuseColor.rgb*vec3(1.,.87,.68)*(luzLamina<1.5?step(.985,vColor.r)*step(vColor.r,.996)*.5:luzLamina<2.5?prendida*.42:
+   vMapUv.y>.7045?1.35:prendida*(vMapUv.x<.3325&&vMapUv.y>.3535&&vMapUv.y<.529?1.4:.42));
+ }`
 const listas={},paquetes=new Map()
 // Se piden al preparar la primera celda: quien sólo consulta predios no carga el motor gráfico.
 let addMat,calle,escena
@@ -70,8 +77,9 @@ export const materialesFamilia=(T,mats)=>material(T,mats)
 export async function cargarPiel(fam){await motor();const capas=await una(texturas,fam,primerasPieles);listas[fam]??={capas}}
 export const ponerPiel=(fam,T,mats)=>{if(listas[fam])materialDe(fam,T,mats)}
 export function prepararCelda(id){
- const fam=[barrioDe(id)?.familia??'',...celdasComercio.has(id)?['-vitrinas','-gremios']:[]].flat()
- if(!pedidas.has(id))pedidas.set(id,Promise.all([una(paquetes,bloqueDe(id),k=>fetch('ciudad/casas/'+k+'.json?v='+celdasCasas.get(id)[0]).then(r=>{if(!r.ok)throw Error('Casas '+k);return r.json()})),motor(),barrioDe(id)?.preparar?.(),...[...new Set(['','-calle',...fam])].map(leerFamilia)])
+ // Las dos láminas de toda la ciudad de una vez; las otras las dice la receta.
+ const familias=()=>[...new Set([barrioDe(id)?.familia??'',...celdasComercio.has(id)?['-vitrinas','-gremios']:[]].flat())]
+ if(!pedidas.has(id))pedidas.set(id,Promise.all([una(paquetes,bloqueDe(id),k=>fetch('ciudad/casas/'+k+'.json?v='+celdasCasas.get(id)[0]).then(r=>{if(!r.ok)throw Error('Casas '+k);return r.json()})),motor(),leerFamilia(''),leerFamilia('-calle'),prepararReceta(id).then(()=>Promise.all([barrioDe(id)?.preparar?.(),...familias().map(leerFamilia)]))])
   .then(([f])=>{fichas[id]=f[id]}).catch(e=>{pedidas.delete(id);console.warn(e)}))
  return pedidas.get(id)
 }
@@ -143,7 +151,7 @@ function materialDe(fam,T,mats){
   },
   poner(t){q.t=m.map=t}}
  subidas.push(q)
- const m=materialLamina(T,LAMINA+fam,t,LUZ[fam])
+ const m=materialLamina(T,LAMINA+fam,t,fam)
  if(chicas.has(q.clave))mejorar(q)
  }
  if(!capas||mats[PIEL+fam])return
@@ -177,7 +185,11 @@ function materialDe(fam,T,mats){
  escena?.userData.subirCapas?.(p)
  materialPiel(T,PIEL+fam,blanco,uniforme,hondos)
 }
-const materialLamina=(T,clave,map,luz)=>addMat(clave,null,{map,alphaTest:.45,side:T.DoubleSide,specular:0x2a2c2e,shininess:42},luz)
+function materialLamina(T,clave,map,fam){
+ const m=addMat(clave,null,{map,alphaTest:.45,side:T.DoubleSide,specular:0x2a2c2e,shininess:42},LUZ),antes=m.onBeforeCompile
+ m.onBeforeCompile=(s,r)=>{antes.call(m,s,r);s.uniforms.luzLamina={value:CLASE[fam]??0};s.fragmentShader='uniform float luzLamina;\n'+s.fragmentShader}
+ return m
+}
 function materialPiel(T,nombre,blanco,uniforme,hondos){
  const m=addMat(nombre,null,{map:blanco,side:T.DoubleSide,specular:0x141414,shininess:10}),antes=m.onBeforeCompile,clave=m.customProgramCacheKey
  // La capa viaja en la parte entera de u (128 por capa); el relieve, en el alfa.
@@ -202,7 +214,7 @@ function materialPiel(T,nombre,blanco,uniforme,hondos){
 export async function anticipoCasas(T,mats){
  ({addMat}=await import('./render.js'))
  const geo=new T.BufferGeometry(),l=LAMINA+'-muestra',q=PIEL+'-muestra',mapa=()=>new T.Texture()
- const m=[materialLamina(T,l,mapa(),LUZ['']),materialPiel(T,q,mapa(),{value:null},new Float32Array(32))]
+ const m=[materialLamina(T,l,mapa(),''),materialPiel(T,q,mapa(),{value:null},new Float32Array(32))]
  delete mats[l];delete mats[q]
  return m.map(m=>new T.Mesh(geo,m))
 }

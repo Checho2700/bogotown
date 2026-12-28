@@ -3,7 +3,8 @@
 // árboles. Las piezas (torre, cerca, porteria) son las de colina.js; aquí van los tipos vistos en estas calles y los tejados de las
 // hileras. Datos por predio y por celda: source/colinaConjuntos/datos.py.
 import {torres,casetas,cierres,porterias,asfaltos,adoquines,prados,cupos,arboles} from './colinaConjuntosDatos.js'
-import {tipos,estilosCierre,torre,cerca,porteria,chocarCierre,prepararCelda} from './colina.js'
+import {tipos,estilosCierre,torre,cerca,porteria,prepararCelda} from './colina.js'
+import {chocarCierre} from './colinaChoque.js'
 import {materialesFamilia,hayLamina} from './casasPopulares.js'
 import {pieles} from './casasPieles.js'
 import {cupo} from './cupos.js'

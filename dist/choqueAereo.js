@@ -2,7 +2,7 @@
 // propia malla, así que se choca con lo que se ve, volando o rodando. Los cables no cuentan: la casilla
 // los haría muro hasta el piso. Se hace por turnos de 1 ms y sólo cuando el avión se
 // acerca por debajo de su techo más alto: volando alto no cuesta nada.
-import {techos} from './soltar.js'
+import {techos} from './techos.js'
 import {telefono} from './telefono.js'
 const LADO=2,MARGEN=16,N=(256+2*MARGEN)/LADO
 const BLANDOS=['follaje','ash','oak','trunk','briznas','grass','road','paint','paving','old','pavers','hilo','raya']
@@ -60,7 +60,7 @@ export function choqueAereo({ciudad,altura,mats}){
   if(!d){
    const todas=q.g.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&m.geometry.attributes.position&&!blandos.has(m.material)&&!anotadas.has(m)),mallas=todas.filter(m=>m.geometry.attributes.position.array.length)
    // Armada antes de que hubiera avioneta y ya sin vértices: pedirle a ciudad.js que la rehaga, por el mismo camino de los espejos.
-   if(mallas.length<todas.length)q.g.userData.sinEspejo=true
+   if(techos.avisa&&mallas.length<todas.length)q.g.userData.sinEspejo=true
    const {h=null,tope=-1e9}=guardadas.get(q.g)??{}
    mapas.set(q.g,d={mallas,tope:mallas.reduce(subir,tope),h,pasos:null})
    if(h&&mallas.length)d.pasos=mapaAlturas(mallas,q.i*256-128-MARGEN,q.j*256-243-MARGEN,h)

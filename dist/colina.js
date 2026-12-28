@@ -7,6 +7,7 @@
 import {torres,casas,cierres,porterias,asfaltos,adoquines,parques,cupos,arboles} from './colinaDatos.js'
 import {piezas} from './casasPiezas.js'
 import {pieles} from './casasPieles.js'
+import {chocarCierre} from './colinaChoque.js'
 import {prepararFamilias,materialesFamilia,hayLamina} from './casasPopulares.js'
 import {prepararCelda as prepararRejas} from './cerramientos.js'
 import {cupo} from './cupos.js'
@@ -23,11 +24,6 @@ export function arboladoOnce(id,d){
  for(const a of arboles[id]??[])if(!d[3].some(([x,z])=>(x-a[0])**2+(z-a[1])**2<9))d[3].push([...a])
  // El piso de los parqueaderos y los patios de adoquín van como zonas más del mapa: se ve igual de cerca y desde el aire.
  if(!d[2].some(z=>z[3]==='colina'))for(const [l,piso] of [[asfaltos,'asfalto'],[adoquines,'colina']])for(const r of l[id]??[]){const p=[];for(let i=0;i<r.length;i+=2)p.push([r[i],r[i+1]]);d[2].push([5,p,piso,'colina'])}
-}
-// Choque de un tramo de cierre. El seto crece hacia adentro de la reja, casi un metro: choca entero.
-export function chocarCierre(rect,[e,x,z,X,Z]){
- const l=hypot(X-x,Z-z)||1,{s,r}=estilosCierre[e],o=s?r?-.48:-.15:0,u=(X-x)/l,v=(Z-z)/l
- rect((x+X)/2+v*o,(z+Z)/2-u*o,l,s?r?1.07:.9:.3,atan2(Z-z,X-x),0,false)
 }
 export function murosInstitucionales(id,rect){
  for(const l of cierres[id]??[])chocarCierre(rect,l)
