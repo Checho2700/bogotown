@@ -22,8 +22,9 @@ for(let i=-70;i<=40;i++)for(let j=-70;j<=110;j++){
 }
 // 5955 sectores, 32 de las pistas y del cerramiento occidental, 144 del río Bogotá (urbana/ampliar.py)
 // 2 de la ladera de Chapinero (delicias/celda.mjs), 22 de Monserrate (monserrate/celdas.mjs), 4 de Guadalupe (guadalupe/celdas.mjs),
-// 30 de la vía a La Calera (laCalera/celdas.py), 4 de Jardines de Paz (norteOriental/celda.mjs) y 8 de Guaymaral (guaymaralZona/celdas.py).
-assert.equal(nuevas,6228)
+// 30 de la vía a La Calera (laCalera/celdas.py), 4 de Jardines de Paz (norteOriental/celda.mjs), 8 de Guaymaral (guaymaralZona/celdas.py)
+// y 13 de Parques de Bogotá (bosaOccidente/celdas.py).
+assert.equal(nuevas,6241)
 const [vias,zonas,barrios]=await datos('urbana/atlas')
 assert.ok(vias.length>81000&&zonas.length>15000&&barrios.length>850)
 for(const [nombre,,x,z] of barrios)assert.ok(interiorMapa(x,z,9),nombre)

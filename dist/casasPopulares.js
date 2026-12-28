@@ -56,8 +56,8 @@ export const materialesFamilia=(T,mats)=>material(T,mats)
 export async function cargarPiel(fam){await motor();const capas=await una(texturas,fam,leerPieles);listas[fam]??={capas}}
 export const ponerPiel=(fam,T,mats)=>{if(listas[fam])materialDe(fam,T,mats)}
 export function prepararCelda(id){
- const fam=barrioDe(id)?.familia??''
- if(!pedidas.has(id))pedidas.set(id,Promise.all([una(paquetes,bloqueDe(id),k=>fetch('ciudad/casas/'+k+'.json?v='+celdasCasas.get(id)[0]).then(r=>{if(!r.ok)throw Error('Casas '+k);return r.json()})),motor(),...[...new Set(['','-calle',fam])].map(leerFamilia)])
+ const fam=[barrioDe(id)?.familia??''].flat()
+ if(!pedidas.has(id))pedidas.set(id,Promise.all([una(paquetes,bloqueDe(id),k=>fetch('ciudad/casas/'+k+'.json?v='+celdasCasas.get(id)[0]).then(r=>{if(!r.ok)throw Error('Casas '+k);return r.json()})),motor(),...[...new Set(['','-calle',...fam])].map(leerFamilia)])
   .then(([f])=>{fichas[id]=f[id]}).catch(e=>{pedidas.delete(id);console.warn(e)}))
  return pedidas.get(id)
 }
@@ -368,10 +368,10 @@ function casa(b,n,[id,pisos0,,ring,frentes0],q,altura,T,vecino,ventas){
   const choca=(s0,s1,o0,o1)=>{const s=(s0+s1)/2,o=(o0+o1)/2;q.solidos.push([x+u*s+v*o,z+v*s-u*o,s1-s0,o1-o0,Math.atan2(v,u)])}
   const local={choca,b,n,T,q,r,i,L,A,E,u,v,P,H,x,z,vuelo,pisos,piso,techo,antepecho,principal:i===principal,altura,cara,poner,losa,plano,col,lejos,andenEn,vecino,id,cotas:COTAS}
   if(n===2&&q.comercio&&i===principal)ventas?.push(local)
-  // La receta puede dibujar el frente entero (devuelve true) o agregar piezas encima del común.
+  // La receta puede dibujar el frente entero (devuelve true), agregar piezas encima del común o hacerse cargo del primer piso (local.bajo).
   if(q.B.frente?.(local)===true)continue
   if(grande){nave(q,r,n,L,pisos,i===principal,techo,poner,losa,cara,lejos,col,andenEn);continue}
-  primero(q,r,n,L,i===principal,poner,losa,lejos,col,andenEn,(s,y,o,uv)=>b.face(LAMINA,[P(s-.3,y,o+.22),P(s-.3,y,o-.22),P(s+.3,y,o-.22),P(s+.3,y,o+.22)],col('#ffffff'),uv),
+  if(!local.bajo)primero(q,r,n,L,i===principal,poner,losa,lejos,col,andenEn,(s,y,o,uv)=>b.face(LAMINA,[P(s-.3,y,o+.22),P(s-.3,y,o-.22),P(s+.3,y,o-.22),P(s+.3,y,o+.22)],col('#ffffff'),uv),
    (l,y,c)=>{const a=.15,e=l-.15,o=1.05,p=[P(a,y+2.34,.03),P(a,y+2.02,o),P(e,y+2.02,o),P(e,y+2.34,.03)];b.face('solid',[p[1],p[0],p[3],p[2]],col(c),L4);b.face('solid',p,col(c).multiplyScalar(.55),L4);cara('solid',col(c).multiplyScalar(.85),a,e,y+1.84,y+2.02,o)},
    (m,s,y)=>{const [a,g,e,k]=piezas[m],i=vuelo+.1,f=i+.55;if(pisos<2)return;for(const [A,E,d] of [[i,f,-.012],[f,i,.012]])b.face(LAMINA,[P(s+d,y,A),P(s+d,y+1.7,A),P(s+d,y+1.7,E),P(s+d,y,E)],new T.Color('#ffffff'),[e,1-g,e,1-k,a,1-k,a,1-g])},
    // Según el sitio y no al azar: así dos locales vecinos nunca repiten aviso.

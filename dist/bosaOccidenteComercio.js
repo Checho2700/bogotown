@@ -1,0 +1,188 @@
+// Calles comerciales del occidente de Bosa: Carrera 88C y Calles 51, 57, 61A y 70 Sur en El Porvenir y Atalayas, Carrera 98C hacia El
+// Recreo, Calle 80 Sur en San Bernardino y Carrera 87. Envuelve las recetas de bosaOccidenteRecetas.js: casasPopulares.js arma las casas
+// y aquí se decide qué cambia en las que dan a estas calles; las demás quedan igual. Lo que se ve por la puerta es siempre lo que dice
+// el tablero. Los letreros son trazos con nombres de oficio, no de negocios de verdad. Trazo de las calles y gente: comercio.mjs.
+import {porNegocio} from './casasBase.js'
+import {piezas} from './casasPiezas.js'
+import {ejes} from './bosaOccidenteComercioDatos.js'
+const {min,max,floor,round,hypot,abs,sin,cos,PI}=Math,N='#f1efe8'
+// Cada calle: acabados de los pisos altos, del primero, tableros [fondo, letra, detalle], toldos, andén, parte de avisos grandes, parte
+// con toldo y oficios en orden.
+const calles={
+ // Carrera 88C: la más larga; esquinas de cuatro pisos en vidrio y gris, ladrillo arriba y tableros morados, verdes y rojos.
+ cr88c:{alto:[['tolete','#ffffff'],['graniplast','#8d9297'],['tableta','#fff1e4'],['panete','#d5cdb8'],['juntaBlanca','#ffffff'],['graniplast','#5d6166'],['panete','#b9bec0']],bajo:['laja','#4a4d52','tableta'],tableros:[['#4b3c86',N,'#d8b24a'],['#24262a','#e0b13a','#b8432f'],['#2f6b3e',N,'#d8b24a'],['#b8432f','#f3dc8a',N],['#27508c',N,'#b8432f'],['#e4e2da','#27508c','#b8432f']],toldos:['#a8483e','#54739a','#5d8262'],anden:'anden',valla:.13,toldo:.32,rubros:'comida celulares panaderia moda drogueria tienda peluqueria miscelanea papeleria fruver'},
+ // Calle 61A Sur: ladrillo y tableta gris, ventanas azules y toldos verdes, de la Carrera 92 a la 98.
+ cl61a:{alto:[['tolete','#f2e6dc'],['graniplast','#a9adae'],['tolete','#ffffff'],['panete','#cfc8b4'],['panete','#8fa9b8'],['tableta','#ffffff']],bajo:['laja','tolete'],tableros:[['#2f7a4a',N,'#d8b24a'],['#e4e2da','#2f7a4a','#b8432f'],['#d8b24a','#2b2b2b','#b8432f'],['#27508c',N,'#d8b24a'],['#9c3a34',N,'#d8b24a']],toldos:['#5d8262','#5d8262','#54739a'],anden:'cemento',valla:.05,toldo:.5,rubros:'tienda fruver panaderia papeleria carnes peluqueria comida drogueria ferreteria miscelanea'},
+ // Calle 57 Sur: enchapes crema y café, película azul en los ventanales y tableros azules y rojos.
+ cl57:{alto:[['tableta','#fff1e4'],['panete','#d9cba6'],['graniplast','#b7a88c'],['tolete','#ffffff'],['panete','#b98f62'],['graniplast','#c9c4b6'],['panete','#8fb06a']],bajo:['tableta','#6d4b38','laja'],tableros:[['#27408a',N,'#b8432f'],['#b2322c',N,'#d8b24a'],['#e4e2da','#b2322c','#27408a'],['#e4e2da','#27408a','#b2322c'],['#24262a','#e0b13a',N]],toldos:['#54739a','#a8483e','#d8d2c4'],anden:'baldosa',valla:.1,toldo:.28,rubros:'miscelanea moda ferreteria drogueria celulares comida taller panaderia peluqueria papeleria'},
+ // Calle 51 Sur: esquinas rojas, casas grises, matas y verdura en la puerta y lonas azules.
+ cl51:{alto:[['panete','#b5423f'],['graniplast','#9a9fa4'],['tolete','#ffffff'],['graniplast','#c6c1b2'],['panete','#d8d2bf'],['tolete','#f2e6dc']],bajo:['laja','#8a3532'],tableros:[['#24262a',N,'#d8b24a'],['#d8b24a','#2b2b2b','#b8432f'],['#2f6b3e',N,'#d8b24a'],['#e4e2da','#b8432f','#2f6b3e'],['#27508c',N,'#d8b24a']],toldos:['#54739a','#54739a','#a8483e'],anden:'tablon',valla:.06,toldo:.45,rubros:'fruver tienda comida carnes panaderia ferreteria drogueria papeleria moda taller'},
+ // Calle 70 Sur: fucsias y verdes entre ladrillo y tableta, en el borde de Atalayas.
+ cl70:{alto:[['panete','#b9557a'],['tableta','#ffffff'],['panete','#8fb06a'],['tolete','#ffffff'],['graniplast','#c9c4b6'],['panete','#c98f7a']],bajo:['laja','tableta'],tableros:[['#b03a6a',N,'#d8b24a'],['#2f7a4a',N,'#d8b24a'],['#e4e2da','#b03a6a','#2f7a4a'],['#24262a',N,'#b03a6a'],['#c9603a',N,'#d8b24a']],toldos:['#a8483e','#5d8262','#c99a52'],anden:'cemento',valla:.09,toldo:.35,rubros:'moda peluqueria panaderia tienda comida drogueria carnes celulares papeleria fruver'},
+ // Carrera 98C: obra a la vista junto a casas verde menta y verde limón, tableros azules.
+ cr98c:{alto:[['panete','#a9cdb8'],['tolete','#f2e6dc'],['panete','#a3b84e'],['pelado','#e4e0d8'],['graniplast','#c9c4b6'],['tolete','#ffffff']],bajo:['laja','#7fa38f'],tableros:[['#2a6fb0',N,'#d8b24a'],['#d8b24a','#2b2b2b','#b8432f'],['#e4e2da','#2a6fb0','#b8432f'],['#9c3a34',N,'#d8b24a']],toldos:['#54739a','#5d8262'],anden:'cemento',valla:.04,toldo:.35,rubros:'tienda ferreteria carnes panaderia taller fruver peluqueria comida miscelanea drogueria'},
+ // Calle 80 Sur: rojo fuerte, rosados y piedra laja, piñaterías y víveres.
+ cl80:{alto:[['panete','#a83236'],['tolete','#ffffff'],['panete','#d6cfba'],['graniplast','#b9b4a8'],['panete','#d08fa8'],['tableta','#fff1e4']],bajo:['laja','laja','#8e3f7c'],tableros:[['#c24a8c',N,'#f3dc8a'],['#c9603a',N,'#f3dc8a'],['#e4e2da','#8a2f34','#c24a8c'],['#6b4f86',N,'#f3dc8a'],['#27508c',N,'#d8b24a']],toldos:['#a8483e','#c99a52'],anden:'damero',valla:.12,toldo:.3,rubros:'miscelanea tienda panaderia peluqueria fruver papeleria comida carnes drogueria moda'},
+ // Carrera 87: calzada ancha con buses, casas crema y grises y toldos rojos largos.
+ cr87:{alto:[['graniplast','#b3b0a4'],['tolete','#f2e6dc'],['panete','#d5cdb8'],['graniplast','#8b9094'],['tolete','#ffffff'],['panete','#c4a884']],bajo:['laja','#5f4a42'],tableros:[['#8fae3a','#24262a','#b2322c'],['#b2322c',N,'#f3dc8a'],['#d8b24a','#2b2b2b','#b2322c'],['#24262a',N,'#d8b24a'],['#e4e2da','#b2322c','#2f7a4a']],toldos:['#a8332e','#a8332e','#c99a52'],anden:'anden',valla:.08,toldo:.62,rubros:'comida taller ferreteria panaderia tienda drogueria moda miscelanea carnes celulares'}
+}
+// Lo que se ve al entrar a cada oficio, el negocio de casasBase.js que saca su mercancía al andén, su dibujo y lo que dice el tablero.
+const oficios={
+ tienda:['t0','tienda','bolsa','SUPERMERCADO','AUTOSERVICIO','VÍVERES','CIGARRERÍA','MINIMERCADO'],panaderia:['t2','panaderia','pan','PANADERÍA','PASTELERÍA','PAN CALIENTE','CAFÉ Y PAN'],peluqueria:['t4','peluqueria','poste','PELUQUERÍA','BARBERÍA','UÑAS Y CEJAS','BELLEZA'],
+ ferreteria:['ca_ferreteria','ferreteria','llave','FERRETERÍA','PINTURAS','HERRAJES','ELÉCTRICOS'],papeleria:['t5','papeleria','lapiz','PAPELERÍA','FOTOCOPIAS','ÚTILES'],comida:['t9','comida','olla','RESTAURANTE','ALMUERZOS','DESAYUNOS','COMIDA CASERA'],
+ miscelanea:['t8','miscelanea','globo','VARIEDADES','PIÑATERÍA','REGALOS','TODO HOGAR'],carnes:['ca_carnes','carnes','res','CARNES','CARNES FINAS','FAMA'],drogueria:['t3','drogueria','cruz','DROGUERÍA','DROGAS','FARMACIA'],
+ fruver:['t7','fruver','fruta','FRUVER','FRUTAS Y VERDURAS','LA COSECHA'],moda:['t1','moda','gancho','MODA','ROPA','JEANS','UNIFORMES'],celulares:['t6','celulares','celular','CELULARES','TECNOLOGÍA','ACCESORIOS'],taller:['ca_taller','llantas','rueda','BICICLETAS','TALLER','MONTALLANTAS','REPUESTOS']
+}
+export const ejesComercio=ejes,callesComercio=calles,oficiosComercio=oficios
+// ---------- ¿A qué calle da? ----------
+const tramos=[],M=64,malla=new Map(),FRENTE=10.8,PASO=4.6
+for(const k in ejes)for(const [linea,p] of ejes[k].entries())for(let i=1,largo=linea*1e4;i<p.length;i++){
+ const t=[k,...p[i-1],...p[i],largo],n=tramos.push(t)-1;largo+=hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])
+ for(let a=floor((min(t[1],t[3])-14)/M);a<=floor((max(t[1],t[3])+14)/M);a++)for(let b=floor((min(t[2],t[4])-14)/M);b<=floor((max(t[2],t[4])+14)/M);b++){const c=a+'_'+b;(malla.get(c)??malla.set(c,[]).get(c)).push(n)}
+}
+// Sitio en la calle: su clave, los metros recorridos (cada tramo suelto arranca en otros diez mil) y el lado.
+function sitioEn(x,z,lejos=FRENTE){
+ let m=lejos,cual=null
+ for(const n of malla.get(floor(x/M)+'_'+floor(z/M))??[]){const [k,a,b,c,d,s]=tramos[n],u=c-a,v=d-b,t=max(0,min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1))),h=hypot(x-a-u*t,z-b-v*t);if(h<m){m=h;cual=[k,s+t*hypot(u,v),u*(z-b)-v*(x-a)>0?1:0,h]}}
+ return cual
+}
+export const calleEn=(x,z,lejos)=>sitioEn(x,z,lejos)?.[0]??null
+// ---------- Letra de tablero: pocos trazos por letra; cada negocio la lleva más gruesa, más ancha o inclinada ----------
+const O=[[.2,0],[0,.24],[0,.76],[.2,1],[.52,1],[.72,.76],[.72,.24],[.52,0]],letras={
+ A:[.8,[[0,0],[.4,1],[.8,0]],[[.16,.32],[.64,.32]]],B:[.7,[[.45,.53],[0,.53],[0,1],[.42,1],[.62,.86],[.62,.66],[.45,.53],[.7,.36],[.7,.14],[.48,0],[0,0],[0,.53]]],C:[.7,[[.7,.8],[.52,1],[.2,1],[0,.76],[0,.24],[.2,0],[.52,0],[.7,.2]]],D:[.72,[[0,0],[0,1],[.45,1],[.72,.74],[.72,.26],[.45,0],[0,0]]],
+ E:[.6,[[.6,1],[0,1],[0,0],[.6,0]],[[0,.52],[.5,.52]]],F:[.58,[[.58,1],[0,1],[0,0]],[[0,.5],[.48,.5]]],G:[.74,[[.72,.8],[.52,1],[.2,1],[0,.76],[0,.24],[.2,0],[.52,0],[.74,.2],[.74,.46],[.42,.46]]],H:[.7,[[0,0],[0,1]],[[.7,0],[.7,1]],[[0,.5],[.7,.5]]],I:[0,[[0,0],[0,1]]],J:[.5,[[.5,1],[.5,.2],[.34,0],[.14,0],[0,.18]]],
+ L:[.56,[[0,1],[0,0],[.56,0]]],M:[.92,[[0,0],[0,1],[.46,.3],[.92,1],[.92,0]]],N:[.72,[[0,0],[0,1],[.72,0],[.72,1]]],O:[.72,O],P:[.64,[[0,0],[0,1],[.44,1],[.64,.84],[.64,.6],[.44,.44],[0,.44]]],Q:[.72,O,[[.44,.26],[.76,-.06]]],R:[.68,[[0,0],[0,1],[.44,1],[.64,.84],[.64,.6],[.44,.46],[0,.46]],[[.36,.46],[.68,0]]],
+ S:[.66,[[.64,.82],[.48,1],[.18,1],[0,.86],[0,.66],[.16,.54],[.5,.46],[.66,.34],[.66,.14],[.48,0],[.16,0],[0,.18]]],T:[.72,[[0,1],[.72,1]],[[.36,1],[.36,0]]],U:[.7,[[0,1],[0,.22],[.18,0],[.52,0],[.7,.22],[.7,1]]],V:[.78,[[0,1],[.39,0],[.78,1]]],X:[.72,[[0,0],[.72,1]],[[0,1],[.72,0]]],Y:[.74,[[0,1],[.37,.46],[.74,1]],[[.37,.46],[.37,0]]],Z:[.68,[[0,1],[.68,1],[0,0],[.68,0]]]}
+const hechas=new Map()
+const derecho=p=>p.reduce((s,[a,b],i)=>{const [c,d]=p[(i+1)%p.length];return s+a*d-b*c},0)<0?p.slice().reverse():p
+// Un trazo recto por tramo, con las puntas un poco pasadas para que cierren las esquinas.
+const cinta=(p,g,cerrada)=>(cerrada?[...p,p[0]]:p).slice(1).map((b,i)=>{const a=p[i],l=hypot(b[0]-a[0],b[1]-a[1])||1,u=(b[0]-a[0])/l*g/2,v=(b[1]-a[1])/l*g/2,e=.42;return [[a[0]-u*e-v,a[1]-v*e+u],[a[0]-u*e+v,a[1]-v*e-u],[b[0]+u*e+v,b[1]+v*e-u],[b[0]+u*e-v,b[1]+v*e+u]]})
+// Trazos de una palabra centrada en x=0, de alto 1, y su ancho. g: grueso; cae: inclinación.
+export function palabra(t,g=.17,cae=0){
+ const k=t+g+'/'+cae;if(hechas.has(k))return hechas.get(k)
+ const l=[];let u=0
+ for(const c of t.normalize('NFD')){
+  if(c===' '){u+=.42;continue}
+  if(c==='\u0301'){l.push([[u-.46-g,1.16],[u-.3-g,1.16],[u-.14-g,1.38],[u-.34-g,1.38]]);continue}
+  if(c==='\u0303'){l.push([[u-.86,1.14],[u-.42,1.2],[u-.42,1.34],[u-.86,1.28]]);continue}
+  const [w,...z]=letras[c]??[0];if(!z.length)continue
+  for(const p of z)l.push(...cinta(p,g,p===O).map(q=>q.map(([x,y])=>[x+u,y])))
+  u+=w+g+.13
+ }
+ const W=u-.13,o={ancho:W,trazos:l.map(q=>derecho(q.map(([x,y])=>[x-W/2+g/2+(y-.5)*cae,y])))}
+ hechas.set(k,o);return o
+}
+// ---------- Dibujo de cada oficio, en un cuadro de 1 x 1; contorno y color: 1 el de la letra, 0 el del detalle, 2 el del fondo, 3 hueso, 4 carne ----------
+const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]],bola=(x,y,r,s=r,n=10)=>Array.from({length:n},(_,i)=>[x+cos(i/n*2*PI)*r,y+sin(i/n*2*PI)*s])
+export const dibujos={
+ cruz:[[rect(.36,.04,.64,.96),0],[rect(.04,.36,.96,.64),0]],
+ pan:[[bola(.5,.44,.5,.3),0],...[.26,.48,.7].map(x=>[[[x-.09,.42],[x-.01,.42],[x+.09,.68],[x+.01,.68]],2])],
+ poste:[[rect(.34,.1,.66,.9),1],...[.14,.36,.58].map(y=>[[[.34,y],[.66,y+.14],[.66,y+.26],[.34,y+.12]],0]),[rect(.26,.88,.74,1),1],[rect(.26,0,.74,.12),1]],
+ llave:[[[[.1,.04],[.22,.0],[.72,.62],[.6,.72]],1],[bola(.76,.8,.24,.22,8),1],[[[.68,.8],[.86,.76],[1,1],[.8,1.02]],2]],
+ lapiz:[[[[.08,.08],[.3,.14],[.94,.8],[.8,.94],[.14,.3]],0],[[[.04,.04],[.24,.1],[.1,.24]],1]],
+ olla:[[rect(.12,.1,.88,.6),0],[rect(.02,.44,.98,.54),0],[rect(.08,.64,.92,.74),1],[rect(.42,.74,.58,.86),1]],
+ globo:[[bola(.34,.62,.28,.34),0],[bola(.7,.7,.24,.3),1],[[[.32,.0],[.36,.0],[.36,.3],[.32,.3]],1],[[[.67,.1],[.71,.1],[.72,.42],[.68,.42]],1]],
+ res:[[[[.06,.42],[.2,.12],[.6,.06],[.94,.3],[.96,.66],[.66,.94],[.26,.9],[.08,.7]],3],[[[.14,.44],[.25,.2],[.58,.15],[.86,.34],[.88,.62],[.63,.85],[.3,.81],[.16,.66]],4],[rect(.42,.3,.5,.8),3],[rect(.24,.64,.7,.72),3]],
+ fruta:[[bola(.5,.42,.42,.4),0],[[[.46,.78],[.54,.78],[.58,1],[.5,1]],1],[[[.56,.86],[.76,.84],[.94,.98],[.7,1.02]],1]],
+ gancho:[[[[.0,.3],[.5,.62],[1,.3],[1,.2],[.0,.2]],1],[[[.14,.27],[.5,.5],[.86,.27]],2],[rect(.46,.58,.54,.92),1]],
+ celular:[[rect(.24,.0,.76,1),1],[rect(.3,.14,.7,.88),0]],
+ rueda:[[bola(.5,.5,.48,.48,12),1],[bola(.5,.5,.32,.32,12),2],[bola(.5,.5,.1,.1,6),1],[rect(.47,.16,.53,.84),1],[rect(.16,.47,.84,.53),1]],
+ bolsa:[[[[.12,.0],[.88,.0],[.8,.66],[.2,.66]],0],[[[.3,.62],[.38,.62],[.42,.9],[.34,.9]],1],[[[.62,.62],[.7,.62],[.66,.9],[.58,.9]],1],[rect(.34,.84,.66,.92),1]]
+}
+// Las caras son de tres o cuatro puntas: los redondos se parten en abanico.
+for(const k in dibujos)dibujos[k]=dibujos[k].flatMap(([q,t],i)=>{const p=derecho(q),r=[];for(let j=1;j<p.length-1;j+=2)r.push([[p[0],p[j],p[j+1],...p[j+2]?[p[j+2]]:[]],t,i]);return r})
+// ---------- Ganchos de la receta ----------
+const azar=(a,k)=>{const h=Math.imul(a^k*7919,0x9e3779b1)>>>0;return ((Math.imul(h^h>>>15,0x85ebca6b)^h>>>13)>>>0)/4294967296}
+const variantes=new Map(),conPiel=['tolete','tableta','laja','quemado','juntaBlanca']
+// La receta del negocio: sus vitrinas y sus avisos, para lo que todavía arma casasPopulares.js.
+function variante(B,oficio){
+ let m=variantes.get(B);if(!m)variantes.set(B,m=new Map())
+ if(!m.has(oficio))m.set(oficio,{...B,locales:[[oficios[oficio][0],5],['c0',1]],avisos:porNegocio[oficios[oficio][1]]??B.avisos})
+ return m.get(oficio)
+}
+// El oficio rota con los metros de calle, con otro paso en cada acera: dos vecinos no venden lo mismo ni repiten tablero.
+const oficioDe=(l,turno,lado,i=0)=>l[((turno+i)*3+lado*2+floor(turno/l.length))%l.length]
+export function vestirComercio(q,{r,predio}){
+ const ring=predio[3];let sitio=null
+ for(let i=0;i<ring.length;i++){const [x,z]=ring[i],[X,Z]=ring[(i+1)%ring.length];if(hypot(X-x,Z-z)>2)sitio=sitioEn((x+X)/2,(z+Z)/2,sitio?.[3])??sitio}
+ // Los bloques de conjunto conservan su portería y su reja: el comercio va en las casas de la cuadra.
+ if(!sitio||q.co)return
+ const [calle,metros,lado]=sitio,C=calles[calle],id=predio[0],l=C.rubros.split(' ')
+ // Lo que Catastro da como local lo es; de lo demás, la mitad tiene negocio en el primer piso.
+ if(!q.comercio&&azar(id,5)<.45)return
+ q.comercio=1;q.calle=calle;q.puesto=[metros,lado];q.turno=floor(metros/PASO)+lado*3;q.oficio=oficioDe(l,q.turno,lado);q.B=variante(q.B,q.oficio)
+ if(q.tipo==='bodega'||q.tipo==='bloque')return
+ q.toldo=C.toldos[floor(azar(id,7)*C.toldos.length)]
+ if(r()<.76){
+  const [m,c]=C.alto[floor(r()*C.alto.length)];q.alto=[m,c];if(q.tipo==='obra')q.tipo=m
+  const b=r()<.6?C.bajo[floor(r()*C.bajo.length)]:null
+  if(b)q.bajo=b[0]==='#'?['panete',b]:[b,'#ffffff'];else if(r()<.5)q.bajo=conPiel.includes(m)?['panete',q.abajo]:[m,c]
+ }
+}
+export const andenComercio=(x,z)=>{const c=calleEn(x,z);return c?calles[c].anden:undefined}
+const tono=c=>parseInt(c.slice(1),16)
+const caja=(c,s0,s1,y0,y1,o0,o1,color)=>{const {b,P}=c;for(const q of [[P(s0,y0,o0),P(s0,y0,o1),P(s1,y0,o1),P(s1,y0,o0)],[P(s0,y1,o1),P(s0,y1,o0),P(s1,y1,o0),P(s1,y1,o1)],[P(s0,y0,o0),P(s0,y1,o0),P(s0,y1,o1),P(s0,y0,o1)],[P(s1,y0,o1),P(s1,y1,o1),P(s1,y1,o0),P(s1,y0,o0)]])b.face('solid',q,color)}
+/** Tablero de un local. s0 y s1, sus puntas; y, la base; o, la cara de atrás. Con `pieza`, un aviso pintado de la lámina; si no, la
+ *  palabra en trazos, con el dibujo del oficio a un lado, marco, franja o letras sueltas sobre la pared según `j`. */
+export function tablero(c,s0,s1,y,h,o,[fondo,letra,detalle],texto,dibujo,j,pieza){
+ const {b,n,P,cara,col,poner}=c,suelta=!pieza&&j>.82,D=suelta?.04:.12,L=s1-s0;cara('solid',col(fondo),s0,s1,y,y+h,o+D);if(n<2)return
+ const F=tono(fondo),tinta=[tono(detalle),tono(letra),F,0xefe4cf,0xb8433c];caja(c,s0,s1,y,y+h,o,o+D,F)
+ if(pieza){const w=min(L-.16,h*3.9);poner(pieza,(s0+s1)/2,y+(h-w*.2)/2,o+D+.012,w,w*.2);return}
+ const raya=(a,e,l,t,k)=>cara('solid',col(k),a,e,l,t,o+D+.006)
+ if(j<.24){raya(s0+.05,s1-.05,y+.05,y+.09,letra);raya(s0+.05,s1-.05,y+h-.09,y+h-.05,letra)}else if(j<.5)raya(s0,s1,y,y+.12,detalle)
+ const con=dibujo&&L>2.3&&!(j>=.24&&j<.34),lado=con?min(h*.68,.62):0,grueso=[.19,.24,.28][floor(j*37)%3],cae=floor(j*53)%3?0:.2
+ const {ancho,trazos}=palabra(texto,grueso,cae),util=L-.36-(con?lado+.16:0),H=min(h*(suelta?.6:.5),util/ancho*1.25);if(H<.09)return
+ // P crece hacia la izquierda de quien mira el frente: el dibujo va del lado de s1.
+ const k=min(H*(.98+.22*(floor(j*71)%2)),util/ancho),total=ancho*k+(con?lado+.16:0),izq=(s0+s1)/2+total/2,m=izq-(con?lado+.16:0)-ancho*k/2,y0=y+h*(j>=.24&&j<.5?.52:.47)-H/2,z=o+D+(suelta?.05:.012)
+ for(const q of trazos)b.face('solid',q.map(([a,e])=>P(m-a*k,y0+e*H,z)),tinta[1])
+ if(con)for(const [q,t,i] of dibujos[dibujo])b.face('solid',q.map(([a,e])=>P(izq-a*lado,y+(h-lado)/2+e*lado,z+i*.003)),tinta[t])
+}
+// Lona inclinada con su faldón, por debajo del tablero; en la Carrera 87 va de lado a lado.
+function lona(c,s0,s1,y,o,color){
+ const {b,P,cara,col,n}=c,f=o+.95,q=[P(s0,y,o),P(s0,y-.34,f),P(s1,y-.34,f),P(s1,y,o)];b.face('solid',[q[1],q[0],q[3],q[2]],col(color));cara('solid',col(color).multiplyScalar(.86),s0,s1,y-.55,y-.34,f)
+ if(n===2)b.face('solid',q,col(color).multiplyScalar(.55))
+}
+// Aviso de lado, perpendicular a la fachada, con sus dos caras.
+function bandera({b,P,vuelo,col},pieza,s,y){
+ const [a,g,e,k,,,fam='']=piezas[pieza],i=vuelo+.1,f=i+.55;for(const [A,E,d] of [[i,f,-.012],[f,i,.012]])b.face('carpinteria'+fam,[P(s+d,y,A),P(s+d,y+1.7,A),P(s+d,y+1.7,E),P(s+d,y,E)],col('#ffffff'),[e,1-g,e,1-k,a,1-k,a,1-g])
+}
+const banderas={panaderia:'n0',papeleria:'n1',comida:'n3'}
+/** Primer piso de una casa con comercio: una puerta a los pisos de arriba y, bajo cada tablero, la vitrina de lo que ese tablero dice. */
+export function frenteComercio(c){
+ const {q,n,L,vuelo,principal,pisos,x,z,u,v,id,poner,lejos,andenEn,altura,piso}=c
+ if(!q.calle||!q.comercio||L<2.4)return
+ const C=calles[q.calle],l=C.rubros.split(' '),grande=q.tipo==='bloque'||q.tipo==='bodega',lado=q.puesto[1],cual=i=>i?oficioDe(l,q.turno,lado,i):q.oficio
+ if(!grande)c.bajo=true
+ if(!n){if(!grande)poner(oficios[q.oficio][0],L/2,.16+andenEn(L/2),lejos,min(L*.7,4.5),2.1);return}
+ const sube=max(0,altura(x,z)-piso,altura(x+u*L,z+v*L)-piso)*.6,m=grande?max(1,round(L/6)):L<8?1:round(L/5.4)
+ // La puerta de la escalera va en una punta y no lleva tablero encima si la casa es ancha. En las esquinas los dos lados llevan local:
+ // con el primer piso común, el aviso de la otra calle no iba con la vitrina.
+ const puerta=!grande&&principal&&L>3.9?1.25:0,alFinal=azar(id,3)<.5,a0=puerta&&!alFinal?puerta:0,w=(L-puerta)/m
+ const y=(grande?2.72:vuelo?2.5:2.36)+sube,h=grande?.95:pisos>1?.84:.7,o=vuelo+.05,alto=min(2.3,y-.2-sube)
+ const ponga=(k,s,ancho,H=alto)=>poner(k,s,.16+andenEn(s),lejos,ancho,H)
+ if(puerta){const s=alFinal?L-.66:.66;ponga(q.puerta,s,.95,2.15);if(n===2)poner('m0',s+(alFinal?-.72:.72),1.4,lejos,.4,.34)}
+ for(let i=0;i<m;i++){
+  const b0=a0+i*w;let s0=(m===1&&L<8?0:b0)+.06,s1=(m===1&&L<8?L:b0+w)-.06,t=oficios[cual(i)],j=azar(id,17+i),par=C.tableros[(q.turno+i)%C.tableros.length],comunes=porNegocio[t[1]]
+  if(grande){if(n===2)poner(j<.14?'c2':t[0],b0+w/2,.16+andenEn(b0+w/2),lejos+.03,min(3.4,w-.5),2.3)} // el bloque trae ventanas abajo: aquí van los locales
+  else{
+   // Una vitrina de hasta 3,2 m; lo que sobra es media cortina, reja o el garaje de la casa.
+   const V=min(3.2,w-.3),sobra=w-.3-V-.2,izq=azar(id,23+i)<.5;let s=b0+.15+V/2
+   if(sobra>.9&&izq)s+=sobra+.2
+   if(j>.93&&m>1)ponga('c0',s,V);else ponga(t[0],s,V)
+   if(sobra>.9){const e=izq?b0+.15+sobra/2:b0+w-.15-sobra/2;if(sobra>2){ponga(azar(id,37+i)<.5?q.garaje:'c2',e,min(2.8,sobra),2.2);s0=max(s0,s-V/2-.25);s1=min(s1,s+V/2+.25)} // el tablero, sólo sobre su vitrina
+    else{poner(q.reja,e,.94+andenEn(e),lejos,min(1.7,sobra),1.38)}}
+  }
+  // El aviso común queda detrás del tablero: por él sabe casasCalle.js qué mercancía sale al andén.
+  if(n===2&&comunes&&!i)poner(comunes[0],(s0+s1)/2,y+.1,o+.02,1.2,.3)
+  tablero(c,s0,s1,y,h,o,par,t[3+(floor((q.turno+i)/3)+(id&1))%(t.length-3)],t[2],j,comunes&&azar(id,29+i)<.22&&comunes[floor(azar(id,31+i)*comunes.length)])
+  if(azar(id,61+i)<C.toldo)lona(c,s0+.05,s1-.05,y-.03,vuelo+.03,q.toldo??C.toldos[0])
+  if(n===2&&!grande&&pisos>1&&banderas[cual(i)]&&azar(id,53+i)<.6)bandera(c,banderas[cual(i)],alFinal?s0+.3:s1-.3,3.5+sube)
+ }
+ // Aviso grande sobre el segundo piso, como en las casas que son un solo negocio.
+ if(!grande&&pisos>2&&L>4&&azar(id,41)<C.valla){const t=oficios[q.oficio];tablero(c,.12,L-.12,3.62+sube,1.5,vuelo+.03,C.tableros[floor(azar(id,43)*C.tableros.length)],t[3],t[2],.1+azar(id,47)*.6)}
+}
+/** La misma receta con sus calles comerciales. */
+export const comercial=B=>({...B,familia:[B.familia??'','-vitrinas'].flat(),
+ vestir(q,c){B.vestir?.call(this,q,c);vestirComercio(q,c)},
+ frente(c){const hecho=B.frente?.call(B,c);if(c.q.calle)frenteComercio(c);return hecho},
+ andenFijo:(x,z)=>andenComercio(x,z)??B.andenFijo?.(x,z)})

@@ -11,7 +11,8 @@ import {recetas as media} from './casasMedia.js'
 import {recetas as antiguas} from './casasAntiguas.js'
 import {recetas as conjuntos} from './casasConjuntos.js'
 import {recetas as norte} from './casasNorte.js'
-export const barrios={bosa:popular,porvenir,...plana,...ladera,...obrero,...media,...antiguas,...conjuntos,...norte}
+import {recetas as occidente} from './bosaOccidenteRecetas.js'
+export const barrios={bosa:popular,porvenir,...plana,...ladera,...obrero,...media,...antiguas,...conjuntos,...norte,...occidente}
 export const barrioDe=celda=>barrios[celdasCasas.get(celda)?.[1]]
 const {floor,sin}=Math
 export const celdaDe=(x,z)=>floor((x+128)/256)+'_'+floor((z+243)/256)
