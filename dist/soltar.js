@@ -26,7 +26,10 @@ export function soltarLienzos(T){
 }
 // Cada vértice de una cuadra ocupaba 44 bytes. La normal cabe en 4 (8 en lo que refleja) y el color en 8: quedan 32 o 36.
 // Se hace por turnos, con la malla ya apoyada en el terreno y copiada para los espejos.
+// El avión choca contra un mapa de alturas que sale de esta malla (choqueAereo.js). En celular, ésta es la última vez que se puede leer.
+export const techos={anotar:null}
 export function* empacar(T,o,paso=4096){
+ if(techos.anotar)yield* techos.anotar(o)
  const {normal,color}=o.geometry.attributes,refleja=!!(o.material?.envMap||o.material?.userData?.espejo)
  if(normal?.array instanceof Float32Array&&normal.itemSize===3&&!normal.isInterleavedBufferAttribute&&normal.count*3===normal.array.length){
   const a=normal.array,n=normal.count,tope=refleja?32767:127,b=new (refleja?Int16Array:Int8Array)(n*4)
