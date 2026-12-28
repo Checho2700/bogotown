@@ -94,7 +94,9 @@ function construir(datos){
   return nodos.get(k)
  }
  indice.clear()
- for(const [cm,tipo,nombre,r,unico,subterraneo,nivelRuta=0] of viasTransito94(datos)){
+ for(const via of viasTransito94(datos)){
+  // Por posición: en iPhone con Safari 18 y 26, repartir la lista entre corchetes falla a veces («undefined is not a function»).
+  const cm=via[0],tipo=via[1],nombre=via[2],r=via[3],unico=via[4],subterraneo=via[5],nivelRuta=via[6]??0
   // Mismo ancho que la pintura. En doble sentido, positivo siempre
   // significa a la derecha del conductor. Si hay una franja impar
   // compartida, ninguno de los dos sentidos ocupa el centro.

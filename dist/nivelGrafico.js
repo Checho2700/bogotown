@@ -54,7 +54,9 @@ export const topeEspejos=conSliders?48:Math.max(6,PASOS[0].espejos)
 // Por debajo de 25 cuadros por segundo sostenidos se baja un paso; por encima de 45 un buen rato, se vuelve a subir.
 export const LENTO=40,HOLGADO=22
 const VENTANA=3000,CLAVE='bogota.paso'
-export function ritmo(aplicar,guardar=globalThis.localStorage){
+// Con el almacenamiento bloqueado, sólo nombrarlo ya es un error.
+const almacen=()=>{try{return globalThis.localStorage}catch{}}
+export function ritmo(aplicar,guardar=almacen()){
  let paso=0,libre=0,fijo=false,bajadas=0,cuadros=0,tiempo=0,malas=0,buenas=0,pedir=5,subio=false
  const limpiar=()=>{cuadros=tiempo=0}
  function poner(n){

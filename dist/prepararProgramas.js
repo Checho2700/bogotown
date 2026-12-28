@@ -444,7 +444,8 @@ export function puertaProgramas(renderer,camera,plazo=4000,precalentar=false){
  function consultar(p,leer){
   const debug=renderer.debug,comprobar=debug?.checkShaderErrors
   try{
-   if(comprobar&&p.program&&gl?.getProgramParameter(p.program,gl.LINK_STATUS))debug.checkShaderErrors=false
+   // Sin contexto los registros llegan nulos y three se cae al leerlos.
+   if(comprobar&&(gl?.isContextLost?.()||p.program&&gl?.getProgramParameter(p.program,gl.LINK_STATUS)))debug.checkShaderErrors=false
    return leer.call(p)
   }finally{if(comprobar)debug.checkShaderErrors=comprobar}
  }

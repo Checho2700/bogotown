@@ -152,6 +152,21 @@ function pruebasPuntuales(){
   assert.equal(q.g,undefined)
  }
  {
+  // Quien cruza se dibuja aunque lo estén mirando: si su modelo llegó tarde, se asoma de a poco.
+  const {persona,paso,plantillas}=ensayo()
+  const q=persona(0,-20);q.cruce=0;q.modelo='tardio'
+  paso();plantillas.set(q.modelo,plantillas.get(0));paso()
+  assert.ok(q.g.visible&&q.cobertura.value<.1,'sin aparecer de golpe')
+  for(let i=0;i<30;i++)paso()
+  assert.equal(q.cobertura.value,1)
+ }
+ // Para entrar se espera el modelo de quien está cerca, no el de quien apenas se ve.
+ for(const [z,entra] of [[-50,true],[-20,false]]){
+  const {persona,vida,p}=ensayo()
+  persona(0,z).modelo='futuro'
+  assert.equal(vida(p,0,1,[],true),entra,'a '+-z+' m')
+ }
+ {
   // Reproducir el ciclo completo de la pasajera, incluida la espera
   // posterior al embarque, y un cruce autorizado por la luz peatonal.
   const {vida,rutas}=escenario(false)

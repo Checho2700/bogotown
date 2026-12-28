@@ -1,5 +1,6 @@
 import {telefono} from './telefono.js'
 import {soltarImagen} from './soltar.js'
+import {insistir} from './turnos.js'
 const archivos=['casual-man','casual-woman','business-man','business-woman']
 // Personas realistas convertidas por source/personas/convertir.py: archivo,
 // clase (0 hombre informal, 1 mujer informal, 2 hombre formal, 3 mujer
@@ -45,14 +46,19 @@ export function personaDe(tipo,semilla=0){
 // No decodificar varias mallas ni imágenes en el mismo turno. Una sola plaza
 // adicional (~300 KB), compartida con misiones y avatares.
 let siguiente
-async function descargar(archivo,priority){
- const r=await fetch(new URL('./calle/gente/'+archivo+'.bin',import.meta.url),{priority})
- if(!r.ok)throw Error(archivo+' '+r.status)
- return r.arrayBuffer()
+async function descargar(archivo,priority,esperas){
+ // Sólo se insiste si falló la red: un corte corto tumbaba la carga entera.
+ const r=await insistir(async()=>{
+  const r=await fetch(new URL('./calle/gente/'+archivo+'.bin',import.meta.url),{priority})
+  return r.ok?{datos:await r.arrayBuffer()}:{estado:r.status}
+ },esperas)
+ if(!r.datos)throw Error(archivo+' '+r.estado)
+ return r.datos
 }
 export function anticiparPersona(tipo){
  if(typeof tipo!=='string'||pendientes.has(tipo)||siguiente)return
- const reserva={archivo:tipo,bytes:descargar(tipo,'low').catch(()=>null)}
+ // Un solo intento: si falla, insiste cargar() cuando de verdad haga falta.
+ const reserva={archivo:tipo,bytes:descargar(tipo,'low',[]).catch(()=>null)}
  siguiente=reserva
  reserva.bytes.then(()=>{
   if(siguiente===reserva)reserva.reloj=setTimeout(()=>{if(siguiente===reserva)siguiente=null},5000)
