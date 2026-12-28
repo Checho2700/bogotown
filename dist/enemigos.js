@@ -12,7 +12,8 @@ import {sueloDePie,lista as personajes} from './personajes.js'
 
 const ALCANCE=34
 // Segundos en el piso tras un atropello y lo que tarda en pararse.
-const TENDIDO=1.9,ALZAR=1.1
+// PARADO: radio que necesita para ponerse de pie. El empujón usa el mismo, o quedaba donde ya no podía pararse.
+const TENDIDO=1.9,ALZAR=1.1,PARADO=.3
 const {sin,cos,atan2,min,max,abs,exp,sqrt,PI}=Math
 const paso=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
 const envolver=a=>atan2(sin(a),cos(a))
@@ -216,7 +217,14 @@ export function enemigos({T,scene,p,altura,salud,alDisparar,alGolpear,despejado=
   // Queda de cara al carro y cae de espaldas, hacia donde lo lanza.
   const libre=(x,z)=>!blocked(x,z,.25,r.auto,true)
   e.a=atan2(-r.dx,r.dz)
-  const tumbo=iniciarCaida(e.x,e.z,e.a,libre,1)
+  // El sitio para el cuerpo se busca donde va a quedar, no donde lo golpearon: si no, la cabeza acababa dentro del muro.
+  let X=e.x,Z=e.z
+  for(let h=0;h<r.dist;h+=.16){
+   const d=min(.16,r.dist-h),x=X+r.dx*d,z=Z+r.dz*d
+   if(blocked(x,z,PARADO,r.auto,true))break
+   X=x;Z=z
+  }
+  const tumbo=iniciarCaida(X,Z,e.a,libre,1)
   golpear(e,max(8,(r.fuerza-2)*11))
   e.tumbo=tumbo;e.tendido=0
  }
@@ -227,10 +235,20 @@ export function enemigos({T,scene,p,altura,salud,alDisparar,alGolpear,despejado=
   const avance=r.dist*(1-(1-min(1,r.t/r.T))**2)
   while(r.hecho<avance){
    const d=min(.16,avance-r.hecho),x=e.x+r.x*d,z=e.z+r.z*d
-   if(blocked(x,z,.275,r.auto,true)){r.dist=r.hecho;break}
+   if(blocked(x,z,PARADO,r.auto,true)){r.dist=r.hecho;break}
    e.x=x;e.z=z;r.hecho+=d
   }
   if(r.t>=r.T)e.empuje=null
+ }
+ // Si algo se le parqueó encima, a los pocos segundos se para en el sitio libre más cercano.
+ function cabeParado(e){
+  if(!blocked(e.x,e.z,PARADO,null,true))return true
+  if(e.tendido<TENDIDO+3)return false
+  for(let d=.3;d<2.2;d+=.3)for(let k=0;k<8;k++){
+   const x=e.x+d*sin(k*PI/4),z=e.z-d*cos(k*PI/4)
+   if(!blocked(x,z,PARADO,null,true)){e.x=x;e.z=z;return true}
+  }
+  return false
  }
  // Nadie se queda parado dentro del carro del jugador: sale por el lado libre
  // más cercano. Pasa si el carro lo arrincona o si se baja de la patrulla ahí.
@@ -255,9 +273,19 @@ export function enemigos({T,scene,p,altura,salud,alDisparar,alGolpear,despejado=
   for(const e of lista){
    if(!vivo(e))continue
    const r=.4+radio,Y=e.suelo??altura(e.x,e.z)
+   // Tendido ocupa el metro y medio que queda detrás de sus pies, a ras del piso.
+   const c=e.tumbo
+   if(c?.th>.8){
+    const g=e.a+c.giro+(c.lado>0?PI:0)
+    for(const s of [.35,.9,1.4]){
+     const t=entradaCilindro(x-e.x-s*sin(g),y-Y,z-e.z+s*cos(g),u,v,w,.3+radio,.5)
+     if(t<=1&&(!mejor||t<mejor.t))mejor={t,e,cabeza:false}
+    }
+    continue
+   }
    const t=entradaCilindro(x-e.x,y-Y,z-e.z,u,v,w,r,alto(e)+.03)
    if(t>1)continue
-   if(!mejor||t<mejor.t)mejor={t,e,cabeza:y-Y+v*t>alto(e)*.85}
+   if(!mejor||t<mejor.t)mejor={t,e,cabeza:!c&&y-Y+v*t>alto(e)*.85}
   }
   if(!mejor)return null
   let usado=false
@@ -275,8 +303,11 @@ export function enemigos({T,scene,p,altura,salud,alDisparar,alGolpear,despejado=
   e.rastroX=p.x;e.rastroZ=p.z
   alGolpear?.(e,e.vida===0,primera)
   e.espera=Math.min(e.espera,.35)
-  // Rematado en el piso: se queda como cayó.
-  if(!e.vida&&e.tumbo){e.caida=.001;e.tumbo.alzar=0;e.alMorir?.(e)}
+  // Rematado en el piso: se queda como cayó. Si ya se estaba parando, vuelve a caer desde donde iba.
+  if(!e.vida&&e.tumbo){
+   if(e.tumbo.alzar>0)Object.assign(e.tumbo,{quieto:false,t:.25,w:.55,choques:0})
+   e.caida=.001;e.tumbo.alzar=0;e.alMorir?.(e)
+  }
   else if(!e.vida){e.caida=.001;e.tumbo=iniciarCaida(e.x,e.z,e.a,libreParaCaer,semilla(e.nombre+e.x));e.alMorir?.(e)}
   if(e.policia)return 'delito'
  }
@@ -420,7 +451,7 @@ export function enemigos({T,scene,p,altura,salud,alDisparar,alGolpear,despejado=
    const suelo=e.suelo
    if(e.empuje)empujar(e,dt)
    else if(!e.tumbo)sacarDelCarro(e)
-   if(e.tumbo&&e.vida>0&&(e.tendido+=dt)>TENDIDO&&!e.empuje&&(e.tumbo.alzar||!blocked(e.x,e.z,.3,null,true))){
+   if(e.tumbo&&e.vida>0&&(e.tendido+=dt)>TENDIDO&&!e.empuje&&(e.tumbo.alzar||cabeParado(e))){
     e.tumbo.quieto=false
     e.tumbo.alzar=(e.tumbo.alzar||0)+dt
     if(e.tumbo.alzar>=ALZAR){

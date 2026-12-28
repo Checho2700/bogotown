@@ -51,6 +51,12 @@ test('una bala tumba al motociclista y la última no lo deja levantar',()=>{
  assert.equal(tiro(.3),null)
 })
 
+test('al que se está montando otra vez no se le da en el aire',()=>{
+ const q={...moto(),tipo:'bike',vuelco:{caida:true,t:3.6,px:3,pz:0}},m={ligeros:[q]}
+ const en=(x,y)=>tocarPiloto(m,x,y,-8,x,y,8,.07,nada)
+ assert.equal(en(3,.3),null);assert.equal(en(0,1.1),null)
+ q.vuelco.t=2;assert.ok(en(3,.3));q.vuelco.t=4.5;assert.ok(en(0,1.1));assert.equal(en(3,.3),null)
+})
 test('el vidrio herido conserva sus defines y las patrullas reciben daño',()=>{
  const patrullas=[],scene=new T.Scene(),fx=desgaste(T,scene,patrullas)
  const obj=new T.Group(),vidrio=new T.MeshPhongMaterial()

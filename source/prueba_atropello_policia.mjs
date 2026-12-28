@@ -8,7 +8,8 @@ const leer=async n=>(await readFile(new URL('../dist/'+n,import.meta.url),'utf8'
 const fuenteEnemigos=await leer('enemigos.js'),fuenteChoques=await leer('choques.js')
 const {sin,cos,abs}=Math,dt=1/60
 
-function escena({muro=()=>false,vida=95}={}){
+const {entradaCilindro}=await import('../dist/impactos.js')
+function escena({muro=()=>false,vida=95,real=false}={}){
  globalThis.document={createElement:()=>({getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true})})}
  class V{constructor(x=0,y=0,z=0){Object.assign(this,{x,y,z})}set(x,y,z){Object.assign(this,{x,y,z})}}
  class Cosa{constructor(){this.position=new V();this.scale=new V();this.material={map:{dispose(){}},dispose(){}}}}
@@ -21,7 +22,7 @@ function escena({muro=()=>false,vida=95}={}){
  }
  const blocked=(x,z,r,menos,carros)=>muro(x,z,r)||!!carros&&menos!==carro&&tocaAuto(carro,x,z,r)?1:0
  const golpes=[]
- const deps={entradaCilindro:()=>2,protagonista:()=>({raiz:{position:new V(),rotation:{}},actualizar(){}}),PERSONA:'',ARMAS:[0,1,2].map(id=>({id,cadencia:1})),
+ const deps={entradaCilindro:real?entradaCilindro:()=>2,protagonista:()=>({raiz:{position:new V(),rotation:{}},actualizar(){}}),PERSONA:'',ARMAS:[0,1,2].map(id=>({id,cadencia:1})),
   tr:t=>t,blocked,tocaAuto,sueloDePie:()=>0,personajes:[]}
  const crear=new Function(...Object.keys(deps),fuenteEnemigos+';return enemigos')(...Object.values(deps))
  const malos=crear({T,scene:{add(){},remove(){}},p,altura:()=>0,salud:{muerto:false,dañar(){}},alGolpear:(e,muerto)=>golpes.push(muerto)})
@@ -70,6 +71,25 @@ test('quien aparece dentro del carro sale por un lado libre',()=>{
  e.x=.5;e.z=.3
  andar(2)
  assert.ok(!adentro());assert.ok(e.x<0,'el otro lado tiene muro')
+})
+test('contra un muro no queda metido ni tendido para siempre',()=>{
+ for(const z of [-8.6,-9.1,-9.4,-10,-11]){
+  const {p,e,andar}=escena({muro:(x,Z,r)=>Z-r<z})
+  andar(60,7);assert.ok(e.tumbo&&e.vida>0)
+  const c=e.tumbo,g=e.a+c.giro+(c.lado>0?Math.PI:0)
+  if(c.max>1)assert.ok(e.z-1.5*cos(g)>z,'la cabeza queda de este lado del muro '+z)
+  p.v=0;p.x=30;p.seat.x=30
+  andar(420);assert.equal(e.tumbo,null,'se levanta junto al muro '+z)
+ }
+})
+test('tendido se le da en el piso y no en el aire, sin tiro en la cabeza',()=>{
+ const {p,e,malos,andar}=escena({real:true})
+ andar(60,7);p.v=0;p.x=30;p.seat.x=30;e.tumbo.th=1.5
+ const c=e.tumbo,g=e.a+c.giro+(c.lado>0?Math.PI:0),x=e.x+1.4*sin(g),z=e.z-1.4*cos(g)
+ assert.equal(malos.tocar(e.x-5,1.6,e.z,e.x+5,1.6,e.z,.07),null)
+ const t=malos.tocar(x-5,.2,z,x+5,.2,z,.07);assert.ok(t);assert.equal(t.cabeza,false)
+ // Si lo matan cuando ya se estaba parando, vuelve a caer.
+ Object.assign(c,{alzar:.8,quieto:true,th:.4});t.golpe(999);assert.equal(e.vida,0);assert.equal(c.quieto,false);assert.equal(c.alzar,0)
 })
 test('sin contacto no pasa nada',()=>{
  const {e,golpes,andar}=escena()

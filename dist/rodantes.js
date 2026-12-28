@@ -203,7 +203,9 @@ export function tocarPiloto(m,x,y,z,tx,ty,tz,radio,bloqueo){
  let t=Infinity,q
  for(const o of m.ligeros){
   if(!o.activo||!o.obj.visible||o.vuelco?.muerto)continue
-  const r=o.vuelco,suelo=r?.caida&&r.t<4.2
+  const r=o.vuelco,tendido=o.tipo==='bike'?3.1:4.2,suelo=r?.caida&&r.t<tendido
+  // Mientras se monta otra vez va de un lado a otro: ahí no se le da.
+  if(r?.caida&&!suelo&&r.t<tendido+1.12)continue
   const h=entradaCilindro(x-(suelo?r.px:o.x),y-o.obj.position.y,z-(suelo?r.pz:o.z),u,v,w,(suelo?.55:.34)+radio,suelo?.6:1.72)
   if(h<=1&&h<t){t=h;q=o}
  }
@@ -215,7 +217,7 @@ export function tocarPiloto(m,x,y,z,tx,ty,tz,radio,bloqueo){
   const primera=(q.salud??100)===100,antes=q.vuelco
   q.salud=max(0,(q.salud??100)-daño)
   const muerto=q.salud===0
-  if(antes?.caida&&antes.t<4.2)antes.muerto=muerto
+  if(antes?.caida&&antes.t<(q.tipo==='bike'?3.1:4.2))antes.muerto=muerto
   else{
    // Conserva parte de la marcha y cae hacia el lado contrario al tiro.
    const ex=sin(q.a),ez=-cos(q.a),L=hypot(u,w)||1,rodar=min(5,(q.marcha||0)*.6)

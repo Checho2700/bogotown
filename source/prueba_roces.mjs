@@ -73,6 +73,14 @@ test('la moto se desvía al rozar un carro quieto, sin moverlo',()=>{
  assert.ok(p.z<-13);assert.ok(p.v>5)
  assert.deepEqual([auto.x,auto.z],[1.15,-8])
 })
+test('acelerar contra un muro no repite la búsqueda en cada paso',()=>{
+ let consultas=0
+ const {p,andar,poner}=calle((x,z,r)=>{consultas++;return muro(x,z,r)})
+ poner(-3,0,PI/2,12);andar(60)
+ consultas=0;andar(120);assert.ok(consultas<1000,'consultas en dos segundos: '+consultas)
+ // Al girar y volver a acelerar sí se desliza.
+ poner(0,0,.3,6);andar(60);assert.ok(p.z<-3&&p.v>3,p.z+' '+p.v)
+})
 test('el roce no gasta el cuadro',()=>{
  let consultas=0
  const {andar,poner}=calle((x,z,r)=>{consultas++;return muro(x,z,r)})

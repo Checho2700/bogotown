@@ -252,9 +252,13 @@ export function policia({T,scene,p,altura,say,hud,salud,enemigos,ruidos,alCaptur
    // Averiada a tiros: se bajan donde quedó, sin sirena ni balizas.
    if(q.salud===0&&!q.varada){
     q.varada=true;q.sirena.parar();q.sirena=MUDA
-    if(!q.bajaron)desembarcar(q)
+    // A pie sólo andan por la superficie: en un puente o un deprimido no se bajan, y el carro se retira después.
+    if(!q.bajaron&&Math.abs(q.nivel||0)<.4)desembarcar(q)
    }
-   if(!q.bajaron){
+   if(!q.bajaron&&q.varada){
+    q.inactiva=(q.inactiva||0)+dt
+    if(q.inactiva>12){quitarPatrulla(q);continue}
+   }else if(!q.bajaron){
     if(q.seguimiento){
      const bajar=ruta.avanzar(q,dt,estrellas,radio)
      situar(q)

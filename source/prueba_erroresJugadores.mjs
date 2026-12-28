@@ -115,7 +115,7 @@ for(const p of ['index.html','en.html']){
  const abrir=(caja,{linea=true,red=true}={})=>{
   const m={recargas:0,citas:[],oyente:null,letrero:{}},poner=(f,ms)=>m.citas.push([f,ms])
   m.cruce=Function('sessionStorage','location','navigator','fetch','setTimeout','addEventListener','document',codigo+'\nreturn cruce')(caja,{reload(){m.recargas++}},{onLine:linea,language:'es-CO'},
-   ()=>({then:(bien,mal)=>red?bien():mal()}),poner,(_,f)=>{m.oyente=f},{querySelector:()=>m.letrero})
+   ()=>({then:(bien,mal)=>red?bien():mal()}),poner,(que,f)=>{if(que==='error')m.oyente=f},{querySelector:()=>m.letrero})
   return m
  }
  const caja=(m=new Map())=>({getItem:k=>m.get(k)??null,setItem(k,v){m.set(k,String(v))}}),nada=()=>{}
@@ -123,7 +123,16 @@ for(const p of ['index.html','en.html']){
  const guardado=caja(),esperas=[]
  for(let k=0;k<4;k++){const m=abrir(guardado);assert.equal(m.cruce.volver(Error(cruces[k]),nada),true);esperas.push(m.citas[0][1]);m.citas[0][0]();assert.equal(m.recargas,1)}
  assert.ok(esperas.every((x,k)=>!k||x>esperas[k-1])&&esperas.reduce((a,b)=>a+b)>=50000,'las esperas pasan del minuto que tarda en publicarse, con lo que tarda cada carga')
- assert.equal(abrir(guardado).cruce.volver(Error(cruces[0]),nada),false,'no da vueltas sin fin')
+ // Agotados los cuatro, avisa y no recarga, aunque cada carga haya tardado minutos; tras diez y pico sin intentar, la cuenta empieza de nuevo.
+ {const m=abrir(guardado);let fin=0;assert.equal(m.cruce.volver(Error(cruces[0]),nada,()=>fin++),true);assert.deepEqual([fin,m.citas.length],[1,0],'no da vueltas sin fin')}
+ {
+  const reloj=Date.now,lento=caja();let ahora=1e12,veces=0,fin=0;Date.now=()=>ahora
+  try{
+   for(let k=0;k<7;k++){const m=abrir(lento);m.cruce.volver(Error(cruces[0]),nada,()=>fin++);veces+=m.citas.length;ahora+=200000}
+   assert.deepEqual([veces,fin],[4,3],'con cargas lentas también para');ahora+=2e6
+   const m=abrir(lento);m.cruce.volver(Error(cruces[0]),nada);assert.equal(m.citas.length,1)
+  }finally{Date.now=reloj}
+ }
  for(const c of cruces)assert.equal(abrir(caja()).cruce.volver(Error(c),nada),true,c)
  for(const c of ['x is not a function','Se perdieron los gráficos'])assert.equal(abrir(caja()).cruce.volver(Error(c),nada),false,c)
  assert.equal(abrir(caja(),{linea:false}).cruce.volver(Error(cruces[0]),nada),false);assert.equal(abrir(undefined).cruce.volver(Error(cruces[0]),nada),false,'sin dónde anotar')

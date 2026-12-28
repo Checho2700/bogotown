@@ -293,9 +293,13 @@ function buscarNormal(p,c,x,z,a,piso){
 const desvio={x:0,z:0,a:0}
 function rozar(p,x,z,a,piso,dt){
  const c=p.seat,v=abs(p.v),signo=Math.sign(p.v)
- if(!dt||!buscarNormal(p,c,x,z,a,piso))return false
+ if(!dt)return false
+ // Acelerando de frente contra lo mismo no hay nada nuevo que buscar: cada búsqueda son decenas de consultas.
+ const f=c.frontal
+ if(f&&v<1.5&&f.signo===signo&&hypot(p.x-f.x,p.z-f.z)<.05&&abs(a-f.a)<.04)return false
+ if(!buscarNormal(p,c,x,z,a,piso))return false
  const u=signo*sin(a),w=-signo*cos(a),contra=-(u*normal.x+w*normal.z)
- if(contra>.9)return false
+ if(contra>.9){c.frontal={x:p.x,z:p.z,a,signo};return false}
  // Si el giro mete la cola en el muro, el avance ya se aleja de él.
  const entra=max(0,contra)
  let tx=u+entra*normal.x,tz=w+entra*normal.z
@@ -315,6 +319,7 @@ function rozar(p,x,z,a,piso,dt){
   p.v=signo*rapidez;c.roce=.18
   return true
  }
+ c.frontal={x:p.x,z:p.z,a,signo}
  return false
 }
 export function conducir(p,x,z,a,piso,dt){
