@@ -40,6 +40,7 @@ import {recetaUribe} from './rafaelUribeCasas.js'
 import {comercial as martires} from './martiresComercio.js'
 import {recetas as narino} from './narinoComercio.js'
 import {comercial as deEngativa,destapadas} from './engativaComercio.js'
+import {conComercio as comercioUsme} from './usmeSurComercio.js'
 export const barrios={bosa:{...popular,vestir:vestirComercio,frente:frenteComercio,andenFijo:andenComercio},porvenir,...plana,...ladera,...obrero,...media,...antiguas,...conjuntos,...norte,...occidente,...simonBolivar,...santafe,
  // Las calles comerciales de Santa Fe y Teusaquillo llevan además lo suyo; en las demás celdas estas recetas no cambian.
  ...Object.fromEntries(['an_centro','an_ingles','an_soledad','an_alto'].map(k=>[k,conCalles(antiguas[k])])),...colina,...puenteAranda,...narino}
@@ -82,6 +83,8 @@ for(const [k,b] of [['taller','obTaller'],['industria','norteIndustria'],['soled
 // Calles comerciales de Engativá occidental, Unir, Santa Cecilia y Lisboa (engativaComercio.js).
 for(const k of ['planaEngativa','planaSuba','obGranada','conjuntosPopular'])barrios[k]=deEngativa(barrios[k])
 barrios.conjuntosPopular=destapadas(barrios.conjuntosPopular)
+// Santa Librada, Yomasa, El Virrey y Alfonso López: sus calles de comercio (usmeSurComercio.js). Sólo cambia lo que da a ellas.
+for(const k of ['ladera','laderaSur','planaLibrada'])barrios[k]=comercioUsme(barrios[k])
 export const barrioDe=celda=>recetaUribe(celda,recetaBolivar(celda,barrios[celdasCasas.get(celda)?.[1]]))
 const {floor,sin}=Math
 export const celdaDe=(x,z)=>floor((x+128)/256)+'_'+floor((z+243)/256)

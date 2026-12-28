@@ -305,6 +305,24 @@ export const paradasUrbanas=[
   0.105
  ],
  [
+  "santalibrada",
+  "Santa Librada · Usme",
+  "Avenida Carrera 14",
+  2168,
+  19378.1,
+  2.28,
+  0.105
+ ],
+ [
+  "alfonsolopez",
+  "Alfonso López · Usme",
+  "Carrera 6 Este",
+  4048.8,
+  20080,
+  2.81,
+  0.105
+ ],
+ [
   "monserrate",
   "Acceso a Monserrate · Santa Fe",
   "Avenida Carrera 5 Este",
