@@ -1601,6 +1601,7 @@ export function vida(p,dt,now,vecinas,inicial=false){
   }
   const d=Math.sqrt(d2)
   if(!plantillas.has(plantillaDe(q))){
+   q.tarde=q.guion||q.cruce!=null||q.pasajera
    if(q.modelo===pendiente)continue
    const prioridad=d+(q.reflejo?rad:0)-(q.conductor?rad:0)+(lejos?rad:0)
    if(prioridad<dist){solicitud=plantillaDe(q);dist=prioridad}continue
@@ -1640,12 +1641,17 @@ export function vida(p,dt,now,vecinas,inicial=false){
   q.g.userData.soloReflejo=q.reflejo
   q.g.visible=!q.reflejo
   if(q.reflejo)cupoTrasero--;else cupoFrontal--
-  q.entrada=nuevaVista||(!sigue&&q.d<proteger)?1:min(1,(sigue?q.entrada:0)+dt*(1.65+extraVista*.023))
+  // Quien cruza o espera el taxi se dibuja aunque lo estén mirando. Si su modelo llegó tarde, asomarlo de a poco.
+  q.entrada=nuevaVista||(!sigue&&q.d<proteger&&!q.tarde)?1:min(1,(sigue?q.entrada:0)+dt*(1.65+extraVista*.023))
+  q.tarde=false
   // Quien entra a un edificio se desvanece en la puerta.
   if(q.sale)q.entrada=max(0,q.entrada-dt*2.8)
   q.cobertura.value=paso(min(q.entrada,(q.alcance-q.d)/8))
   animar(q,dt,now,q.px,q.pz,q.d)
  }
+ // Para entrar bastan los modelos de quienes están cerca, que después ya no podrían aparecer a la vista. Los de más allá llegan
+ // jugando, de a uno, y su gente se asoma desde lejos como siempre.
+ if(inicial&&dist>proteger)solicitud=null
  if(solicitud!==null&&now>Math.max(inicial||dist<0?reloj:reloj+750,prox)){
   if(pendiente===null)cargar(solicitud)
   else anticiparPersona(solicitud)
