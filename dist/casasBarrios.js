@@ -33,6 +33,7 @@ import {comercial as comercial_campin} from './campinComercio.js'
 import {recetas as colina} from './colinaRecetas.js'
 import {recetas as puenteAranda} from './puenteArandaRecetas.js'
 import {conBarrio} from './candelariaBarrio.js'
+import {vestirCeldas as vestirFontibon} from './fontibonCalles.js'
 export const barrios={bosa:{...popular,vestir:vestirComercio,frente:frenteComercio,andenFijo:andenComercio},porvenir,...plana,...ladera,...obrero,...media,...antiguas,...conjuntos,...norte,...occidente,...simonBolivar,...santafe,
  // Las calles comerciales de Santa Fe y Teusaquillo llevan además lo suyo; en las demás celdas estas recetas no cambian.
  ...Object.fromEntries(['an_centro','an_ingles','an_soledad','an_alto'].map(k=>[k,conCalles(antiguas[k])])),...colina,...puenteAranda}
@@ -65,6 +66,8 @@ for(const k of ['mediaAlta','conjuntos'])barrios[k]=conCedritos(barrios[k])
 for(const k of ['talleres','soledad','ingles'])barrios['cm_'+k]=comercial_campin(barrios['an_'+k])
 // Centro histórico: las calles de barrio de Las Cruces, Belén, Egipto y Lourdes llevan además lo suyo (candelariaBarrio.js).
 for(const k of ['an_cruces','laderaPerseverancia','laderaColor'])barrios[k]=conBarrio(barrios[k])
+// Calles comerciales de Fontibón y Modelia (fontibonCalles.js).
+vestirFontibon(barrios,celdasCasas)
 export const barrioDe=celda=>barrios[celdasCasas.get(celda)?.[1]]
 const {floor,sin}=Math
 export const celdaDe=(x,z)=>floor((x+128)/256)+'_'+floor((z+243)/256)
