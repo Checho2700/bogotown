@@ -540,7 +540,7 @@ export function mapa(p,cambiar,viajar,paradas=[],extras=()=>[],sectores=()=>[]){
   fallo=false;cargando=true;mensaje(tr('Cargando vías…'))
   try{
    const [datos,norte,urbana]=await Promise.all(['atlas','atlasNorte','urbana/atlas'].map(async ruta=>{
-    const r=await fetch('ciudad/'+ruta+'.bin'+(ruta==='urbana/atlas'?'?atlas=10ee33f539':''))
+    const r=await fetch('ciudad/'+ruta+'.bin'+(ruta==='urbana/atlas'?'?atlas=1c3ffd0810':''))
     if(!r.ok)throw Error(ruta+' HTTP '+r.status)
     return descomprimir(await r.arrayBuffer())
    }))
