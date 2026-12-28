@@ -8,12 +8,15 @@ import * as T from '../dist/three.module.min.js'
 import {altura,cargarPagina} from '../dist/relieve.js'
 import * as Sitios from '../dist/martiresSitios.js'
 import * as Parques from '../dist/martiresParques.js'
+import * as Patio from '../dist/martiresPatio.js'
+import {riel} from '../dist/calle19Datos.js'
+import {ejeAnden,carrilesAnden,rielesPatio} from '../dist/patrimonioCentroDatos.js'
 import {sustituye as de19} from '../dist/calle19.js'
 import {pasean,charlan,enMesas} from '../dist/martiresGente.js'
 const dist=new URL('../dist/',import.meta.url),{hypot,max,min,cos,sin,abs}=Math
 globalThis.fetch=async p=>new Response(await readFile(new URL(p,dist)))
 const sedes=await readFile(new URL('sedes.js',dist),'utf8')
-const M=[['martiresSitios',Sitios,[...new Set([...Sitios.celdasSitios,...Sitios.celdasVivienda])]],['martiresParques',Parques,Parques.celdasParques]]
+const M=[['martiresSitios',Sitios,[...new Set([...Sitios.celdasSitios,...Sitios.celdasVivienda])]],['martiresParques',Parques,Parques.celdasParques],['martiresPatio',Patio,Patio.celdasPatio]]
 for(const [archivo,,celdas] of M){
  const e=sedes.match(new RegExp("enCeldas\\('([^']*)'\\),\\(\\)=>import\\('\\./"+archivo))
  assert.deepEqual(e[1].split(' ').sort(),[...celdas].sort(),'celdas de '+archivo)
@@ -81,6 +84,16 @@ for(const id of Sitios.celdasSitios)for(const [,p,lote=(datos.get(id)[1].filter(
 for(const [x,z] of [...pasean.flatMap(([a,b,c,e])=>[0,.25,.5,.75,1].map(t=>[a+(c-a)*t,b+(e-b)*t])),...charlan,...enMesas]){
  const id=Math.floor((x+128)/256)+'_'+Math.floor((z+243)/256),d=await abrir(id);assert.ok(holgura(x,z)[0]>.3,'gente en la calzada '+[x,z])
  for(const p of d[1])for(const h of Sitios.sustituye(p[0],id)?Sitios.huellasCentro(p[0]):[p[3]])assert.ok(!dentro(h,x,z),'gente dentro de '+p[0]+' '+[x,z])
+}
+// La carrilera no acaba en el aire: cada punta de vía toca otra vía, la que baja de la Calle 19, la del andén o la del patio de la estación.
+{
+ const en=(t,s)=>[ejeAnden.o[0]+ejeAnden.d[0]*t+ejeAnden.n[0]*s,ejeAnden.o[1]+ejeAnden.d[1]*t+ejeAnden.n[1]*s],otras=[riel,...rielesPatio,...carrilesAnden.map(([s,a,b])=>[en(a,s),en(b,s)])]
+ for(const [i,l] of Patio.vias.entries())for(const q of [l[0],l.at(-1)]){const m=min(...[...otras,...Patio.vias.filter((_,j)=>j!==i)].flatMap(o=>o.slice(1).map((p,k)=>aSeg(...q,o[k],p))));assert.ok(m<1.5,'vía '+i+' termina en el aire en '+q+' a '+m.toFixed(1)+' m')}
+ for(const l of rielesPatio){const q=l.at(-1),m=min(...Patio.vias.flatMap(o=>o.slice(1).map((p,k)=>aSeg(...q,o[k],p))));assert.ok(m<1.5,'la vía del patio de la estación queda suelta en '+q)}
+ for(const [x,z] of Patio.arboles)for(const l of Patio.vias)for(let k=1;k<l.length;k++)assert.ok(aSeg(x,z,l[k-1],l[k])>2.5,'árbol en la vía '+[x,z])
+ // Ni la tapia ni los vagones del apartadero estorban en las dos vías que llegan a los andenes.
+ for(const c of Patio.celdasPatio)Patio.murosInstitucionales(c,(x,z,w,l,f)=>{for(const t of [-.5,0,.5]){const p=[x+cos(f)*w*t,z+sin(f)*w*t];for(const v of Patio.vias.slice(0,2))for(let k=1;k<v.length;k++)assert.ok(aSeg(...p,v[k-1],v[k])>1.5+(min(w,l)<3?min(w,l)/2:0),'choque sobre la vía en '+p.map(q=>q.toFixed(1)))}})
+ assert.ok(Patio.arboles.length>50,'faltan árboles en el patio');assert.ok(Patio.arboles.every(([x])=>x<640),'árbol en celda ajena')
 }
 console.log('Los Mártires:',señales.length,'siluetas ·',JSON.stringify(totales))
 process.exit(0)
