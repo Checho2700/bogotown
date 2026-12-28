@@ -38,7 +38,7 @@ import {primero,entradaCilindro,libre as tramoLibre} from './impactos.js'
 import {vida,muestraPersona,bajarConductor,tocarPeaton,alarmaPeatones} from './vida.js'
 import {perros,anticipoPerro} from './perros.js'
 import {deportistas} from './deportistas.js'
-import {desgaste} from './desgaste.js'
+import {desgaste,humoCompartido} from './desgaste.js'
 import {plano94} from './ramales94.js'
 import {mapa} from './mapa.js'
 import {ejesMini,nombresMini} from './cartografia.js'
@@ -56,6 +56,7 @@ import {prepararAutos,enlazarSubidas,apurarAutos} from './autosReales.js'
 import {crearMovilidad} from './movilidad.js'
 import {senales} from './semaforos.js'
 import {createRides,updateRides,pilotos,pintarPilotos,pose as posePiloto} from './rides.js'
+import {crearRestos} from './restosChoque.js'
 import {actor as p,vehiculoAccion,ocupado,step,reset,blocked,enter} from './control.js'
 import {misiones} from './misiones.js'
 import {trabajos} from './trabajos.js'
@@ -506,6 +507,7 @@ let viajando=false
 const tercera=opciones.get('camara')==='3'||opciones.get('camara')!=='1'&&
  (!inicio||zonaInicial||enCasa||paradasUrbanas.some(([clave])=>clave===remota)||paradasNorte.some(([clave])=>clave===remota)||remota==='bonnaventto'||['superficie94','salida94','puente94','panorama','quebrada','virrey','deprimido94','viaducto','pasarela','transmilenio','glorieta','paso94','diagonal92','estacion100'].includes(remota))
 const desgasteAutos=desgaste(T,scene)
+const restos=crearRestos(T,scene,humoCompartido)
 // Mantener un solo blanco por acción, incluidos los jugadores de la sala.
 function contacto(x,y,z,tx,ty,tz,r=0){
  const auto=desgasteAutos.tocarAuto(x,y,z,tx,ty,tz,r,p.seat)
@@ -1271,6 +1273,9 @@ function tick(now){
   }
   if(p.impacto>2.3&&now-ultimoChoque>320){
    ultimoChoque=now;ruidos.choque(p.impacto,p.golpeUrbano)
+   // Chispas contra un carro, polvo contra un muro: se ve dónde fue.
+   const g=p.puntoGolpe
+   if(g)restos.soltar(g,altura(g.x,g.z)+(p.seat?.nivel||0)+.55,p.impacto)
    jugadorSalud.choque(p.impacto);mision.choque(p.impacto);camello.choque(p.impacto)
   }
   if(p.golpeUrbano){
@@ -1279,7 +1284,8 @@ function tick(now){
    if(golpe.caida)p.movilidad.susto={x:golpe.x,z:golpe.z,hasta:p.movilidad.reloj+1.32}
    p.golpeUrbano=null
   }
-  p.impacto=0
+  p.impacto=0;p.puntoGolpe=null
+  restos.mover(dt,p)
   p.nivel=piso.offset
   // Si ya se construyeron puentes o estaciones en este cuadro, ceder
   // parte del tiempo de la cuadra. Mantener un mínimo para que avance.

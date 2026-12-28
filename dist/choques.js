@@ -53,7 +53,7 @@ function contacto(c,x,z,a,q,X,Z){
  else if(d===d1){nx=t<0?-v:v;nz=t<0?-u:u}
  else if(d===d2){nx=F<0?-U:U;nz=F<0?V:-V}
  else {nx=T<0?-V:V;nz=T<0?-U:U}
- return {d,nx,nz}
+ return {d,nx,nz,lado:d1,t}
 }
 // Armar toda la cadena antes de moverla. Si el último está contra una
 // pared, ninguna carrocería atraviesa la que tiene delante.
@@ -224,22 +224,116 @@ function conducirArticulado(p,c,x,z,a,dt,piso){
  c.x=x;c.z=z;c.a=a;c.b=b;c.v=p.v
  return 0
 }
+// Hacia dónde queda libre el choque. Un muro, un poste o un árbol no dicen su
+// normal: se tantea alrededor y se promedian los lados que sí caben.
+const normal={x:0,z:0},tanteos=12
+// Dónde fue el último golpe y contra qué, para que juego.js lo muestre ahí.
+const lugar={x:0,z:0,nx:0,nz:0,auto:false}
+function marcarAuto(p,x,z,a,q,nx,nz){
+ const c=p.seat,u=sin(a),v=cos(a),dx=q.x-x,dz=q.z-z,e=centro(c)
+ const f=max(-largo(c)-e,min(largo(c)-e,dx*u-dz*v)),t=max(-ancho(c),min(ancho(c),dx*v+dz*u))
+ lugar.x=x+f*u+t*v;lugar.z=z-f*v+t*u;lugar.nx=nx;lugar.nz=nz;lugar.auto=true
+ p.puntoGolpe=lugar
+}
+function marcarFijo(p,x,z,a){
+ const c=p.seat,r=ancho(c)-.018,l=largo(c)-r,e=centro(c)
+ // El apoyo más metido contra lo que se tocó.
+ let mejor=-Infinity
+ for(const t of apoyos){
+  const f=t*l-e,X=x+f*sin(a),Z=z-f*cos(a)
+  if(!bloqueo(X,Z,r,c,true,c.nivel||0,true)&&!chocaPilar(X,Z,r,c.nivel||0))continue
+  const m=-(X*normal.x+Z*normal.z)
+  if(m>mejor){mejor=m;lugar.x=X-r*normal.x;lugar.z=Z-r*normal.z}
+ }
+ if(mejor===-Infinity)return
+ lugar.nx=normal.x;lugar.nz=normal.z;lugar.auto=false
+ p.puntoGolpe=lugar
+}
+function buscarNormal(p,c,x,z,a,piso){
+ let otro=null
+ const solido=fijo(c,x,z,a,piso)
+ normal.x=normal.z=0
+ if(solido){
+  // Cerca primero: en un paso angosto el tanteo largo toca el lado opuesto.
+  for(let paso=.08;paso<.7;paso*=2){
+   for(let i=0;i<tanteos;i++){
+    const g=2*Math.PI*i/tanteos,u=sin(g),w=cos(g)
+    if(!fijo(c,x+paso*u,z+paso*w,a,piso)){normal.x+=u;normal.z+=w}
+   }
+   if(hypot(normal.x,normal.z)>.5)break
+   normal.x=normal.z=0
+  }
+ }else{
+  let hondo=0
+  for(const lista of listas)for(const q of lista){
+   if(q===c)continue
+   const g=contacto(c,x,z,a,q,q.x,q.z)
+   if(!g||g.d<=hondo)continue
+   hondo=g.d;otro=q;normal.x=-g.nx;normal.z=-g.nz
+   // Si sólo se pisa la esquina del otro, contarla como redondeada.
+   if(g.lado>g.d&&g.lado<.5){
+    const k=g.t<0?.75:-.75
+    normal.x+=k*cos(a);normal.z+=k*sin(a)
+   }
+  }
+ }
+ const l=hypot(normal.x,normal.z)
+ if(l<.01)return false
+ normal.x/=l;normal.z/=l
+ if(otro)marcarAuto(p,x,z,a,otro,normal.x,normal.z)
+ else if(!(c.roce>0))marcarFijo(p,x,z,a)
+ return true
+}
+// Un roce de lado desvía el vehículo a lo largo de lo que tocó y le quita
+// velocidad según el ángulo. Sólo el golpe casi de frente lo detiene.
+const desvio={x:0,z:0,a:0}
+function rozar(p,x,z,a,piso,dt){
+ const c=p.seat,v=abs(p.v),signo=Math.sign(p.v)
+ if(!dt||!buscarNormal(p,c,x,z,a,piso))return false
+ const u=signo*sin(a),w=-signo*cos(a),contra=-(u*normal.x+w*normal.z)
+ if(contra>.9)return false
+ // Si el giro mete la cola en el muro, el avance ya se aleja de él.
+ const entra=max(0,contra)
+ let tx=u+entra*normal.x,tz=w+entra*normal.z
+ const l=hypot(tx,tz);tx/=l;tz/=l
+ const seguido=c.roce>0
+ const rapidez=v*(seguido?exp(-dt*(.5+2.6*entra)):1-entra*entra)
+ // La trompa se abre del muro hasta quedar paralela.
+ const meta=Math.atan2(signo*tx,-signo*tz),falta=Math.atan2(sin(meta-p.a),cos(meta-p.a))
+ const giro=max(-1,min(1,falta/((1.1+.24*v)*dt)))*(1.1+.24*v)*dt
+ for(const aparte of [.004,.03,.08])for(const g of [giro,giro*.4,0]){
+  const X=p.x+tx*rapidez*dt+normal.x*aparte,Z=p.z+tz*rapidez*dt+normal.z*aparte
+  plan.clear()
+  if(probar(c,X,Z,p.a+g,piso,rapidez,c,null))continue
+  desvio.x=X;desvio.z=Z;desvio.a=p.a+g
+  p.desvio=desvio
+  if(!seguido)p.impacto=max(p.impacto||0,v*entra)
+  p.v=signo*rapidez;c.roce=.18
+  return true
+ }
+ return false
+}
 export function conducir(p,x,z,a,piso,dt){
  const c=p.seat
+ p.desvio=null
  if(c.tm)return conducirArticulado(p,c,x,z,a,dt,piso)
  if(p.v===0)return 0
  plan.clear()
  const v=abs(p.v),hit=probar(c,x,z,a,piso,v,c,null)
  if(hit){
-  if(hit===1)p.impacto=max(p.impacto||0,v)
-  return hit
- }
+  if(hit!==1||!rozar(p,x,z,a,piso,dt)){
+   if(hit===1)p.impacto=max(p.impacto||0,v)
+   return hit
+  }
+  ({x,z,a}=desvio)
+ }else c.roce=max(0,(c.roce||0)-dt)
  if(plan.size){
   const fuerza=aplicar()
   // El empujado sólo recibe tres cuartos de la velocidad. Esa diferencia no es
   // otro choque: contada en cada paso, el golpe sonaba tres veces por segundo.
   for(const q of plan.keys())q.empujado=reloj
   p.impacto=max(p.impacto||0,golpeNuevo)
+  for(const [q,d] of plan){marcarAuto(p,x,z,a,q,-d.nx,-d.nz);break}
   // Un solo intercambio de impulso al primer contacto. Al seguir acelerando
   // hay resistencia al empuje, sin anular la velocidad en cada subpaso.
   if(!c.contacto)p.v*=1-min(.48,.32*fuerza/max(.1,v))

@@ -101,7 +101,8 @@ function materialHerido(original, luna, estado) {
   return material
 }
 
-function humoCompartido(T, scene) {
+// También lo usa restosChoque.js para el polvo de los golpes.
+export function humoCompartido(T, scene) {
   const posiciones = new Float32Array(capacidad * 3), nubes = new Float32Array(capacidad * 4)
   const centro = new T.InstancedBufferAttribute(posiciones, 3).setUsage(T.DynamicDrawUsage)
   const nube = new T.InstancedBufferAttribute(nubes, 4).setUsage(T.DynamicDrawUsage)
