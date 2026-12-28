@@ -28,7 +28,7 @@ assert.equal(nuevas,6242)
 const [vias,zonas,barrios]=await datos('urbana/atlas')
 assert.ok(vias.length>81000&&zonas.length>15000&&barrios.length>850)
 for(const [nombre,,x,z] of barrios)assert.ok(interiorMapa(x,z,9),nombre)
-assert.equal(new Set(paradasUrbanas.map(d=>d[0])).size,29)
+assert.equal(new Set(paradasUrbanas.map(d=>d[0])).size,34)
 const {scene,cargar,construirSector,limpiar}=await preparar(false)
 const anterior=globalThis.requestAnimationFrame
 globalThis.requestAnimationFrame=fn=>setImmediate(fn)

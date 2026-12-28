@@ -58,7 +58,7 @@ export function vestirComercio(q,{r,predio}){
  const [calle,metros,lado]=sitio,C=calles[calle],id=predio[0],l=C.rubros.split(' ')
  // Lo que Catastro da como local lo es; de lo demás, tres de cada cinco tienen negocio en el primer piso; en Lucero, casi todos.
  if(!q.comercio&&azar(id,5)<(calle==='lucero'?.12:.4))return
- q.comercio=1;q.calle=calle;q.puesto=[metros,lado];q.turno=floor(metros/PASO)+lado*3;q.oficio=oficioDe(l,q.turno,lado);q.B=variante(q.B,q.oficio)
+ q.comercio=1;q.calle_lucero=calle;q.puesto_lucero=[metros,lado];q.turno_lucero=floor(metros/PASO)+lado*3;q.oficio_lucero=oficioDe(l,q.turno_lucero,lado);q.B=variante(q.B,q.oficio_lucero)
  if(q.la)q.la.obrera=false
  if(q.tipo==='bodega'||q.tipo==='bloque')return
  q.toldo=C.toldos[floor(azar(id,7)*C.toldos.length)]
@@ -75,24 +75,24 @@ function lona({b,P,cara,col,n},s0,s1,y,o,color){
  if(n===2)b.face('solid',q,col(color).multiplyScalar(.55))
 }
 const avisar=(c,s0,s1,y,h,o,i,j)=>{
- const {q,id}=c,C=calles[q.calle],l=C.rubros.split(' '),lado=q.puesto[1],t=oficios[i?oficioDe(l,q.turno,lado,i):q.oficio],comunes=porNegocio[t[1]]
+ const {q,id}=c,C=calles[q.calle_lucero],l=C.rubros.split(' '),lado=q.puesto_lucero[1],t=oficios[i?oficioDe(l,q.turno_lucero,lado,i):q.oficio_lucero],comunes=porNegocio[t[1]]
  // El aviso común queda detrás del tablero: por él sabe casasCalle.js qué mercancía sale al andén.
  if(c.n===2&&comunes&&!i)c.poner(comunes[0],(s0+s1)/2,y+.1,o+.02,1.2,.3)
- tablero(c,s0,s1,y,h,o,C.tableros[(q.turno+i)%C.tableros.length],t[3+(floor((q.turno+i)/3)+(id&1))%(t.length-3)],t[2],j,comunes&&azar(id,29+i)<.16&&comunes[floor(azar(id,31+i)*comunes.length)])
+ tablero(c,s0,s1,y,h,o,C.tableros[(q.turno_lucero+i)%C.tableros.length],t[3+(floor((q.turno_lucero+i)/3)+(id&1))%(t.length-3)],t[2],j,comunes&&azar(id,29+i)<.16&&comunes[floor(azar(id,31+i)*comunes.length)])
 }
-const grandes=({q,id,L,vuelo,pisos},c,y)=>{if(pisos>2&&L>4&&azar(id,41)<calles[q.calle].valla){const C=calles[q.calle],t=oficios[q.oficio];tablero(c,.12,L-.12,y,1.5,vuelo+.03,C.tableros[floor(azar(id,43)*C.tableros.length)],t[3],t[2],.1+azar(id,47)*.6)}}
+const grandes=({q,id,L,vuelo,pisos},c,y)=>{if(pisos>2&&L>4&&azar(id,41)<calles[q.calle_lucero].valla){const C=calles[q.calle_lucero],t=oficios[q.oficio_lucero];tablero(c,.12,L-.12,y,1.5,vuelo+.03,C.tableros[floor(azar(id,43)*C.tableros.length)],t[3],t[2],.1+azar(id,47)*.6)}}
 // Casas planas: una puerta a los pisos de arriba y, bajo cada tablero, la vitrina de lo que ese tablero dice.
 function frentePlano(c){
- const {q,n,L,vuelo,principal,pisos,x,z,u,v,id,poner,lejos,andenEn,altura,piso}=c,C=calles[q.calle],l=C.rubros.split(' '),grande=q.tipo==='bloque'||q.tipo==='bodega',lado=q.puesto[1]
+ const {q,n,L,vuelo,principal,pisos,x,z,u,v,id,poner,lejos,andenEn,altura,piso}=c,C=calles[q.calle_lucero],l=C.rubros.split(' '),grande=q.tipo==='bloque'||q.tipo==='bodega',lado=q.puesto_lucero[1]
  if(!grande)c.bajo=true
- if(!n){if(!grande)poner(oficios[q.oficio][0],L/2,.16+andenEn(L/2),lejos,min(L*.7,4.5),2.1);return}
+ if(!n){if(!grande)poner(oficios[q.oficio_lucero][0],L/2,.16+andenEn(L/2),lejos,min(L*.7,4.5),2.1);return}
  const sube=max(0,altura(x,z)-piso,altura(x+u*L,z+v*L)-piso)*.6,m=grande?max(1,round(L/6)):L<8?1:round(L/5.4)
  const puerta=!grande&&principal&&L>3.9?1.25:0,alFinal=azar(id,3)<.5,a0=puerta&&!alFinal?puerta:0,w=(L-puerta)/m
  const y=(grande?2.72:vuelo?2.5:2.36)+sube,h=grande?.95:pisos>1?.84:.7,o=vuelo+.05,alto=min(2.3,y-.2-sube)
  const ponga=(k,s,ancho,H=alto)=>poner(k,s,.16+andenEn(s),lejos,ancho,H)
  if(puerta){const s=alFinal?L-.66:.66;ponga(q.puerta,s,.95,2.15);if(n===2)poner('m0',s+(alFinal?-.72:.72),1.4,lejos,.4,.34)}
  for(let i=0;i<m;i++){
-  const b0=a0+i*w;let s0=(m===1&&L<8?0:b0)+.06,s1=(m===1&&L<8?L:b0+w)-.06,j=azar(id,17+i);const t=oficios[i?oficioDe(l,q.turno,lado,i):q.oficio]
+  const b0=a0+i*w;let s0=(m===1&&L<8?0:b0)+.06,s1=(m===1&&L<8?L:b0+w)-.06,j=azar(id,17+i);const t=oficios[i?oficioDe(l,q.turno_lucero,lado,i):q.oficio_lucero]
   if(grande){if(n===2)poner(t[0],b0+w/2,.16+andenEn(b0+w/2),lejos+.03,min(3.4,w-.5),2.3)}
   else{
    const V=min(3.2,w-.3),sobra=w-.5-V,izq=azar(id,23+i)<.5;let s=b0+.15+V/2
@@ -120,7 +120,7 @@ function frenteLadera(B,c){
 /** La misma receta con sus calles comerciales. */
 const comercial=(B,ladera)=>({...B,familia:[B.familia??'','-vitrinas'].flat(),
  vestir(q,c){B.vestir?.call(this,q,c);vestirComercio(q,c)},
- frente(c){if(!c.q.calle)return B.frente?.call(B,c);if(ladera&&c.q.la)return frenteLadera(B,c);const hecho=B.frente?.call(B,c);if(!hecho&&c.L>=2.4)frentePlano(c);return hecho},
+ frente(c){if(!c.q.calle_lucero)return B.frente?.call(B,c);if(ladera&&c.q.la)return frenteLadera(B,c);const hecho=B.frente?.call(B,c);if(!hecho&&c.L>=2.4)frentePlano(c);return hecho},
  andenFijo:(x,z)=>andenComercio(x,z)??B.andenFijo?.(x,z)})
 // Las laderas que se ven desde la cabina, de Manitas al Mirador, tienen media cuadra pintada, como Juan Pablo II.
 const corredor=new Set('-13_69 -13_70 -14_69 -14_70 -15_69 -15_70 -16_70 -16_71'.split(' '))

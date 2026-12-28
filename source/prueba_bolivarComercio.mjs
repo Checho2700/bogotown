@@ -23,7 +23,7 @@ try{
   const caras=[[],[]]
   for(const [k,n] of [2,1].entries())for(const _ of casas.dibujar({face(m,p,c,uv){assert.ok(p.flat().every(Number.isFinite),'punto roto en '+id);caras[k].push(m)},box(){},rod(){}},{id},n,{1:d[1],0:d[0],3:[]},R.altura,T,{carpinteria:{},'carpinteria-vitrinas':{},'carpinteria-ladera':{},pielPopular:{},'pielPopular-ladera':{}}));
   const dan=d[1].filter(p=>p[4]?.length&&p[3].some(([x,z])=>C.calleEn(x,z,9))).length;assert.ok(dan<12||caras[0].includes('carpinteria-vitrinas'),`sin vitrinas de cerca en ${id}, con ${dan} predios sobre la calle`);assert.ok(caras[1].length<caras[0].length*.7,'la versión de lejos de '+id+' pesa casi lo mismo')
-  for(const p of d[1]){const q={B:{},comercio:1,r:Math.random};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle)continue;casasN++;assert.equal(q.B.locales[0][0],K.oficiosComercio[q.oficio][0],'la vitrina no va con el oficio');fila.push([q.calle+q.puesto[1],q.puesto[0],q.oficio]);(cuenta[q.calle]??={})[q.oficio]=(cuenta[q.calle][q.oficio]??0)+1}
+  for(const p of d[1]){const q={B:{},comercio:1,r:Math.random};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle_lucero)continue;casasN++;assert.equal(q.B.locales[0][0],K.oficiosComercio[q.oficio_lucero][0],'la vitrina no va con el oficio');fila.push([q.calle_lucero+q.puesto_lucero[1],q.puesto_lucero[0],q.oficio_lucero]);(cuenta[q.calle_lucero]??={})[q.oficio_lucero]=(cuenta[q.calle_lucero][q.oficio_lucero]??0)+1}
  }
  for(const k in G.ejes)assert.ok(Object.keys(cuenta[k]??{}).length>=6,'pocos oficios en '+k)
  fila.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]);const iguales=fila.filter((f,i)=>i&&f[0]===fila[i-1][0]&&f[2]===fila[i-1][2]&&f[1]-fila[i-1][1]<9).length;assert.ok(iguales<fila.length*.17,'vecinos con el mismo oficio: '+iguales+' de '+fila.length)
@@ -31,7 +31,7 @@ try{
  const L=await cargar('casasLadera'),P=(s,y,o=0)=>[s,y,o]
  for(const [k,B] of [['ladera',L.recetas.ladera],['laderaSur',L.recetas.laderaSur],['plana',barrios.barrios.planaTunjuelito]])for(const g of [0,.05,.1])for(const id of [3,8,21,40]){
   const V=C.recetaBolivar([...G.celdasCalle][0],B),e=G.ejes.vista[0][0],predio=[id,3,0,[[e[0],e[1]+5],[e[0]+6,e[1]+5],[e[0]+6,e[1]+14],[e[0],e[1]+14]],[0,1]],q={B:V,tipo:'panete',alto:['panete','#ffffff'],bajo:['panete','#ffffff'],muro:['panete','#ffffff'],abajo:'#ffffff',fuerte:'#ffffff',techo:'terraza',lona:'#ffffff',comercio:1,puerta:'p0',garaje:'g0',reja:'v0',ventana:'s0',ventanal:'u0',lote:60,vuelo:.5,toldo:'#a8483e'}
-  let s=7;V.vestir(q,{r:()=>(s=s*16807%2147483647)/2147483647,pisos:3,ficha:[2,2,1,1990,1],predio,lote:60});assert.ok(q.calle,'no reconoce la calle')
+  let s=7;V.vestir(q,{r:()=>(s=s*16807%2147483647)/2147483647,pisos:3,ficha:[2,2,1,1990,1],predio,lote:60});assert.ok(q.calle_lucero,'no reconoce la calle')
   const signos=[],viejo=K.tablero,col=c=>new T.Color(c),alt=x=>x*g
   const c={b:{face(m,p){},box(){},rod(){}},n:2,T,q,r:()=>.5,i:0,L:6,A:0,E:6,u:1,v:0,P,H:y=>y,x:0,z:0,vuelo:.5,pisos:3,piso:0,techo:8,antepecho:1,principal:true,altura:x=>alt(x),cara(m,k,a,f,y,h,o=0){if(m==='solid'&&f-a>4.5&&h-y>.55&&h-y<1.7&&o>.5)signos.push([y,h])},poner(){},losa(){},plano(){},col,lejos:.02,andenEn:x=>alt(x),vecino:()=>null,id,choca(){},cotas:[]}
   V.frente(c);for(const [y] of signos){tableros++;if(y<alt(6)+1.9)bajos.push(k+' '+g+' '+(y-alt(6)).toFixed(2))}

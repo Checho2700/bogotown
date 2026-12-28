@@ -25,7 +25,7 @@ try{
   await casas.prepararCelda(id);const caras=[0,0],vistas=new Set()
   for(const [k,n] of [2,1].entries()){const b={face(m,p,c,uv){caras[k]++;if(n===2&&uv?.length===8&&m==='carpinteria-vitrinas')vistas.add(vitrinaDe.get([uv[4],1-uv[1],uv[0],1-uv[3]].map(v=>v.toFixed(4)).join()))},box(){},rod(){}};for(const _ of casas.dibujar(b,{id},n,{1:d[1],0:d[0],3:[]},()=>0,T,{carpinteria:{},'carpinteria-vitrinas':{},pielPopular:{}}));}
   laminas+=vistas.size
-  for(const p of d[1]){const q={B:{},r:Math.random};vestir(q,{r:()=>.3,predio:p,pisos:Math.max(1,p[1]),lote:area(p[3])});if(!q.calle)continue;casasN++;fila.push([q.calle+q.puesto[1],q.puesto[0],q.oficio]);const o=cuenta[q.calle]??={};o[q.oficio]=(o[q.oficio]??0)+1}
+  for(const p of d[1]){const q={B:{},r:Math.random};vestir(q,{r:()=>.3,predio:p,pisos:Math.max(1,p[1]),lote:area(p[3])});if(!q.calle_fontibon)continue;casasN++;fila.push([q.calle_fontibon+q.puesto_fontibon[1],q.puesto_fontibon[0],q.oficio_fontibon]);const o=cuenta[q.calle_fontibon]??={};o[q.oficio_fontibon]=(o[q.oficio_fontibon]??0)+1}
   assert.ok(caras[1]<caras[0]*.6,'la versión de media distancia de '+id+' pesa casi lo mismo: '+caras)
  }
  assert.ok(laminas>D.celdasCalles.length*2,'casi no salen vitrinas: '+laminas)
@@ -34,7 +34,7 @@ try{
  // El tablero, probado solo: base sobre 1,9 m con lona y a poco más de un metro de la pared.
  for(const id of [7,8,9,10,11,12]){
   const visto=[],P=(s,y,o=0)=>[s,y,o],[a,b]=C.ejesFontibon.cr75[0],U=Math.hypot(b[0]-a[0],b[1]-a[1])
-  C.frenteFontibon({q:{calle:'cr75',puesto:[20,0],oficio:'moda',turno:4,comercio:1,tipo:'panete',techo:'eternit'},n:2,r:()=>.4,i:0,L:6,A:0,E:6,vuelo:.4,pisos:1,x:a[0],z:a[1],u:(b[0]-a[0])/U,v:(b[1]-a[1])/U,id,poner(){},losa(){},techo:3,antepecho:.2,cotas:{ANDEN:.16,PISO1:2.9,PISO:2.6},lejos:.02,andenEn:()=>0,altura:()=>0,col:c=>new T.Color(c),b:{face:(m,p)=>p.length===4&&visto.push(...p)},P,cara:(m,c,s0,s1,l,h,o=0)=>{if(l>1.9)visto.push(P(s0,l,o),P(s1,h,o))}})
+  C.frenteFontibon({q:{calle_fontibon:'cr75',puesto_fontibon:[20,0],oficio_fontibon:'moda',turno_fontibon:4,comercio:1,tipo:'panete',techo:'eternit'},n:2,r:()=>.4,i:0,L:6,A:0,E:6,vuelo:.4,pisos:1,x:a[0],z:a[1],u:(b[0]-a[0])/U,v:(b[1]-a[1])/U,id,poner(){},losa(){},techo:3,antepecho:.2,cotas:{ANDEN:.16,PISO1:2.9,PISO:2.6},lejos:.02,andenEn:()=>0,altura:()=>0,col:c=>new T.Color(c),b:{face:(m,p)=>p.length===4&&visto.push(...p)},P,cara:(m,c,s0,s1,l,h,o=0)=>{if(l>1.9)visto.push(P(s0,l,o),P(s1,h,o))}})
   assert.ok(visto.length>15&&visto.every(([s,y,o])=>s>-.1&&s<6.1&&y<5.6&&o<1.6),'tablero fuera de su sitio')
  }
  // Gente, puestos, parasoles y bolardos.
