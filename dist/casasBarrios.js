@@ -16,11 +16,17 @@ import {vestirComercio,frenteComercio,andenComercio} from './bosaComercio.js'
 // En Bosa, las calles comerciales del centro y de Piamonte llevan además lo suyo (bosaComercio.js).
 import {comercial as comercialOriente} from './bosaOrienteComercio.js'
 import {conComercio} from './tunjuelitoComercio.js'
+import {conComercio as occidenteTunjuelito} from './tunjuelitoOccidenteComercio.js'
+import {conLadera as laderaTunjuelito} from './tunjuelitoOccidenteLadera.js'
 export const barrios={bosa:{...popular,vestir:vestirComercio,frente:frenteComercio,andenFijo:andenComercio},porvenir,...plana,...ladera,...obrero,...media,...antiguas,...conjuntos,...norte,...occidente}
 // La Estancia, Perdomo, Olarte, Bosa La Estación y Santa Viviana suman sus calles comerciales (bosaOrienteComercio.js).
 for(const k of ['bosa','laderaSur','ladera'])barrios[k]=comercialOriente(barrios[k])
 // Tunjuelito: las calles comerciales llevan además lo suyo (tunjuelitoComercio.js).
 barrios.planaTunjuelito=conComercio(plana.planaTunjuelito)
+// Venecia, Isla del Sol, Candelaria La Nueva y Jerusalén: sus calles comerciales (tunjuelitoOccidenteComercio.js). Sólo cambia lo que da a ellas.
+for(const k of ['obKennedy','planaTunjuelito','planaCoruna','laderaSur','ladera'])barrios[k]=occidenteTunjuelito(barrios[k])
+// Las casas de Sierra Morena, Jerusalén y Potosí (tunjuelitoOccidenteLadera.js). El comercio va por dentro: sus casas no cambian.
+for(const k of ['laderaSur','ladera'])barrios[k]=laderaTunjuelito(barrios[k])
 export const barrioDe=celda=>barrios[celdasCasas.get(celda)?.[1]]
 const {floor,sin}=Math
 export const celdaDe=(x,z)=>floor((x+128)/256)+'_'+floor((z+243)/256)
