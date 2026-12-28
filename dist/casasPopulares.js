@@ -24,12 +24,14 @@ const empezarChica=clave=>{movil||yaEntro()?chicas.delete(clave):chicas.add(clav
 const fichas={},pedidas=new Map()
 const laminas=new Map(),texturas=new Map() // por familia; '' es la común
 const ceder=()=>globalThis.scheduler?.yield?.()??new Promise(r=>setTimeout(r,0))
+// Un archivo que no está o que no se puede abrir no se arregla pidiéndolo otra vez.
+const noLlego=(que,{status})=>Object.assign(Error(que+' '+status),{fija:status===404||status===410}),danada=e=>{throw Object.assign(e,{fija:true})}
 // Color a la izquierda y relieve a la derecha de cada fila: se juntan en RGBA, una capa por turno
 // del navegador para no detener el cuadro.
-async function leerPieles(fam,carpeta=CASAS('pieles'+fam),pausa=ceder){
+async function leerPieles(fam,carpeta=CASAS('pieles'+fam),pausa=ceder,signal){
  const clave='pieles'+fam;if(!celdasCasas.has(clave))return null
- const r=await fetch(carpeta+clave+'.webp?v='+celdasCasas.get(clave));if(!r.ok)throw Error('Pieles '+r.status)
- const b=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none'}),LADO=b.width/2,n=b.height/LADO,datos=new Uint8Array(LADO*LADO*4*n)
+ const r=await fetch(carpeta+clave+'.webp?v='+celdasCasas.get(clave),{signal});if(!r.ok)throw noLlego('Pieles',r)
+ const b=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none'}).catch(danada),LADO=b.width/2,n=b.height/LADO,datos=new Uint8Array(LADO*LADO*4*n)
  const c=typeof OffscreenCanvas==='function'?new OffscreenCanvas(LADO*2,LADO):Object.assign(document.createElement('canvas'),{width:LADO*2,height:LADO}),g=c.getContext('2d',{willReadFrequently:true})
  for(let k=0;k<n;k++){
   g.drawImage(b,0,k*LADO,LADO*2,LADO,0,0,LADO*2,LADO)
@@ -43,10 +45,10 @@ async function leerPieles(fam,carpeta=CASAS('pieles'+fam),pausa=ceder){
  b.close();return {datos,lado:LADO,n}
 }
 const una=(mapa,k,leer)=>{if(!mapa.has(k))mapa.set(k,leer(k).catch(e=>{mapa.delete(k);throw e}));return mapa.get(k)}
-async function leerLamina(fam,carpeta=CASAS('lamina'+fam)){
+async function leerLamina(fam,carpeta=CASAS('lamina'+fam),signal){
  const clave='lamina'+fam;if(!celdasCasas.has(clave))return null
- const r=await fetch(carpeta+'carpinteria'+fam+'.webp?v='+celdasCasas.get(clave));if(!r.ok)throw Error('Carpintería '+r.status)
- return createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'})
+ const r=await fetch(carpeta+'carpinteria'+fam+'.webp?v='+celdasCasas.get(clave),{signal});if(!r.ok)throw noLlego('Carpintería',r)
+ return createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'}).catch(danada)
 }
 const listas={},paquetes=new Map()
 // Se piden al preparar la primera celda: quien sólo consulta predios no carga el motor gráfico.
@@ -99,14 +101,21 @@ globalThis.document?.getElementById?.('game')?.addEventListener('webglcontextres
 globalThis.addEventListener?.('online',()=>{if(faltan.size){fallas=0;reponer()}})
 // Cambiar las que entraron pequeñas por las completas, de a una y por partes: la imagen sube por franjas y las pieles de a cuatro capas
 // por cuadro. La pequeña se sigue viendo hasta que la otra está entera. Si falla la red se insiste con las mismas esperas.
+// Cada descarga tiene un plazo, más largo en cada intento: una trabada no puede detener a las que van detrás.
 let mejoras=Promise.resolve()
 const ocioso=()=>new Promise(r=>globalThis.requestIdleCallback?requestIdleCallback(r,{timeout:250}):setTimeout(r,16)),otroCuadro=()=>new Promise(r=>requestAnimationFrame(r))
+// Three recalcula los mipmaps de todas las capas en cada tanda y sólo hacen falta con la última: callarlos antes, como en franjas.js.
+function sinMipmaps(gl,subir){
+ const propia=Object.hasOwn(gl,'generateMipmap'),mipmaps=gl.generateMipmap
+ gl.generateMipmap=()=>{}
+ try{subir()}finally{if(propia)gl.generateMipmap=mipmaps;else delete gl.generateMipmap}
+}
 function mejorar(q,intento=0){
  mejoras=mejoras.then(alEntrar).then(async()=>{
-  const antes=perdidas,{scene,renderer}=await import('./render.js'),nueva=await q.completa(scene,renderer,()=>{if(perdidas!==antes||faltan.has(q))throw Error('Se perdieron los gráficos')})
+  const antes=perdidas,{scene,renderer}=await import('./render.js'),nueva=await q.completa(scene,renderer,()=>{if(perdidas!==antes||faltan.has(q))throw Error('Se perdieron los gráficos')},AbortSignal.timeout(60000*(intento+1)))
   chicas.delete(q.clave)
   const vieja=q.t;q.poner(nueva);vieja.dispose();vieja.onUpdate?.()
- }).catch(e=>{console.warn('Siguen las láminas pequeñas',e);setTimeout(()=>mejorar(q,intento+1),min(60000,5000*3**intento))})
+ }).catch(e=>{console.warn('Siguen las láminas pequeñas',e);if(!e.fija)setTimeout(()=>mejorar(q,intento+1),min(60000,5000*3**intento))})
 }
 function materialDe(fam,T,mats){
  const {imagen,capas}=listas[fam]
@@ -115,8 +124,8 @@ function materialDe(fam,T,mats){
  const soltar=t=>{t.onUpdate=null;t.image?.close?.()}
  const t=lamina(imagen);t.needsUpdate=true;t.onUpdate=()=>soltar(t)
  const q={t,clave:'lamina'+fam,async leer(){const i=await leerLamina(fam),t=q.t;t.image=i;t.onUpdate=()=>soltar(t)},
-  async completa(scene,_,seguir){
-   const t=lamina(await leerLamina(fam,'casas/'))
+  async completa(scene,_,seguir,signal){
+   const t=lamina(await leerLamina(fam,'casas/',signal))
    try{
     seguir()
     if(await new Promise(r=>{if(!scene.userData.subirImagen?.(t,r))r(false)}))soltar(t)
@@ -142,13 +151,14 @@ function materialDe(fam,T,mats){
  const soltar=p=>{p.onUpdate=null;if(p.image.data)devolver(p.image.data);p.image.data=capas.datos=null}
  const p=arreglo(capas),uniforme={value:p};p.needsUpdate=blanco.needsUpdate=true;p.onUpdate=()=>soltar(p)
  const q={t:p,clave:'pieles'+fam,async leer(){const {datos}=await leerPieles(fam),p=q.t;p.image.data=datos;p.onUpdate=()=>soltar(p)},
-  async completa(_,renderer,seguir){
-   const nuevas=await leerPieles(fam,'casas/',ocioso),p=arreglo(nuevas)
+  async completa(_,renderer,seguir,signal){
+   const nuevas=await leerPieles(fam,'casas/',ocioso,signal),p=arreglo(nuevas),subir=()=>renderer.initTexture(p)
    try{
     for(let k=0;k<nuevas.n;k+=4){
      await otroCuadro();seguir()
      for(let c=k;c<min(nuevas.n,k+4);c++)p.addLayerUpdate(c)
-     p.needsUpdate=true;renderer.initTexture(p)
+     p.needsUpdate=true
+     if(k+4<nuevas.n)sinMipmaps(renderer.getContext(),subir);else subir()
     }
    }catch(e){p.dispose();throw e}finally{soltar(p)}
    return p
