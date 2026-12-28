@@ -56,6 +56,8 @@ import {genteNarino,puestosNarino} from './narinoGente.js'
 import {genteEngativa,puestosEngativa} from './engativaGente.js'
 import {genteUsme} from './usmeSurGente.js'
 import {genteGuaymaral} from './guaymaralGente.js'
+import {pieEnCapa} from './pisosCerro.js'
+import {alturaGente} from './genteAltura.js'
 const {sin,cos,atan2,hypot,abs,min,max,floor,round,PI}=Math
 
 // Tope de puestos cargados, personas que atienden y clientes.
@@ -1010,7 +1012,9 @@ export function vendedores({altura:a}){
   soltar(q.persona);q.persona=null
  }
  // Gente de las plazas de mercado: atiende, compra o lleva la zorra. Sólo los más cercanos, hasta GENTE.
- const puestosPlaza=[...genteTunjuelito,...genteVenecia,...genteUsaquen15,...gentePlazas,...genteVictorino,...gente19,...genteBacata,...genteRevisados,...genteNorteOriental,...genteServicios,...genteJusticia,...genteAndresitos,...genteCentros,...genteOccidente,...genteBosa,...genteOriente,...genteKennedy,...genteKennedy_kennedy2,...gentePortal,...genteNorte,...gentePortal80,...gente80,...genteSuba,...genteSuba_suba2,...genteSanCristobal,...genteSimonBolivar,...genteSantafe,...genteCedritos,...genteCampin,...genteColina,...gentePuenteAranda,...genteFontibon,...genteBolivar,...genteSilencio,...genteOriente_kennedy3,...genteUribe,...genteMartires,...genteNarino,...genteEngativa,...genteUsme,...genteGuaymaral].map((f,i)=>({f,i,persona:null,ramo:-1,tela:-1,zorra:-1,px:f.x,pz:f.z,s:0,ida:1,pausa:0,d:0}))
+ const puestosPlaza=[...genteTunjuelito,...genteVenecia,...genteUsaquen15,...gentePlazas,...genteVictorino,...gente19,...genteBacata,...genteRevisados,...genteNorteOriental,...genteServicios,...genteJusticia,...genteAndresitos,...genteCentros,...genteOccidente,...genteBosa,...genteOriente,...genteKennedy,...genteKennedy_kennedy2,...gentePortal,...genteNorte,...gentePortal80,...gente80,...genteSuba,...genteSuba_suba2,...genteSanCristobal,...genteSimonBolivar,...genteSantafe,...genteCedritos,...genteCampin,...genteColina,...gentePuenteAranda,...genteFontibon,...genteBolivar,...genteSilencio,...genteOriente_kennedy3,...genteUribe,...genteMartires,...genteNarino,...genteEngativa,...genteUsme,...genteGuaymaral].filter(f=>alturaGente[f.x+','+f.z]!==-1).map((f,i)=>({f,i,persona:null,ramo:-1,tela:-1,zorra:-1,px:f.x,pz:f.z,s:0,ida:1,pausa:0,d:0}))
+ // `capa`: está sobre un piso levantado (pisosCerro.js), no sobre el terreno.
+ const pieDe=({f,px,pz})=>f.capa?pieEnCapa(px,pz,altura(px,pz)):altura(px,pz)+.2+(alturaGente[f.x+','+f.z]??0)
  let elegidos=new Set(),repaso=0
  function plazas(dt,p,t,now){
   repaso-=dt
@@ -1026,7 +1030,7 @@ export function vendedores({altura:a}){
   for(const q of elegidos){
    const {f}=q
    if(!q.persona){
-    const v=q.persona=persona(f.modelo,hash(f.x,f.z,7),q.px,altura(q.px,q.pz)+.2,q.pz,f.a,!!f.ruta)
+    const v=q.persona=persona(f.modelo,hash(f.x,f.z,7),q.px,pieDe(q),q.pz,f.a,!!f.ruta)
     if(f.gesto||f.zorra)v.florista=f.zorra?{gesto:'empuja'}:f
     v.mirar=f.ruta?null:f.a;v.alcance=RADIO_PERSONA+8;v.cliente=f.gesto==='escoge'||f.gesto==='lleva'||!!f.ruta;v.ocupada=f.gesto==='arma'
     if(f.gesto==='arma')v.bajar=.42
@@ -1050,7 +1054,7 @@ export function vendedores({altura:a}){
     if(v.walk){v.walk.weight=anda?1:0;v.idle.weight=anda?0:1;v.walk.timeScale=vel*v.duracion/1.45}
     if(anda)v.mix.update(dt)
    }
-   g.position.y=altura(q.px,q.pz)+.2
+   g.position.y=pieDe(q)
    if(!f.ruta||q.pausa>0)animar(v,dt,t,p)
    else if(f.zorra)gesto(v,t)
    if(f.zorra){

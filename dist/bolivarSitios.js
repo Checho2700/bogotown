@@ -8,7 +8,7 @@ import {altura as suelo,cargarPagina} from './relieve.js'
 import {desde,entre,horario} from './nacional.js'
 import {lados} from './almacenesMarcas.js'
 import {dibujarParques} from './parques.js'
-import {armar,cuerpo,dosAguas,envolvente,explanada,cruz,mastil,puerta,CON} from './bolivarPiezas.js'
+import {alRas,armar,cuerpo,dosAguas,envolvente,explanada,cruz,mastil,puerta,CON} from './bolivarPiezas.js'
 const {hypot,min,max,round,floor,ceil,cos,sin,atan2,PI,abs}=Math
 const celdaDe=([x,z])=>floor((x+128)/256)+'_'+floor((z+243)/256)
 const medio=p=>[0,1].map(k=>p.reduce((s,q)=>s+q[k],0)/p.length)
@@ -151,7 +151,8 @@ function* campo(k,p,h,c,m){
 // ---------- Dibujo ----------
 export function* dibujar(b,t,n,d,altura,T,mats){
  const o=enCelda.get(t.id);if(!o)return
- const k=armar(b,altura,T,n,mats)
+ const k=armar(b,altura,T,n,mats),[ci,cj]=t.id.split('_').map(Number)
+ if(n===2&&cj>46&&altura(ci*256,cj*256-115)>55)alRas(k) // la misma cuenta de ladera de ciudad.js
  for(const c of o.cuerpos){
   const {cubierta,sitio,letrero:rotulo,cruz:conCruz,calle,...op}=c,h=yield* cuerpo(k,c.p,op),y=h.y+h.H
   if(cubierta){yield* techo[cubierta[0]](k,{...h,muro:c.muro},y,cubierta);yield}

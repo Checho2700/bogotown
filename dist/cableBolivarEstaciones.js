@@ -147,6 +147,8 @@ export const enPlanta=(e,x,z,m=0)=>{const [s,d]=e.L.sd(x,z);return s>e.s0-m&&s<e
 
 // ---------- Escalinata pintada del Mirador ----------
 const PINTURA=['#3f6f92','#4c8f80','#b0607a','#705a8a','#c08850','#5a96a6','#83a062','#a04f60']
+// El rellano queda hasta 3 m sobre la ladera: murete a cada lado, de la última grada al muro de la estación. [z, hacia afuera, x final]
+const MURETES=[[ESCALINATA[2],-1,-4042.9],[ESCALINATA[3],1,-4039.4]]
 export function* escalinata(k,n){
  const [x0,x1,z0,z1]=ESCALINATA,A=k.altura,lados=n===2?8:4,q=(z1-z0)/lados,c=(co,p,m='solid')=>{const r=p.map(([x,y,z])=>[x,y-A(x,z),z]);k.b.face(m,r,co,uv(p))}
  const Y=(x,z)=>cotaEscalinata(x,z,A)
@@ -157,7 +159,11 @@ export function* escalinata(k,n){
   if(y[0]-f[0]>.02||y[1]-f[1]>.02)c(PINTURA[(i+j*2+(j>>1))%PINTURA.length],[[a,f[0],p],[a,f[1],r],[a,y[1],r],[a,y[0],p]])
   if(i%3===2&&j===lados-1)yield
  }
- const y=ESCALINATA[5]-.006;for(let j=0;j<4;j++){const p=z0+j*(z1-z0)/4,r=p+(z1-z0)/4;c('#b3796a',[[x1,y,p],[x1,y,r],[RELLANO-6,y,r],[RELLANO-6,y,p]],'pavers')}
+ const y=ESCALINATA[5]-.006;for(let j=0;j<4;j++){const p=z0+j*(z1-z0)/4,r=p+(z1-z0)/4;c('#b3796a',[[x1,y,p],[x1,y,r],[RELLANO-2.5,y,r],[RELLANO-2.5,y,p]],'pavers')}
+ for(const [z,s,xf] of MURETES){
+  const h=ESCALINATA[5]+.45,m=ceil((xf-x1)/3),o=z+s*.22;for(let i=0;i<m;i++){const a=x1+(xf-x1)*i/m,b=x1+(xf-x1)*(i+1)/m;for(const [e,f] of [[o,s],[z,-s]]){const p=[[a,min(A(a,e),y)-.4,e],[b,min(A(b,e),y)-.4,e],[b,h,e],[a,h,e]];c('#b9a88f',f>0?p:p.reverse())}const w=[[a,h,max(z,o)],[b,h,max(z,o)],[b,h,min(z,o)],[a,h,min(z,o)]];c('#cbbfae',w)}
+ }
+ yield
  // Costados: muro bajo hacia el museo y mural de casitas hacia la calle de arriba.
  for(const [z,s] of [[z0,-1],[z1,1]])for(let i=0;i<8;i++){
   if(i%4===0)yield
@@ -169,7 +175,7 @@ export function* escalinata(k,n){
  }
  yield
 }
-export function murosEscalinata(rect){const [x0,x1,z0,z1]=ESCALINATA;rect((x0+x1)/2,z0-.11,x1-x0,.22,0,0,false);rect((x0+x1)/2,z1+.11,x1-x0,.22,0,0,false)}
+export function murosEscalinata(rect){const [x0]=ESCALINATA;for(const [z,s,xf] of MURETES)rect((x0+xf)/2,z+s*.11,xf-x0,.22,0,0,false)}
 
 // ---------- Línea ----------
 const celda=(x,z)=>floor((x+128)/256)+'_'+floor((z+243)/256)

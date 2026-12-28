@@ -8,6 +8,21 @@ const {min,max,round,floor,ceil,hypot,cos,sin,PI}=Math
 export const LAD='ladrilloFoto',CON='concretoFoto'
 export const polo=(c,r,n,g=0)=>Array.from({length:n},(_,i)=>{const t=g+i*2*PI/n;return [c[0]+r*cos(t),c[1]+r*sin(t)]})
 export const armar=(b,altura,T,n,mats)=>({...herramientas(b,altura,T),s:tools(b,altura,T,n),T,n,mats,piel:!mats||!!mats.urbano})
+/** Piso de cerca en ladera: triángulos de menos de 4 m pegados al terreno. El de tools sube hasta la malla de 16 m del suelo lejano, que
+ *  en estas cuadras no se usa (la suya es de 2 m), y dejaba los senderos hasta 45 cm arriba: el peatón se hundía en ellos. */
+export function alRas(k){
+ k.s={...k.s,ground(q,h,c,m='paving'){
+  for(const f of k.T.ShapeUtils.triangulateShape(q.map(p=>new k.T.Vector2(...p)),[])){
+   let t=f.map(i=>q[i]);if((t[1][0]-t[0][0])*(t[2][1]-t[0][1])-(t[1][1]-t[0][1])*(t[2][0]-t[0][0])>0)t.reverse()
+   const cola=[t];while(cola.length){
+    t=cola.pop();const l=t.map((a,i)=>hypot(a[0]-t[(i+1)%3][0],a[1]-t[(i+1)%3][1])),j=l.indexOf(max(...l))
+    if(l[j]>3.9){const A=t[j],B=t[(j+1)%3],C=t[(j+2)%3],M=entre(A,B,.5);cola.push([A,M,C],[M,B,C])}
+    else k.b.face(m,t.map(([x,z])=>[x,h,z]),c,t.flatMap(([x,z])=>[(x%32)/2,(z%32)/2]))
+   }
+  }
+ }}
+ return k
+}
 // Suelo bajo un contorno, cada seis metros: el más hondo y el más alto.
 export function suelo(k,q){
  let a=1e9,b=-1e9

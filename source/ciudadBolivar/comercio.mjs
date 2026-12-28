@@ -3,6 +3,8 @@
 //   node source/ciudadBolivar/comercio.mjs
 import {readFileSync,writeFileSync} from 'node:fs'
 import {abrir,aTramo,que,celdaDe,azar} from './lugar.mjs'
+import * as cable from '../../dist/cableBolivar.js'
+const {ESCALINATA,RELLANO}=cable
 const base=new URL('../../',import.meta.url).pathname,C=JSON.parse(readFileSync(new URL('celdas.json',import.meta.url))),suyas=new Set(C)
 // clave: [[vía, x0, x1, z0, z1], ...]
 const calles={
@@ -37,7 +39,7 @@ for(const k in ejes)for(const o of ejes[k])for(const g of [1,-1]){
 }
 // En los parques, la plaza de mercado y las estaciones del cable: unos pasean por los senderos y otros conversan.
 {
- const {parques}=await import('../../dist/bolivarDatos.js'),{dentro}=await import('./lugar.mjs'),{estaciones}=await import('../../dist/cableBolivar.js')
+ const {parques}=await import('../../dist/bolivarDatos.js'),{dentro}=await import('./lugar.mjs'),{estaciones}=cable
  const cosas=parques.flatMap(q=>[...q.juegos,...q.gym,...q.luces,...q.carteles]),cabe=p=>libre(p,.5)&&cosas.every(c=>Math.hypot(c[0]-p[0],c[1]-p[1])>1.8)
  for(const q of parques){
   for(const [w,l] of q.senderos)recorrer(l,21,(p,u,v)=>{const o=(azar(p[0],3)-.5)*w*.5,a=[p[0]-v*o,p[1]+u*o],r=[0,3,6,9].map(t=>[a[0]+u*t,a[1]+v*t]);if(r.every(b=>cabe(b)&&dentro(b,q.lindero)))caminan.push([...r[0],...r[3]].map(red))},5)
@@ -45,11 +47,14 @@ for(const k in ejes)for(const o of ejes[k])for(const g of [1,-1]){
   for(let i=0;i<400&&n<7;i++){const g=azar(i,1)*6.283,r=6+azar(i,2)*(q.id==='mirador'?42:22),a=[m[0]+r*Math.cos(g),m[1]+r*Math.sin(g)],b=[a[0]+.9*Math.cos(g*3),a[1]+.9*Math.sin(g*3)];if([a,b].every(p=>dentro(p,piso)&&cabe(p)&&!q.pisos.slice(1).some(([s])=>dentro(p,s)))&&lejos(quietos,a,6)){quietos.push([...a,...b].map(red),[...b,...a].map(red));n++}}
  }
  for(const [x,z] of [[-2101,17018],[-2115,17006],[-2129,16986]])for(const [a,b] of [[[x-3.4,z+3],[x-2.9,z+3.8]]])if(libre(a,.3)&&libre(b,.3))quietos.push([...a,...b].map(red),[...b,...a].map(red))
- for(const e of estaciones.slice(1))for(const [t,d] of [[-5,4],[-7,-3]]){const a=e.L.xz(e.s(t),e.puerta+d),b=e.L.xz(e.s(t-.9),e.puerta+d);if(libre(a,.3)&&libre(b,.3))quietos.push([...a,...b].map(red),[...b,...a].map(red))}
+ for(const e of estaciones.slice(1))for(const [t,d] of [[-5,4],[-7,-3]]){const a=e.L.xz(e.s(t),e.puerta+d),b=e.L.xz(e.s(t-.9),e.puerta+d);// Contra el murete del rellano, que les tapa medio cuerpo, no se para nadie.
+  if(libre(a,.3)&&libre(b,.3)&&!(e.id==='paraiso'&&a[1]>ESCALINATA[3]&&a[1]<ESCALINATA[3]+3))quietos.push([...a,...b].map(red),[...b,...a].map(red))}
 }
 const J=JSON.stringify,celdas=new Set()
 for(const k in ejes)for(const o of ejes[k])recorrer(o,4,(p,u,v)=>{for(const d of [-12,0,12])celdas.add(celdaDe([p[0]-v*d,p[1]+u*d]))})
-writeFileSync(base+'dist/bolivarCalles.js',`// Lo escribe source/ciudadBolivar/comercio.mjs. Trazo de las calles: © colaboradores de OpenStreetMap (ODbL).
+// La escalinata pintada y el rellano del Mirador van sobre el terreno: quien conversa ahí lleva un 1 y pisa la losa.
+for(const q of quietos)if(q[0]>ESCALINATA[0]&&q[0]<RELLANO&&q[1]>ESCALINATA[2]&&q[1]<ESCALINATA[3])q.push(1)
+const escribir=()=>writeFileSync(base+'dist/bolivarCalles.js',`// Lo escribe source/ciudadBolivar/comercio.mjs. Trazo de las calles: © colaboradores de OpenStreetMap (ODbL).
 export const ejes=${J(ejes)}
 // Cuadras por donde pasan.
 export const celdasCalle=new Set('${[...celdas].filter(c=>suyas.has(c)).sort().join(' ')}'.split(' '))
@@ -57,11 +62,22 @@ const caminan=${J(caminan)}
 const quietos=${J(quietos)}
 // Vecinos adultos: unos recorren el andén y otros conversan de a dos. Los mueve vendedores.js, con su tope de personas a la vez.
 const modelos=['mujer05','hombre17','oficina06','mujer14','hombre07','mujer07','oficinaf04','hombre20','mujer04','hombre05']
-export const genteBolivar=[...caminan.map((r,i)=>({x:r[0],z:r[1],a:0,modelo:modelos[i%10],ruta:r})),...quietos.map(([x,z,X,Z],i)=>({x,z,a:Math.atan2(X-x,Z-z),modelo:modelos[(i*3+1)%10]}))]
+export const genteBolivar=[...caminan.map((r,i)=>({x:r[0],z:r[1],a:0,modelo:modelos[i%10],ruta:r})),...quietos.map(([x,z,X,Z,capa],i)=>({x,z,a:Math.atan2(X-x,Z-z),modelo:modelos[(i*3+1)%10],capa:!!capa}))]
 /** Ventas con sombrilla de Lucero y Quintas del Sur: [x, z, rumbo de la calle, lado]. Las dibuja bolivarSitios.js. */
 export const ventas=${J(ventas)}
 /** Puestos de tinto, fruta y dulces: vendedores.js los acomoda en el andén más cercano. */
 export const puestosBolivar=${J(puestos)}.map(([x,z])=>({x,z,cat:'comercial'}))
 `)
+escribir()
+// Sale quien pise el umbral de una casa o quede con la cabeza en un toldo: se arma la cuadra y se mira.
+{
+ globalThis.createImageBitmap??=async()=>({width:2048,height:2048,close(){}});globalThis.OffscreenCanvas??=class{getContext(){return {drawImage(){},getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)})}}}
+ const {sobreLosPies,pasos}=await import('./pisoDibujado.mjs'),{preparar}=await import('../prueba_carga.mjs'),carga=await preparar(false),{altura}=await carga.cargar('relieve'),{pieEnCapa,pisosCerro}=await carga.cargar('pisosCerro'),capas=await carga.cargar('cableBolivar'),{genteBolivar}=await carga.cargar('bolivarCalles')
+ capas.preparar(altura,t=>t);pisosCerro.push(...capas.capas);const P=genteBolivar.flatMap((q,i)=>pasos(q).map(([x,z])=>({i,x,z,capa:q.capa})))
+ const r=await sobreLosPies(carga,P.map(({x,z,capa})=>[x,z,capa?(x,z)=>pieEnCapa(x,z,altura(x,z)):(x,z)=>altura(x,z)+.2])),fuera=new Set(P.filter((_,k)=>r[k][0]>.1).map(p=>p.i)),n=caminan.length
+ for(let i=genteBolivar.length-1;i>=0;i--)if(i<n?fuera.has(i):fuera.has(i)||fuera.has(n+((i-n)^1)))(i<n?caminan:quietos).splice(i<n?i:i-n,1)
+ console.log(fuera.size,'personas salen por el piso');escribir();carga.limpiar?.()
+}
 for(const k in ejes)console.log(k,ejes[k].length,'tramos',Math.round(ejes[k].reduce((s,o)=>s+o.reduce((t,p,i)=>i?t+Math.hypot(p[0]-o[i-1][0],p[1]-o[i-1][1]):0,0),0)),'m, w',anchos[k])
 console.log(caminan.length,'caminan',quietos.length,'quietos',puestos.length,'puestos',ventas.length,'ventas',celdas.size,'celdas')
+process.exit(0)

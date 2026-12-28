@@ -78,7 +78,40 @@ export function mapaDeBarrio(id,d){
  }
  // De ahí crece dos cuadros más, contra los muros y bajo el andén.
  for(let paso=1;paso<3;paso++)for(let k=0;k<LADO*LADO;k++)if(monte[k]===paso)for(const [a,b] of VECINAS){const u=(k/LADO|0)+a,v=k%LADO+b,n=u*LADO+v;if(u>=0&&v>=0&&u<LADO&&v<LADO&&!monte[n]&&!(g[n]&4)&&!(g[k]&2))monte[n]=paso+1}
- for(let k=0;k<LADO*LADO;k++)g[k]=monte[k]?0:1
+ const plaza=g.map(v=>v&4),casas=g.map(v=>v&5);for(let k=0;k<LADO*LADO;k++)g[k]=monte[k]?0:1
+ return casas.some((v,k)=>v&&g[k])?limpio(g,plaza,casas,d,X,Z):g
+}
+// Repaso metro a metro de lo que de verdad queda a la vista, sin lo que tapan calzadas, andenes, senderos, zonas y casas: un claro va de
+// un solo piso si toca la plazoleta de una estación o si casi todo es concreto, y un retazo suelto de monte también pasa a concreto. Sin
+// esto, el cuadro que cruza por debajo de un andén en diagonal asomaba al otro lado en triángulos.
+const N=LADO*PASO,ANCHO=[.87,1.18,2.45,1.32,3.32]
+function limpio(g,plaza,casas,d,X,Z){
+ const tapa=new Uint8Array(N*N),cruces=[]
+ // Relleno por renglones: un punto por metro, en el centro.
+ const lleno=p=>{
+  let a=1e9,b=-1e9;for(const q of p){a=min(a,q[0]);b=max(b,q[0])}
+  for(let u=max(0,ceil(a-X-.5));u<=min(N-1,floor(b-X-.5));u++){
+   const x=X+u+.5;cruces.length=0
+   for(let i=0,j=p.length-1;i<p.length;j=i++){const [m,n]=p[i],[q,r]=p[j];if((m>x)!==(q>x))cruces.push(n+(r-n)*(x-m)/(q-m))}
+   cruces.sort((m,n)=>m-n);for(let i=1;i<cruces.length;i+=2){const c=max(0,ceil(cruces[i-1]-Z-.5)),e=min(N-1,floor(cruces[i]-Z-.5));if(c<=e)tapa.fill(1,u*N+c,u*N+e+1)}
+  }
+ }
+ const faja=(p,a,b)=>{for(let k=1;k<p.length;k++){const [x,z]=p[k-1],[c,e]=p[k],l=hypot(c-x,e-z)||1,u=(c-x)/l*.5,v=(e-z)/l*.5,n=t=>[-v*2*t,u*2*t],[f,g]=n(a),[h,o]=n(b);lleno([[x-u+f,z-v+g],[c+u+f,e+v+g],[c+u+h,e+v+o],[x-u+h,z-v+o]])}}
+ for(const v of d[0])if(!v[6])faja(v[3],-v[0]/200-1.2,v[0]/200+1.2)
+ for(const r of d[4])faja(r,0,2.6)
+ for(const e of d[1])lleno(e[3])
+ for(const z of d[2])if(z[0]<6)lleno(z[1]);else if(z[0]<11)faja(z[1],-ANCHO[z[0]-6],ANCHO[z[0]-6])
+ const cuadro=k=>((k/N|0)/PASO|0)*LADO+((k%N)/PASO|0),va=new Uint8Array(N*N),visto=new Uint8Array(N*N),cola=new Int32Array(N*N)
+ const claro=(k0,igual)=>{let n=1;cola[0]=k0;visto[k0]=1;for(let i=0;i<n;i++){const k=cola[i],v=k%N;for(const m of [k-N,k+N,v?k-1:-1,v<N-1?k+1:-1])if(m>=0&&m<N*N&&!tapa[m]&&!visto[m]&&igual(m)){visto[m]=1;cola[n++]=m}}return n}
+ for(let k=0;k<N*N;k++){const c=cuadro(k);va[k]=g[c]?casas[c]?1:2:0}
+ for(let k=0;k<N*N;k++)if(!tapa[k]&&!visto[k]){const n=claro(k,()=>true);let c=0,p=0,o=0;for(let i=0;i<n;i++){const q=cola[i],v=q%N;c+=va[q]===1;p||=plaza[cuadro(q)];o||=q<N||q>=N*N-N||!v||v===N-1}if(c&&(p&&n<4000||c>n*.75&&n-c<(o?150:400)))for(let i=0;i<n;i++)va[cola[i]]=1}
+ visto.fill(0)
+ for(let k=0;k<N*N;k++)if(!tapa[k]&&!visto[k]&&!va[k]){const n=claro(k,m=>!va[m]);let junto=false,ancha=false;for(let i=0;i<n&&!(junto&&ancha);i++){const q=cola[i],v=q%N;ancha||=v>0&&v<N-1&&q>=N&&q<N*N-N&&!(tapa[q-1]||tapa[q+1]||tapa[q-N]||tapa[q+N]);for(const m of [q-N,q+N,v?q-1:-1,v<N-1?q+1:-1])if(m>=0&&m<N*N&&!tapa[m]&&va[m]===1)junto=true}if(junto&&n<150)for(let i=0;i<n;i++)va[cola[i]]=1;else if(!ancha)for(let i=0;i<n;i++)tapa[cola[i]]=1}
+ // Cada cuadro va con la mayoría de lo que muestra; el concreto que sólo acompaña a una calle (2) ni suma ni contagia.
+ const voto=new Int16Array(LADO*LADO);for(let k=0;k<N*N;k++)if(!tapa[k])voto[cuadro(k)]+=va[k]?1:-1
+ for(let k=0;k<LADO*LADO;k++)if(voto[k])g[k]=voto[k]>0?1:0
+ // El que queda tapado sigue a sus vecinos: junto al bordillo se alcanza a ver una rendija.
+ for(let k=0;k<LADO*LADO;k++)if(!voto[k]&&!g[k]){let c=false,m=false;const u=k/LADO|0,v=k%LADO;for(let a=max(0,u-1);a<=min(LADO-1,u+1);a++)for(let b=max(0,v-1);b<=min(LADO-1,v+1);b++){const t=voto[a*LADO+b];if(t>0)c=true;if(t<0)m=true}if(c&&!m)g[k]=1}
  return g
 }
 export const sustituye=()=>false
