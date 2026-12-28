@@ -31,7 +31,7 @@ try{
    for(const _ of casas.dibujar(b,{id},n,{1:d[1].filter(p=>!(p[0] in huellas)),0:d[0],3:[]},()=>0,T,{carpinteria:{},'carpinteria-vitrinas':{},'carpinteria-gremios':{},pielPopular:{}}));
   }
   vitrinas+=visto.size
-  for(const p of d[1]){const q={B:{},comercio:1};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle)continue;casasN++;assert.ok(q.B.locales[0][0].startsWith(C.oficiosComercio[q.oficio][0]),'la vitrina no va con el oficio');fila.push([q.calle+q.puesto[1],q.puesto[0],q.oficio]);const o=cuenta[q.calle]??={};o[q.oficio]=(o[q.oficio]??0)+1}
+  for(const p of d[1]){const q={B:{},comercio:1};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle_narino)continue;casasN++;assert.ok(q.B.locales[0][0].startsWith(C.oficiosComercio[q.oficio_narino][0]),'la vitrina no va con el oficio');fila.push([q.calle_narino+q.puesto_narino[1],q.puesto_narino[0],q.oficio_narino]);const o=cuenta[q.calle_narino]??={};o[q.oficio_narino]=(o[q.oficio_narino]??0)+1}
   assert.ok(caras[1].length<caras[0].length*.6,'la versión de lejos de '+id+' pesa casi lo mismo')
  }
  assert.ok(vitrinas>celdas.size*2,'casi no salen vitrinas: '+vitrinas)
@@ -40,7 +40,7 @@ try{
  // El tablero, probado solo: base sobre 1,9 m con lona y a poco más de un metro de la pared.
  for(const id of [7,8,9,10,11,12]){
   const visto=[],P=(s,y,o=0)=>[s,y,o],[,[x,z]]=C.ejesComercio.cr24[0]
-  C.frenteComercio({q:{calle:'cr24',puesto:[20,0],oficio:'moda',turno:4,comercio:1,tipo:'panete',toldo:'#a8483e'},n:2,L:6,vuelo:.5,principal:true,pisos:3,x,z,u:0,v:0,id,poner(){},lejos:.02,andenEn:()=>0,altura:()=>0,piso:0,col:c=>new T.Color(c),b:{face:(m,p)=>visto.push(...p)},P,cara:(m,c,a,e,l,h,o=0)=>visto.push(P(a,l,o),P(e,h,o))})
+  C.frenteComercio({q:{calle_narino:'cr24',puesto_narino:[20,0],oficio_narino:'moda',turno_narino:4,comercio:1,tipo:'panete',toldo:'#a8483e'},n:2,L:6,vuelo:.5,principal:true,pisos:3,x,z,u:0,v:0,id,poner(){},lejos:.02,andenEn:()=>0,altura:()=>0,piso:0,col:c=>new T.Color(c),b:{face:(m,p)=>visto.push(...p)},P,cara:(m,c,a,e,l,h,o=0)=>visto.push(P(a,l,o),P(e,h,o))})
   assert.ok(visto.length>9&&visto.every(([s,y,o])=>s>-.01&&s<6.01&&y>1.9&&y<5.6&&o<1.6),'tablero fuera de su sitio')
  }
  // Gente y puestos.
