@@ -160,6 +160,8 @@ try{
    const golpes=()=>dichos.filter(m=>m.t==='golpe'&&m.a===id).length
    assert.equal(golpes(),1,'Rozándose cinco segundos')
    andar(90,0,12);andar(60,20,0);assert.equal(golpes(),2,'Otro choque, tras separarse')
+   // Uno se baja, vuelve a subir y choca otra vez: cuenta.
+   p.seat=null;andar(60,0,0);p.seat={a:0};Object.assign(p,{z:suyo+9});andar(50,20,0);assert.equal(golpes(),3,'Después de bajarse')
    performance.now=real
   }
   // Y al revés: el atropellado sale despedido.

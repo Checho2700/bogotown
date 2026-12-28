@@ -20,7 +20,7 @@ function escena({muro=()=>false,vida=95,real=false}={}){
   const dx=x-q.x,dz=z-q.z,u=cos(q.a),v=sin(q.a)
   return abs(dx*u+dz*v)<.98+r&&abs(dx*v-dz*u)<2.24+r
  }
- const blocked=(x,z,r,menos,carros)=>muro(x,z,r)||!!carros&&menos!==carro&&tocaAuto(carro,x,z,r)?1:0
+ const blocked=(x,z,r,menos,carros)=>muro(x,z,r,carros)||!!carros&&menos!==carro&&tocaAuto(carro,x,z,r)?1:0
  const golpes=[]
  const deps={entradaCilindro:real?entradaCilindro:()=>2,protagonista:()=>({raiz:{position:new V(),rotation:{}},actualizar(){}}),PERSONA:'',ARMAS:[0,1,2].map(id=>({id,cadencia:1})),
   tr:t=>t,blocked,tocaAuto,sueloDePie:()=>0,personajes:[]}
@@ -80,6 +80,16 @@ test('contra un muro no queda metido ni tendido para siempre',()=>{
   if(c.max>1)assert.ok(e.z-1.5*cos(g)>z,'la cabeza queda de este lado del muro '+z)
   p.v=0;p.x=30;p.seat.x=30
   andar(420);assert.equal(e.tumbo,null,'se levanta junto al muro '+z)
+ }
+})
+test('con algo encima se para cerca, sin pasar la pared',()=>{
+ let tapado=false
+ // Pared delgada en x=.6; algo parqueado encima deja libre sólo el otro lado, o también un rincón de éste.
+ for(const rincon of [false,true]){
+  tapado=false
+  const {p,e,andar}=escena({muro:(x,z,r,carros)=>x+r>.6&&x-r<.7||tapado&&carros&&x<.6&&!(rincon&&z>-7.2)})
+  andar(60,7);p.v=0;p.x=30;p.seat.x=30;e.x=0;e.z=-8.5;e.empuje=null;tapado=true
+  andar(600);assert.ok(e.x<.6,'cruzó la pared');assert.equal(!e.tumbo,rincon)
  }
 })
 test('tendido se le da en el piso y no en el aire, sin tiro en la cabeza',()=>{

@@ -218,12 +218,13 @@ export function enemigos({T,scene,p,altura,salud,alDisparar,alGolpear,despejado=
   const libre=(x,z)=>!blocked(x,z,.25,r.auto,true)
   e.a=atan2(-r.dx,r.dz)
   // El sitio para el cuerpo se busca donde va a quedar, no donde lo golpearon: si no, la cabeza acababa dentro del muro.
-  let X=e.x,Z=e.z
-  for(let h=0;h<r.dist;h+=.16){
-   const d=min(.16,r.dist-h),x=X+r.dx*d,z=Z+r.dz*d
+  let X=e.x,Z=e.z,hasta=0
+  while(hasta<r.dist-1e-6){
+   const d=min(.16,r.dist-hasta),x=X+r.dx*d,z=Z+r.dz*d
    if(blocked(x,z,PARADO,r.auto,true))break
-   X=x;Z=z
+   X=x;Z=z;hasta+=d
   }
+  e.empuje.dist=hasta;e.empuje.visto=true
   const tumbo=iniciarCaida(X,Z,e.a,libre,1)
   golpear(e,max(8,(r.fuerza-2)*11))
   e.tumbo=tumbo;e.tendido=0
@@ -235,7 +236,7 @@ export function enemigos({T,scene,p,altura,salud,alDisparar,alGolpear,despejado=
   const avance=r.dist*(1-(1-min(1,r.t/r.T))**2)
   while(r.hecho<avance){
    const d=min(.16,avance-r.hecho),x=e.x+r.x*d,z=e.z+r.z*d
-   if(blocked(x,z,PARADO,r.auto,true)){r.dist=r.hecho;break}
+   if(!r.visto&&blocked(x,z,PARADO,r.auto,true)){r.dist=r.hecho;break}
    e.x=x;e.z=z;r.hecho+=d
   }
   if(r.t>=r.T)e.empuje=null
@@ -246,7 +247,11 @@ export function enemigos({T,scene,p,altura,salud,alDisparar,alGolpear,despejado=
   if(e.tendido<TENDIDO+3)return false
   for(let d=.3;d<2.2;d+=.3)for(let k=0;k<8;k++){
    const x=e.x+d*sin(k*PI/4),z=e.z-d*cos(k*PI/4)
-   if(!blocked(x,z,PARADO,null,true)){e.x=x;e.z=z;return true}
+   if(blocked(x,z,PARADO,null,true))continue
+   // Sin pasar al otro lado de una pared.
+   let paso=true
+   for(let h=.1;h<d&&paso;h+=.1)paso=!blocked(e.x+h*sin(k*PI/4),e.z-h*cos(k*PI/4),.08,null,false)
+   if(paso){e.x=x;e.z=z;return true}
   }
   return false
  }

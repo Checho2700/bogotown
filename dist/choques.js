@@ -335,7 +335,7 @@ export function conducir(p,x,z,a,piso,dt){
    return hit
   }
   ({x,z,a}=desvio)
- }else c.roce=max(0,(c.roce||0)-dt)
+ }else{c.roce=max(0,(c.roce||0)-dt);c.frontal=null}
  if(plan.size){
   const fuerza=aplicar()
   // El empujado sólo recibe tres cuartos de la velocidad. Esa diferencia no es

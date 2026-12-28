@@ -545,6 +545,9 @@ export function multijugador({T,scene,p,altura,piso,say,hud,salud,sonar,liberar,
    const q=o.cuerpo,a=o.ahora
    if(!o.listo||o.caida||o.ve==='a'&&a.s||o.lejos>60)continue
    Object.assign(q,{x:a.x,z:a.z,a:a.a,nivel:a.n,contorno:a.s?o.movil?.contorno??null:PERSONA_CHOQUE})
+   // Un choque es uno hasta que los dos carros se separan medio segundo, o alguno se baja o cambia de nivel.
+   if(c&&a.s&&Math.abs(nivel-a.n)<=1.2&&Math.hypot(q.x-p.x,q.z-p.z)<(mio.contorno?.largo??2.24)+(q.contorno?.largo??2.24)+.7)o.suelto=0
+   else if(o.pegado&&(o.suelto+=dt)>.5)o.pegado=false
    if(Math.abs(nivel-a.n)>1.2){enSala.push(q);continue}
    if(!c){
     if(!tocaAuto(q,p.x,p.z,.25)){enSala.push(q);continue}
@@ -557,12 +560,10 @@ export function multijugador({T,scene,p,altura,piso,say,hud,salud,sonar,liberar,
     if(![-1.4,0,1.4].some(t=>tocaAuto(q,p.x+u*t,p.z+w*t,.85)))enSala.push(q)
     const lado=Math.sign(vPrevia||p.v||1),frente=(c.contorno?.largo??(c.ride?.98:2.24))-.7
     // De frente contra el otro: contra una moto, al piloto le va peor.
-    // Rozándose o empujándose siguen siendo el mismo choque: hasta que se separen medio segundo no vuelve a hacer daño, y sólo si se acercan.
     if(tocaAuto(q,p.x+u*frente*lado,p.z+w*frente*lado,1.25)){
-     o.suelto=0
      const cierra=(u*lado*v-a.vx)*(q.x-p.x)+(w*lado*v-a.vz)*(q.z-p.z)
      if(v>4&&reposo&&!o.pegado&&cierra>0){o.pegado=true;embestir(o,v,v*(q.contorno===MOTO_CHOQUE?6:2))}
-    }else if(o.pegado&&(o.suelto+=dt)>.5)o.pegado=false
+    }
    }else if(v>3&&reposo&&tocaAuto(mio,q.x,q.z,.3)){
     // A 45 km/h no se levanta. La moto pega la mitad.
     embestir(o,v,v*(c.ride?4:8));p.v*=.88

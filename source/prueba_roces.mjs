@@ -78,6 +78,8 @@ test('acelerar contra un muro no repite la búsqueda en cada paso',()=>{
  const {p,andar,poner}=calle((x,z,r)=>{consultas++;return muro(x,z,r)})
  poner(-3,0,PI/2,12);andar(60)
  consultas=0;andar(120);assert.ok(consultas<1000,'consultas en dos segundos: '+consultas)
+ // Con la trompa a 62°, girando el timón se despega y sigue. Más de frente toca dar reversa.
+ for(const s of [-1,1]){poner(-1.5,0,62*PI/180,12);andar(18);andar(120,1,s);assert.ok(p.v>4,'quedó pegado: '+p.v)}
  // Al girar y volver a acelerar sí se desliza.
  poner(0,0,.3,6);andar(60);assert.ok(p.z<-3&&p.v>3,p.z+' '+p.v)
 })
