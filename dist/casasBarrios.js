@@ -37,6 +37,7 @@ import {vestirCeldas as vestirFontibon} from './fontibonCalles.js'
 import {recetaBolivar} from './bolivarComercio.js'
 import {conComercio as comercioOriente} from './kennedyOrienteComercio.js'
 import {recetaUribe} from './rafaelUribeCasas.js'
+import {comercial as martires} from './martiresComercio.js'
 export const barrios={bosa:{...popular,vestir:vestirComercio,frente:frenteComercio,andenFijo:andenComercio},porvenir,...plana,...ladera,...obrero,...media,...antiguas,...conjuntos,...norte,...occidente,...simonBolivar,...santafe,
  // Las calles comerciales de Santa Fe y Teusaquillo llevan además lo suyo; en las demás celdas estas recetas no cambian.
  ...Object.fromEntries(['an_centro','an_ingles','an_soledad','an_alto'].map(k=>[k,conCalles(antiguas[k])])),...colina,...puenteAranda}
@@ -74,6 +75,8 @@ vestirFontibon(barrios,celdasCasas)
 // recetaBolivar: las calles comerciales de Ciudad Bolívar (bolivarComercio.js).
 // Las calles comerciales de Carvajal, La Alquería, Boitá, Villa del Río y la Primera de Mayo (kennedyOrienteComercio.js).
 barrios.obKennedy=comercioOriente(barrios.obKennedy)
+// Los Mártires, con sus calles comerciales.
+for(const [k,b] of [['taller','obTaller'],['industria','norteIndustria'],['soledad','an_soledad']])barrios['mt_'+k]=martires(barrios[b])
 export const barrioDe=celda=>recetaUribe(celda,recetaBolivar(celda,barrios[celdasCasas.get(celda)?.[1]]))
 const {floor,sin}=Math
 export const celdaDe=(x,z)=>floor((x+128)/256)+'_'+floor((z+243)/256)
