@@ -149,7 +149,7 @@ function* mapa(p,q,k){
  const l=p.lamina(q,2);rect(l,'#5d6467',-1.42,-.04,1.42,1.36,0);rect(l,'#f4f3ee',-1.36,.02,1.36,1.3,.01);rect(l,OSCURO,-1.36,1.04,1.36,1.3,.014);emblema(l,-1.18,1.07,.19,BLANCO,.018);yield* renglon(l,'TransMiCable',{x:-.98,y:1.11,alto:.13,color:BLANCO,d:.018})
  const P=[[-1.05,.28],[-.35,.45],[.35,.6],[1.05,.86]];for(let i=1;i<4;i++){const [a,b]=P[i-1],[c,d]=P[i];l([[a,b-.022],[c,d-.022],[c,d+.022],[a,b+.022]],LIMA,.016)}
  for(let i=0;i<4;i++){const [x,y]=P[i],n=10,r=i===k?.075:.055;for(const [R,c,s] of [[r,i===k?ROJO:'#4d5a1c',.02],[r*.55,'#ffffff',.024]])for(let j=1;j<n-1;j++){const v=a=>[x+R*cos(a*2*PI/n),y+R*sin(a*2*PI/n)];l([v(0),v(j),v(j+1)],c,s)}
-  yield* renglon(l,estaciones[i].nombre,{x:i===3?x-.42:x,y:y+(i===3?-.33:-.19),alto:.075,color:i===k?ROJO:OSCURO,d:.018,centro:true})}
+  yield* renglon(l,estaciones[i].nombre,{x:i===3?x-.25:x,y:y+(i===3?.09:-.19),alto:.075,color:i===k?ROJO:OSCURO,d:.018,centro:true})}
 }
 // Mostrador con vidrio, su cuarto iluminado y el letrero. q lleva (a lo largo, alto, hacia el público) al mundo.
 function* taquilla(p,q,vidrio,ancho,fondo,m){
