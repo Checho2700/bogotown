@@ -392,6 +392,8 @@ const conjuntos=[
  [enCeldas('1_-20 2_-19 2_-20 3_-20 3_-21 4_-19 4_-20 4_-21 5_-20 5_-21'),()=>import('./montearroyo.js'),'dibujar'],
  // Cerros de los Alpes y Reserva de la Sierra: torres de ladrillo, portería, vías de adoquín y bosque (source/cerrosAlpes/datos.py).
  [enCeldas('5_-12 6_-12 7_-12 5_-13 6_-13 7_-13 5_-14 6_-14'),()=>import('./cerrosAlpes.js'),'dibujar'],
+ // Cedritos y Contador: La Puerta del Sol, Plaza 140, Carulla, ShowPlace, Lisboa, parroquias, colegio, torres y porterías (source/cedritos).
+ [enCeldas('-1_-19 -1_-20 -1_-21 -1_-22 -2_-18 -2_-19 -2_-20 -2_-21 -2_-22 -3_-19 -3_-20 -3_-21 -4_-19 -5_-15 -5_-16 -6_-14 0_-16 0_-19 0_-20 0_-21 0_-22 1_-16 1_-18 1_-19 1_-21 1_-22 2_-18 2_-24 -1_-17 0_-18'),()=>import('./cedritos.js'),'dibujar'],
  // Bosques de la Cañada, Rincón y La Reserva: vías, bloques, torres y porterías (source/bosquesCanada/datos.py).
  [enCeldas('1_-20 1_-21 2_-20 2_-21 3_-21'),()=>import('./bosquesCanada.js'),'dibujar'],
  // Alrededores del Portal del Norte: CTIC, Simón Bolívar, San Pedro, Plaza Norte, parroquias, colegios y alturas del catastro.
