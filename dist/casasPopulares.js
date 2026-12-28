@@ -420,7 +420,7 @@ function casa(b,n,[id,pisos0,,ring,frentes0],q,altura,T,vecino,ventas){
  if(q.B.casa?.(completo)!==true)cubierta(b,n,ring,q,H,techo,plano,col,T,r,principal)
 }
 // Primer piso: puerta, ventana con reja, garaje de lámina o local.
-const dePuerta=[11,2,12,...['moda','moda','miscelanea','peluqueria','celulares','papeleria'].flatMap(k=>porNegocio[k]??[])],deTienda=[0,6,10,1,...['tienda','tienda','panaderia','fruver','miscelanea'].flatMap(k=>porNegocio[k]??[])],cualquiera=[1,2,3,4,5,6,7,8,9,10,11,12,...Object.values(porNegocio).flat()]
+const dePuerta=[11,2,12,...['moda','moda','miscelanea','peluqueria','celulares','papeleria'].flatMap(k=>porNegocio[k]??[])],deTienda=[0,6,10,1,...['tienda','tienda','fruver','miscelanea'].flatMap(k=>porNegocio[k]??[])],cualquiera=[1,2,3,4,5,6,7,8,9,10,11,12,...Object.values(porNegocio).flat()]
 const pintas=Object.keys(piezas).filter(n=>/^b(ca_)?q\d+$/.test(n))
 function primero(q,r,n,L,principal,poner,losa,lejos,col,andenEn,tapaDe,toldo,bandera,turno){
  const o=lejos,lista=[],{puerta,garaje,reja}=q
