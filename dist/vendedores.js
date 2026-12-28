@@ -36,6 +36,7 @@ import {genteNorte,puestosNorte} from './norteGente.js'
 import {gente80,puestos80} from './calle80Gente.js'
 import {genteSuba,puestosSuba} from './subaGente.js'
 import {genteSuba as genteSuba_suba2,puestosSuba as puestosSuba_suba2} from './subaOrienteGente.js'
+import {puestosUsme} from './usmeNorteGente.js'
 const {sin,cos,atan2,hypot,abs,min,max,floor,round,PI}=Math
 
 // Tope de puestos cargados, personas que atienden y clientes.
@@ -475,7 +476,9 @@ const FIJOS=[
  // Plazoletas del Portal del Norte.
  ...puestosPortal,
  // Calles con comercio alrededor del Portal de la 80.
- ...puestosPortal80
+ ...puestosPortal80,
+ // Calles principales del norte de Usme.
+ ...puestosUsme
 ]
 
 // ---------------------------------------------------------------------------

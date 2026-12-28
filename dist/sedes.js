@@ -163,6 +163,13 @@ const conjuntos=[
  [enCeldas('-12_56 -13_56 -10_54 -9_54 -9_55 -12_57 -13_57 -11_56 -8_55 -10_53 -13_55 -12_55 -11_54 -11_55 -10_55 -11_53 -12_54 -8_56 -9_56 -11_60 -10_60 -5_60 -4_60'),()=>import('./ciudadTunal.js'),'dibujar'],
  // Tunjuelito: iglesia y mercado de San Carlos, parque central, Alcaldía de Ciudad Bolívar y talleres de San Benito.
  [enCeldas('-8_58 -8_57 -13_61 -6_59 -6_60 -10_60 -10_61 -9_61 -8_60 -8_61 -13_63'),()=>import('./tunjuelito.js'),'dibujar'],
+ // Norte de Usme: escaleras de la ladera (source/usmeNorte/escaleras.mjs).
+ [enCeldas('1_64 1_65 2_63 2_64 2_65 3_62 3_63 3_64 3_65 4_61 4_62 4_63 4_64 4_65 4_70 5_60 5_61 5_62 5_63 5_64 5_65 5_70 6_60 6_61 6_62 6_63 6_64 7_61 7_62 7_63 11_61 11_62 11_64 12_61 12_62 12_64 13_63 13_64 14_61 14_65 15_61 15_62 15_64 15_67 15_68 16_61 16_63 16_64 16_70 17_63 18_63'),()=>import('./usmeNorteEscaleras.js'),'dibujar'],
+ // Norte de Usme: colegios, iglesias y ladrillera.
+ [enCeldas('4_68 4_69 5_68 5_69 2_62 3_62 15_63 2_66 2_67 2_68'),()=>import('./usmeNorte.js'),'dibujar'],
+ // Norte de Usme: patio del Portal, parques y CAI; y las torres del Portal y de la Caracas.
+ [enCeldas('1_66 1_67 2_67 2_68 2_69 2_70 3_69 3_70 0_66 6_61 6_62 6_60 15_61 17_69 18_69'),()=>import('./usmeNorteParques.js'),'dibujar'],
+ [enCeldas('1_66 1_67 2_66 2_67 2_70 3_70'),()=>import('./usmeNorteTorres.js'),'dibujar'],
  // Bibliotecas El Tunal y El Tintal, Monumento a las Banderas y Distrital Porvenir.
  [enCeldas('-9_56 -33_34 -32_34 -33_33 -32_33 -28_37 -28_36 -43_42 -44_42'),()=>import('./hitosOccidente.js'),'dibujar'],
  // Parque Mundo Aventura.
