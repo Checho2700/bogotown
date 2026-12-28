@@ -64,7 +64,7 @@ export function vestirCalle(q,{r,predio}){
  // Lo que Catastro da como local lo es; de lo demás, algo más de la mitad tiene negocio en el primer piso.
  if(!q.comercio&&azar(id,5)<.42)return
  // Sólo sacan mercancía al andén los que Catastro trae como local.
- q.calle=calle;q.puesto=[metros,lado];q.turno=floor(metros/PASO)+lado*3;q.oficio=oficioDe(l,q.turno,lado);q.B=variante(q.B,q.oficio);q.boveda=null
+ q.calle_quiroga=calle;q.puesto_quiroga=[metros,lado];q.turno_quiroga=floor(metros/PASO)+lado*3;q.oficio_quiroga=oficioDe(l,q.turno_quiroga,lado);q.B=variante(q.B,q.oficio_quiroga);q.boveda=null
  if(q.tipo==='bodega'||q.tipo==='bloque')return
  q.toldo=C.toldos[floor(azar(id,7)*C.toldos.length)]
  if(q.vuelo===0&&round(predio[1])>1&&azar(id,9)<.55)q.vuelo=.42+azar(id,11)*.22
@@ -88,17 +88,17 @@ const banderas={panaderia:'n0',papeleria:'n1',comida:'n3'}
 /** Primer piso de una casa con comercio: una puerta a los pisos de arriba y, bajo cada tablero, la vitrina de lo que ese tablero dice. */
 export function frenteCalle(c){
  const {q,n,L,vuelo,principal,pisos,x,z,u,v,id,poner,lejos,andenEn,altura,piso}=c
- if(!q.calle||L<2.4)return
- const C=calles[q.calle],l=C.rubros.split(' '),grande=q.tipo==='bloque'||q.tipo==='bodega',lado=q.puesto[1],cual=i=>i?oficioDe(l,q.turno,lado,i):q.oficio
+ if(!q.calle_quiroga||L<2.4)return
+ const C=calles[q.calle_quiroga],l=C.rubros.split(' '),grande=q.tipo==='bloque'||q.tipo==='bodega',lado=q.puesto_quiroga[1],cual=i=>i?oficioDe(l,q.turno_quiroga,lado,i):q.oficio_quiroga
  if(!grande)c.bajo=true
- if(!n){if(!grande)poner(oficios[q.oficio][0],L/2,.16+andenEn(L/2),lejos,min(L*.7,4.5),2.1);return}
+ if(!n){if(!grande)poner(oficios[q.oficio_quiroga][0],L/2,.16+andenEn(L/2),lejos,min(L*.7,4.5),2.1);return}
  const sube=max(0,altura(x,z)-piso,altura(x+u*L,z+v*L)-piso)*.6,m=grande?max(1,round(L/6)):L<8?1:round(L/5.4)
  const puerta=!grande&&principal&&L>3.9?1.25:0,alFinal=azar(id,3)<.5,a0=puerta&&!alFinal?puerta:0,w=(L-puerta)/m
  const y=(grande?2.72:vuelo?2.5:2.36)+sube,h=grande?.95:pisos>1?.84:.7,o=vuelo+.05,alto=min(2.3,y-.2-sube)
  const ponga=(k,s,ancho,H=alto)=>poner(k,s,.16+andenEn(s),lejos,ancho,H)
  if(puerta){const s=alFinal?L-.66:.66;ponga(q.puerta,s,.95,2.15);if(n===2)poner('m0',s+(alFinal?-.72:.72),1.4,lejos,.4,.34)}
  for(let i=0;i<m;i++){
-  const b0=a0+i*w;let s0=(m===1&&L<8?0:b0)+.06,s1=(m===1&&L<8?L:b0+w)-.06,t=oficios[cual(i)],j=azar(id,17+i),par=C.tableros[(q.turno+i)%C.tableros.length],comunes=porNegocio[t[1]]
+  const b0=a0+i*w;let s0=(m===1&&L<8?0:b0)+.06,s1=(m===1&&L<8?L:b0+w)-.06,t=oficios[cual(i)],j=azar(id,17+i),par=C.tableros[(q.turno_quiroga+i)%C.tableros.length],comunes=porNegocio[t[1]]
   if(grande){if(n===2)poner(j<.14?'c2':t[0],b0+w/2,.16+andenEn(b0+w/2),lejos+.03,min(3.4,w-.5),2.3)}
   else{
    // Una vitrina de hasta 3,2 m; lo que sobra es media cortina, reja o el garaje de la casa.
@@ -110,11 +110,11 @@ export function frenteCalle(c){
   }
   // El aviso común queda detrás del tablero: por él sabe casasCalle.js qué mercancía sale al andén.
   if(n===2&&comunes&&!i&&q.comercio)poner(comunes[0],(s0+s1)/2,y+.1,o+.02,1.2,.3)
-  tablero(c,s0,s1,y,h,o,par,t[3+(floor((q.turno+i)/3)+(id&1))%(t.length-3)],t[2],j,comunes&&azar(id,29+i)<.2&&comunes[floor(azar(id,31+i)*comunes.length)])
+  tablero(c,s0,s1,y,h,o,par,t[3+(floor((q.turno_quiroga+i)/3)+(id&1))%(t.length-3)],t[2],j,comunes&&azar(id,29+i)<.2&&comunes[floor(azar(id,31+i)*comunes.length)])
   if(azar(id,61+i)<C.toldo)lona(c,s0+.05,s1-.05,y-.03,vuelo+.03,q.toldo??C.toldos[0])
   if(n===2&&!grande&&pisos>1&&banderas[cual(i)]&&azar(id,53+i)<.6)bandera(c,banderas[cual(i)],alFinal?s0+.3:s1-.3,3.5+sube)
  }
- if(!grande&&pisos>2&&L>4&&azar(id,41)<C.valla){const t=oficios[q.oficio];tablero(c,.12,L-.12,3.62+sube,1.5,vuelo+.03,C.tableros[floor(azar(id,43)*C.tableros.length)],t[3],t[2],.1+azar(id,47)*.6)}
+ if(!grande&&pisos>2&&L>4&&azar(id,41)<C.valla){const t=oficios[q.oficio_quiroga];tablero(c,.12,L-.12,3.62+sube,1.5,vuelo+.03,C.tableros[floor(azar(id,43)*C.tableros.length)],t[3],t[2],.1+azar(id,47)*.6)}
 }
 // ---------- Quiroga: bóvedas de concreto ----------
 // El Instituto de Crédito Territorial levantó Quiroga en 1951 con cáscaras delgadas de concreto puestas con grúa sobre muros prefabricados:
@@ -210,7 +210,7 @@ const estiloDe=new Map(Object.values(bloques).flatMap(o=>Object.entries(o).map((
 const sorteo=(l,t)=>{let s=0;for(const e of l)s+=e[2];s*=t;for(const e of l)if((s-=e[2])<0)return e;return l[0]}
 export function vestirConjunto(q,{predio}){
  const e=estiloDe.get(predio[0]);if(!e)return
- const C=estilos[e],m=C.muros[0];q.conjunto=e;q.tipo='bloque';q.comercio=0;q.calle=null;q.boveda=null;q.diseno=null;q.alto=q.bajo=C.franja?[m[0],m[1]]:['panete',C.base];q.muro=[m[0]==='tolete'?'tolete':'panete',C.franja?m[1]:C.base];q.vuelo=0;q.zocalo=null;q.cobertizo=false;q.placa=C.franja?'ninguna':'blanca';q.techo='eternit';q.alerito=true;q.lona='#ffffff';q.recerco=null
+ const C=estilos[e],m=C.muros[0];q.conjunto=e;q.tipo='bloque';q.comercio=0;q.calle_quiroga=null;q.boveda=null;q.diseno=null;q.alto=q.bajo=C.franja?[m[0],m[1]]:['panete',C.base];q.muro=[m[0]==='tolete'?'tolete':'panete',C.franja?m[1]:C.base];q.vuelo=0;q.zocalo=null;q.cobertizo=false;q.placa=C.franja?'ninguna':'blanca';q.techo='eternit';q.alerito=true;q.lona='#ffffff';q.recerco=null
 }
 function frenteConjunto(c){
  const {q,n,L,b,P,cara,poner,losa,col,lejos:o,techo,pisos,id,i,andenEn,x,z,u,v}=c,C=estilos[q.conjunto],obrero=[q.B.familia].flat().includes('-obrero'),m=max(1,round(L/C.casa)),w=L/m,y1=2.88
@@ -272,8 +272,8 @@ const enCalle=new Set(celdasCalles.split(' ')),hechas=new Map()
 function conUribe(B,calle,boveda,conjunto){
  return {...B,familia:calle?[B.familia??'','-vitrinas'].flat():B.familia,
   vestir(q,c){B.vestir?.call(this,q,c);if(boveda)vestirBoveda(q,c);if(calle)vestirCalle(q,c);if(conjunto)vestirConjunto(q,c)},
-  frente(c){if(c.q.conjunto)return frenteConjunto(c);if(c.q.boveda)return frenteBoveda(c);if(c.q.calle){frenteCalle(c);return}return B.frente?.call(B,c)},
-  casa(c){if(c.q.conjunto)return techoConjunto(c);if(c.q.boveda)return techoBoveda(c);if(c.q.calle)return false;return B.casa?.call(B,c)},
+  frente(c){if(c.q.conjunto)return frenteConjunto(c);if(c.q.boveda)return frenteBoveda(c);if(c.q.calle_quiroga){frenteCalle(c);return}return B.frente?.call(B,c)},
+  casa(c){if(c.q.conjunto)return techoConjunto(c);if(c.q.boveda)return techoBoveda(c);if(c.q.calle_quiroga)return false;return B.casa?.call(B,c)},
   andenFijo:(x,z)=>(calle?andenUribe(x,z):undefined)??B.andenFijo?.(x,z)}
 }
 /** La receta de una celda con lo de esta localidad, o la misma si no le toca nada. */

@@ -50,8 +50,8 @@ try{
    if(C.celdasBovedas.has(id))C.vestirBoveda(q,{pisos:Math.max(1,Math.round(p[1])),ficha,lote,predio:p})
    if(comercio.has(id))C.vestirCalle(q,{r:()=>.3,predio:p})
    if(q.boveda){bovedas++;const x=g.reduce((s,a)=>s+a[0],0)/g.length,z=g.reduce((s,a)=>s+a[1],0)/g.length;let alto=0;for(let a=-9;a<=9;a++)for(let b=-9;b<=9;b++)alto=Math.max(alto,altos.get(Math.round(x+a)+'_'+Math.round(z+b))??0);assert.ok(alto>3.35,'casa sin bóveda '+p[0]+' '+alto)}
-   if(!q.calle)continue
-   casasN++;assert.equal(q.B.locales[0][0],oficiosComercio[q.oficio][0],'la vitrina no va con el oficio');fila.push([q.calle+q.puesto[1],q.puesto[0],q.oficio]);const o=cuenta[q.calle]??={};o[q.oficio]=(o[q.oficio]??0)+1
+   if(!q.calle_quiroga)continue
+   casasN++;assert.equal(q.B.locales[0][0],oficiosComercio[q.oficio_quiroga][0],'la vitrina no va con el oficio');fila.push([q.calle_quiroga+q.puesto_quiroga[1],q.puesto_quiroga[0],q.oficio_quiroga]);const o=cuenta[q.calle_quiroga]??={};o[q.oficio_quiroga]=(o[q.oficio_quiroga]??0)+1
   }
  }
  assert.ok(bovedas>180,'quedan pocas bóvedas: '+bovedas);assert.ok(vitrinas>comercio.size*2,'casi no salen vitrinas: '+vitrinas)
@@ -60,7 +60,7 @@ try{
  // El tablero, probado solo: base sobre 1,9 m con lona y a poco más de un metro de la pared.
  for(const id of [7,8,9,10,11,12]){
   const visto=[],P=(s,y,o=0)=>[s,y,o]
-  C.frenteCalle({q:{calle:'cl32',puesto:[20,0],oficio:'moda',turno:4,comercio:1,tipo:'panete',toldo:'#a8483e'},n:2,L:6,vuelo:.5,principal:true,pisos:3,x:0,z:0,u:0,v:0,id,poner(){},lejos:.02,andenEn:()=>0,altura:()=>0,piso:0,col:c=>new T.Color(c),b:{face:(m,p)=>visto.push(...p)},P,cara:(m,c,a,e,l,h,o=0)=>visto.push(P(a,l,o),P(e,h,o))})
+  C.frenteCalle({q:{calle_quiroga:'cl32',puesto_quiroga:[20,0],oficio_quiroga:'moda',turno_quiroga:4,comercio:1,tipo:'panete',toldo:'#a8483e'},n:2,L:6,vuelo:.5,principal:true,pisos:3,x:0,z:0,u:0,v:0,id,poner(){},lejos:.02,andenEn:()=>0,altura:()=>0,piso:0,col:c=>new T.Color(c),b:{face:(m,p)=>visto.push(...p)},P,cara:(m,c,a,e,l,h,o=0)=>visto.push(P(a,l,o),P(e,h,o))})
   assert.ok(visto.length>15&&visto.every(([s,y,o])=>s>-.01&&s<6.01&&y>1.9&&y<5.6&&o<1.6),'tablero fuera de su sitio')
  }
  const aVia=async(x,z)=>{let m=99;const [i,j]=de(x,z).split('_').map(Number);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const v of (await abrir((i+a)+'_'+(j+b)))?.[0]??[]){if(v[6])continue;for(let k=1;k<v[3].length;k++){const [p,q]=[v[3][k-1],v[3][k]],u=q[0]-p[0],w=q[1]-p[1],t=Math.max(0,Math.min(1,((x-p[0])*u+(z-p[1])*w)/(u*u+w*w||1)));m=Math.min(m,Math.hypot(x-p[0]-u*t,z-p[1]-w*t)-v[0]/100)}}return m}
