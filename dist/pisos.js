@@ -30,6 +30,7 @@ import {cierreBavaria} from './cierreBavaria.js'
 import {cierreCCI} from './cierreCCI.js'
 import {capaCerro,cercaCerro,chocaCerro,ESCALON,pisoCerro,pisoCerroCerca,pisosCerro} from './pisosCerro.js'
 import {estorbaSubida,subidaMonserrate} from './subidaMonserrate.js'
+import {transmicable} from './cableBolivarMarcha.js'
 import {aLocal,pisoT1,chocaT1,cercaTerminal,enRecinto,F1,F2} from './elDoradoPlano.js'
 const {abs,max,min,hypot,cos,sin,tan,atan}=Math
 // La plaza superior sigue a nivel de calle. Solo los paños de suelo
@@ -188,7 +189,7 @@ function acabado(m,textura,peatonal,suelo){
 }
 export function infraestructura(T,scene,p,estatica,mats={}){
  const puentes=viaductos(T,scene,altura),peaton=pasarelas(T,scene,altura),paso=hundido(T,scene,altura,mats)
- const tuneles=desniveles(T,scene,altura),bavaria=cierreBavaria(T,scene,altura),cci=cierreCCI(T,scene,altura),subida=subidaMonserrate(T,scene,altura,{estatica,bloqueo})
+ const tuneles=desniveles(T,scene,altura),bavaria=cierreBavaria(T,scene,altura),cci=cierreCCI(T,scene,altura),subida=subidaMonserrate(T,scene,altura,{estatica,bloqueo}),cabinas=transmicable(T,scene,altura)
  acabado(puentes.material,mats.road?.map,false,mats.sombraSuelo)
  acabado(tuneles.material,mats.road?.map,false,mats.sombraSuelo)
  acabado(peaton.material,mats.paving?.map,true,mats.sombraSuelo)
@@ -554,7 +555,7 @@ export function infraestructura(T,scene,p,estatica,mats={}){
   terminal.actualizar(p,dt,mats.camara)
   // La cabina del ascensor sube y baja con el jugador adentro.
   if(pasoTerminal!==null&&terminal.viajando)actualizarPiso()
-  puentes.actualizar(x,z);peaton.actualizar(x,z);paso.actualizar(x,z);tuneles.actualizar(x,z);bavaria.actualizar(x,z);cci.actualizar(x,z);subida.actualizar(p,dt)
+  puentes.actualizar(x,z);peaton.actualizar(x,z);paso.actualizar(x,z);tuneles.actualizar(x,z);bavaria.actualizar(x,z);cci.actualizar(x,z);subida.actualizar(p,dt);cabinas.actualizar(p)
   quebrada.actualizar(x,z,dt)
   carriles.actualizar(x,z)
   cebras.actualizar(x,z)

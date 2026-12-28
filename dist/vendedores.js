@@ -47,6 +47,7 @@ import {genteCampin,puestosCampin} from './campinGente.js'
 import {genteColina,puestosColina} from './colinaGente.js'
 import {gentePuenteAranda,puestosPuenteAranda} from './puenteArandaGente.js'
 import {genteFontibon,puestosFontibon} from './fontibonGente.js'
+import {genteBolivar,puestosBolivar} from './bolivarCalles.js'
 const {sin,cos,atan2,hypot,abs,min,max,floor,round,PI}=Math
 
 // Tope de puestos cargados, personas que atienden y clientes.
@@ -481,6 +482,8 @@ const FIJOS=[
  ...puestosCampin,
  // Calles comerciales alrededor de Colina Campestre.
  ...puestosColina,...puestosPuenteAranda,...puestosFontibon,
+ // Calles comerciales de Ciudad Bolívar.
+ ...puestosBolivar,
  // Complejo judicial, La Modelo y La Picota.
  ...puestosJusticia,
  // Calle 19, de la Tercera a la Trece.
@@ -993,7 +996,7 @@ export function vendedores({altura:a}){
   soltar(q.persona);q.persona=null
  }
  // Gente de las plazas de mercado: atiende, compra o lleva la zorra. Sólo los más cercanos, hasta GENTE.
- const puestosPlaza=[...genteTunjuelito,...genteVenecia,...genteUsaquen15,...gentePlazas,...genteVictorino,...gente19,...genteBacata,...genteRevisados,...genteNorteOriental,...genteServicios,...genteJusticia,...genteAndresitos,...genteCentros,...genteOccidente,...genteBosa,...genteOriente,...genteKennedy,...genteKennedy_kennedy2,...gentePortal,...genteNorte,...gentePortal80,...gente80,...genteSuba,...genteSuba_suba2,...genteSanCristobal,...genteSimonBolivar,...genteSantafe,...genteCedritos,...genteCampin,...genteColina,...gentePuenteAranda,...genteFontibon].map((f,i)=>({f,i,persona:null,ramo:-1,tela:-1,zorra:-1,px:f.x,pz:f.z,s:0,ida:1,pausa:0,d:0}))
+ const puestosPlaza=[...genteTunjuelito,...genteVenecia,...genteUsaquen15,...gentePlazas,...genteVictorino,...gente19,...genteBacata,...genteRevisados,...genteNorteOriental,...genteServicios,...genteJusticia,...genteAndresitos,...genteCentros,...genteOccidente,...genteBosa,...genteOriente,...genteKennedy,...genteKennedy_kennedy2,...gentePortal,...genteNorte,...gentePortal80,...gente80,...genteSuba,...genteSuba_suba2,...genteSanCristobal,...genteSimonBolivar,...genteSantafe,...genteCedritos,...genteCampin,...genteColina,...gentePuenteAranda,...genteFontibon,...genteBolivar].map((f,i)=>({f,i,persona:null,ramo:-1,tela:-1,zorra:-1,px:f.x,pz:f.z,s:0,ida:1,pausa:0,d:0}))
  let elegidos=new Set(),repaso=0
  function plazas(dt,p,t,now){
   repaso-=dt

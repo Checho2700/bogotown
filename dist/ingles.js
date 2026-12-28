@@ -351,6 +351,7 @@ export default {
  "Teleférico de Monserrate":"Monserrate cable car",
  "Funicular de Monserrate":"Monserrate funicular",
  "Puertas abiertas":"Doors open",
+ "Próxima estación: {n}":"Next station: {n}",
  "En marcha":"Departing",
  "Llega en {t}":"Arrives in {t}",
  "Subiendo":"Going up",

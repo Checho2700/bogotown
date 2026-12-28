@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {gunzipSync} from 'node:zlib'
 import {dibujar,linea,sectoresTunal,sustituye} from '../dist/tunal.js'
+import {pilonas} from '../dist/cableBolivarEstaciones.js'
 import {altura,cargarPagina} from '../dist/relieve.js'
 import * as T from '../dist/three.module.min.js'
 
@@ -11,7 +12,6 @@ const leer=path=>readFile(new URL(path,carpeta))
 const fetchAnterior=globalThis.fetch
 const totales=[0,0,0]
 const perfiles=[[],[],[]]
-const cabinas=[0,0,0]
 const pilas=[new Set(),new Set(),new Set()]
 let minima=Infinity,largo=0,sectoresConDatos=0,predios=0,mayor=0,pico
 function destino([x,,z]){return Math.round(x/256)+'_'+Math.round((z+115)/256)}
@@ -63,7 +63,6 @@ try {
        minima=Math.min(minima,y-altura(x,z))
       }
      }
-     if(c==='#585e62'&&r===.065)cabinas[n]++
      if(c==='#a4a6a3'&&r===.8)pilas[n].add(p[0]+','+p[2])
      lote++;contador++
     }
@@ -92,13 +91,11 @@ try {
    extremos.set(a,(extremos.get(a)??0)+1)
   }
   const abiertos=[...extremos].filter(([,v])=>v===1).map(([p])=>p.split(',').map(Number))
-  assert.equal(abiertos.length,4,`Discontinuidad del cable en LOD ${n}`)
-  const terminales=[linea[0],linea.at(-1)]
-  assert(abiertos.every(([x,,z])=>terminales.some(p=>Math.hypot(x-p[0],z-p[1])<4)))
-  assert(pilas[n].size===linea.filter(p=>p[4]).length)
+  // Dos cables en cada una de las seis bocas: Tunal, las dos de Juan Pablo II, las dos de Manitas y el Mirador.
+  assert.equal(abiertos.length,12,`Discontinuidad del cable en LOD ${n}`)
+  assert(pilas[n].size===linea.filter(p=>p[4]).length&&pilas[n].size===pilonas.length)
  }
- assert(cabinas[2]>=125&&cabinas[0]<cabinas[2])
- console.log(`Tunal · ${sectoresTunal.size} sectores · ${predios} predios · ${pilas[2].size} pilonas · ${cabinas[2]} cabinas`)
+ console.log(`Tunal · ${sectoresTunal.size} sectores · ${predios} predios · ${pilas[2].size} pilonas`)
  console.log(`${largo.toFixed(1)} m en planta · gálibo mínimo ${minima.toFixed(2)} m · ${mayor} primitivas entre pausas`)
  console.log('Primitivas por LOD:',totales)
 }finally{
