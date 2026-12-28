@@ -463,6 +463,12 @@ const conjuntos=[
  [t=>t==='2_3',()=>import('./japon.js'),'japon','reemplazosJapon'],
  [t=>t==='2_8'||t==='3_8',()=>import('./moderno.js'),'moderno','reemplazosModerno'],
  [t=>t==='2_5',()=>import('./felicidad.js'),'felicidad','reemplazosCefe'],
+ // La Candelaria y sus barrios: templos que venían como relleno.
+ [enCeldas('10_36 9_37 8_37 7_38 6_35 6_36 4_34 7_40 13_38'),()=>import('./candelariaIglesias.js'),'dibujar'],
+ [enCeldas('4_33 4_34 6_36 10_37 6_41 6_42 6_39'),()=>import('./candelariaEdificios.js'),'dibujar'],
+ // Parques de Las Cruces, El Guavio y Eduardo Santos, y calles que abren a la Séptima peatonal.
+ [enCeldas('8_41 10_38 1_38 2_35 7_33 7_35 7_36'),()=>import('./candelariaParques.js'),'dibujar'],
+ [enCeldas('4_39 5_39 3_36'),()=>import('./candelariaVacios.js'),'dibujar'],
  [enCeldas('9_33 10_33 7_34 7_35 7_36 7_37 8_34 8_35 8_36 8_37 9_34 9_35 9_36 9_37 10_34 10_35 10_36 10_37'),()=>import('./candelariaTejido.js'),'dibujar'],
  // Puente Aranda: tanques, plaza de mercado, Outlet Factory, parroquias, paseo del Fucha y murales del Distrito Grafiti.
  [enCeldas('-10_27 -11_26 -11_27 -11_33 -12_25 -12_26 -12_27 -13_25 -14_26 -14_39 -15_34 -15_35 -15_38 -15_39 -16_31 -16_32 -16_37 -16_38 -18_35 -19_35 -7_36 -7_37 -8_36 -9_40'),()=>import('./puenteArandaHitos.js'),'dibujar'],

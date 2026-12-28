@@ -779,6 +779,8 @@ const paresAnden=lista=>new Map(lista.map(([x,z,a,b])=>[x*1e6+z,[a/100,b/100]]))
 const moverPuesto=paresAnden([
  // El poste de la Calle 22 va en el lindero oriental del Teatro Faenza, no frente a su puerta.
  [187443,771894,1507,108],
+ // Parque Eduardo Santos: tres bancas que caían sobre la pista de patinaje y la cancha.
+ [25037,966055,20,560],[24407,964745,-230,-60],[26498,962670,-210,20],
  [-246735,-260718,-34,-21],[-245390,-264136,258,-80],[-250239,-15674,13,59],[-259637,240470,6,-29],
  [-260082,103084,-19,47],[-254715,114425,-9,49],[-260590,118681,-6,29],[-265216,137285,49,9],
  [-244108,148884,-9,49],[-244257,160424,5,-30],[-246166,190310,27,14],[-249216,190383,14,-27],
