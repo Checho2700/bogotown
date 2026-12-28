@@ -263,7 +263,7 @@ export function addMat(key,map,props={},shader='',uniforms={}){
      #include <fog_fragment>
      float monte=smoothstep(20.,59.,vW.y)*(1.-enVuelo);
      float distCopa=length(vW.xz-cameraPosition.xz);
-     vec3 sombraCopa=mix(vec3(.040,.064,.018),vec3(.041,.049,.069),timeOfDay);
+     vec3 sombraCopa=mix(vec3(.040,.064,.018),vec3(.0016,.0029,.0015),timeOfDay);
      gl_FragColor.rgb=mix(gl_FragColor.rgb,sombraCopa,smoothstep(140.,365.,distCopa)*monte);
      if(distCopa>${copasVivas?'radioCopas-48.':radioArbol-48+'.'}){
       float coberturaArbol=smoothstep(${copasVivas?'radioCopas-48.,radioCopas':radioArbol-48+'.,'+radioArbol+'.'},distCopa);
