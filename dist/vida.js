@@ -1,5 +1,6 @@
 import {museoTM,interior127,andenVerde} from './sedes.js'
 import {prepararCupe} from './coupe.js'
+import {inflar} from './inflar.js'
 import {altura} from './relieve.js'
 import {invasionTM} from './carrilTM.js'
 import {bloqueoTM} from './pisoTM.js'
@@ -17,7 +18,7 @@ export async function bytes(file,signal){
  if(!r.ok)throw Error(file+' '+r.status)
  const buf=await r.arrayBuffer()
  if(new Uint8Array(buf)[0]!==31)return buf
- return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+ return inflar(buf)
 }
 let iniciado=false,cargaCoche=0
 function coche(p){
@@ -1218,6 +1219,11 @@ function entradaLejana(m,q,realista){
    if(coberturaPeaton<1.&&fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=coberturaPeaton)discard;
   `)
  }
+}
+// El material de un peatón realista, para enlazar su programa antes de que aparezca el primero.
+export function muestraPersona(material){
+ const m=material.clone();entradaLejana(m,{},true)
+ return m
 }
 function crear(q){
  const modelo=plantillas.get(plantillaDe(q)),{gltf,clone}=modelo
