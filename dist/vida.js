@@ -1345,7 +1345,7 @@ function entradaRadio(x,y,z,u,v,w,r){
 // comparar el primer contacto con otros objetos del mismo segmento.
 export function tocarPeaton(x,y,z,tx,ty,tz,radio=0){
  const u=tx-x,v=ty-y,w=tz-z
- let t=Infinity,peaton
+ let t=Infinity,peaton,cabezazo=false
  for(const q of visibles){
   if(!q.g?.visible||q.cobertura.value<.25||q.reaccion?.caida)continue
   const p=q.g.position,s=q.g.scale.y,r=.28*s+radio
@@ -1354,13 +1354,13 @@ export function tocarPeaton(x,y,z,tx,ty,tz,radio=0){
   const lado=entradaRadio(X,0,Z,u,0,w,r),alto=Y+v*lado
   let h=min(entradaRadio(X,Y-pie,Z,u,v,w,r),entradaRadio(X,Y-cabeza,Z,u,v,w,r))
   if(alto>=pie&&alto<=cabeza)h=min(h,lado)
-  if(h<=1&&h<t){t=h;peaton=q}
+  if(h<=1&&h<t){t=h;peaton=q;cabezazo=Y+v*h>cabeza-.03*s}
  }
  if(!peaton)return null
  const g=peaton.g,L=hypot(u,w)
  const dx=L>1e-5?u/L:-sin(g.rotation.y),dz=L>1e-5?w/L:-cos(g.rotation.y)
  let usado=false
- return {t,golpe(danio){
+ return {t,cabeza:cabezazo,golpe(danio){
   if(usado||peaton.g!==g||!g.visible||peaton.reaccion?.caida||!(danio>0))return
   usado=true
   const primera=(peaton.salud??100)===100

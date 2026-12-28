@@ -54,6 +54,7 @@ import {modeloPersona,realistas} from './modelosPersonas.js'
 import {PERSONA} from './protagonista.js'
 import {prepararAutos,enlazarSubidas,apurarAutos} from './autosReales.js'
 import {crearMovilidad} from './movilidad.js'
+import {tocarPiloto} from './rodantes.js'
 import {senales} from './semaforos.js'
 import {createRides,updateRides,pilotos,pintarPilotos,pose as posePiloto} from './rides.js'
 import {crearRestos} from './restosChoque.js'
@@ -506,12 +507,24 @@ function stop(){jugador?.detener();joy.soltar();keys={};fwd=right=0;stick=null;r
 let viajando=false
 const tercera=opciones.get('camara')==='3'||opciones.get('camara')!=='1'&&
  (!inicio||zonaInicial||enCasa||paradasUrbanas.some(([clave])=>clave===remota)||paradasNorte.some(([clave])=>clave===remota)||remota==='bonnaventto'||['superficie94','salida94','puente94','panorama','quebrada','virrey','deprimido94','viaducto','pasarela','transmilenio','glorieta','paso94','diagonal92','estacion100'].includes(remota))
-const desgasteAutos=desgaste(T,scene)
+const desgasteAutos=desgaste(T,scene,patrullas)
 const restos=crearRestos(T,scene,humoCompartido)
 // Mantener un solo blanco por acción, incluidos los jugadores de la sala.
 function contacto(x,y,z,tx,ty,tz,r=0){
  const auto=desgasteAutos.tocarAuto(x,y,z,tx,ty,tz,r,p.seat)
- const persona=tocarPeaton(x,y,z,tx,ty,tz,r)
+ if(auto){
+  const {auto:c,golpe}=auto
+  auto.golpe=d=>{
+   // Con el carro andando el conductor acelera; averiado, se baja y corre.
+   const conducido=c.salud!==0&&traffic.includes(c)&&ocupado(c)
+   golpe(d)
+   if(!conducido)return
+   if(c.salud>0)c.huye=p.movilidad.reloj+6
+   else{c.tomado=true;bajarConductor(c.x,c.z,c.a,c.nivel||0)}
+  }
+ }
+ // Peatones y pilotos de moto o bicicleta reaccionan igual.
+ const persona=primero(tocarPeaton(x,y,z,tx,ty,tz,r),tocarPiloto(p.movilidad,x,y,z,tx,ty,tz,r,blocked))
  const rival=primero(red.tocar(x,y,z,tx,ty,tz,r),malos.tocar(x,y,z,tx,ty,tz,r))
  let elegido=primero(rival,primero(auto,persona))
  const centro=scene.userData.oficiosCentro
@@ -538,7 +551,7 @@ function despejado(e){
  const y=objetivoY(),h=e.suelo??altura(e.x,e.z)+.315
  // Desde el jugador en ambos sentidos para que coincidan las muestras.
  return tramoLibre(altura,piso,p.x,y,p.z,e.x,h+1.42,e.z,.09,null,e.seguimiento?e:null)&&
-  !desgasteAutos.tocarAuto(p.x,y,p.z,e.x,h+1.42,e.z,.09,p.seat)
+  !desgasteAutos.tocarAuto(p.x,y,p.z,e.x,h+1.42,e.z,.09,p.seat,desgasteAutos.propios)
 }
 // A distancia de arresto se comprueba que se pueda caminar hasta el agente.
 // Incluye los coches, el borde de puentes y los desniveles de los accesos.
