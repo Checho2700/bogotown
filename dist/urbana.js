@@ -215,6 +215,24 @@ export const paradasUrbanas=[
   0.105
  ],
  [
+  "canizares",
+  "Parque Cayetano Cañizares",
+  "Avenida Carrera 80",
+  -7968.9,
+  10514,
+  -2.877,
+  0.105
+ ],
+ [
+  "lasflores",
+  "Plaza Las Flores",
+  "Avenida Carrera 80G",
+  -7927,
+  9465,
+  0.061,
+  0.105
+ ],
+ [
   "biblioteca",
   "Biblioteca Virgilio Barco",
   "Avenida Carrera 60",
