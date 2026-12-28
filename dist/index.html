@@ -327,11 +327,38 @@ body.mando #action kbd.solo-mando{display:inline-block}
  poner(AbortSignal,'timeout',ms=>{const c=new AbortController();setTimeout(()=>c.abort(new DOMException('signal timed out','TimeoutError')),ms);return c.signal})
 }
 </script>
-<script type="module">
+<script>
+// Una versión nueva tarda cerca de un minuto en llegar a todos los servidores. Mientras tanto una página puede recibir módulos de la
+// anterior, que no encajan: «does not provide an export», «Importing binding name», o un módulo nuevo que todavía no existe. Se pide la
+// página otra vez con esperas cada vez más largas, que en total pasan de ese minuto. Va aquí y no en un módulo porque los de abajo también
+// pueden llegar cruzados: entonces nada de lo que sigue alcanza a correr, y `arranco` se queda en falso.
+globalThis.cruce={arranco:false,esperas:[4,8,15,25],
+ es:e=>/provide an export|binding name|module script|imported module/i.test(e?.message||e),
+ // false si no fue un cruce o ya no se intenta más. `fin` avisa que no hay red.
+ volver(e,avisar,fin){
+  if(!this.es(e)||navigator.onLine===false)return false
+  const clave='bogotown.cruce',ahora=Date.now();let van=[]
+  // Sin dónde anotar no se recarga: podría no parar nunca.
+  try{van=(JSON.parse(sessionStorage.getItem(clave))||[]).filter(t=>ahora-t<600000&&t<=ahora);if(van.length>=this.esperas.length)return false;sessionStorage.setItem(clave,JSON.stringify([...van,ahora]))}catch{return false}
+  avisar()
+  // Preguntar antes: sin red, recargar cambia el juego por la página de error del navegador.
+  setTimeout(()=>fetch('./version.js',{cache:'no-store'}).then(()=>location.reload(),fin),this.esperas[van.length]*1000)
+  return true
+ },
+ antes(e){
+  if(this.arranco)return
+  const s=document.querySelector('#status'),es=/^es/i.test(navigator.language),fin=()=>{s.innerHTML=(es?'No se pudo cargar la cuadra.':'The block could not be loaded.')+' <a href="./">'+(es?'Volver a intentar':'Try again')+'</a>'}
+  this.arranco=true
+  if(!this.volver(e,()=>{s.textContent=es?'La carga se interrumpió. Intentando otra vez…':'Loading was interrupted. Trying again…'},fin))fin()
+ }}
+addEventListener('error',e=>{if(cruce.es(e))cruce.antes(e)})
+</script>
+<script type="module" onerror="cruce.antes('module script')">
 import {insistir} from './turnos.js'
 import {abrirGraficos,esperarGraficos,movil,volver} from './graficos.js'
 import {traducirPagina,tr} from './idioma.js'
 import {mandoListo} from './leyendas.js'
+cruce.arranco=true
 traducirPagina()
 mandoListo.then(m=>m.mandoCarga(document)).catch(e=>console.warn('Mando',e))
 const status=document.querySelector('#status'),otra=' <a href="./">'+tr('Volver a intentar')+'</a>'
@@ -361,14 +388,15 @@ if(viejo){
 }else insistir(()=>import('./juego.js').catch(e=>{
  // Sólo se insiste si no bajó un módulo («Failed to fetch dynamically imported module», «Importing a module script failed»):
  // si el juego alcanzó a empezar, pedirlo de nuevo devuelve el mismo error.
- if(/import/i.test(e?.message))throw e
+ if(/import/i.test(e?.message)&&!/binding name/.test(e.message))throw e
  return {error:e}
 }),[2000,5000]).then(r=>{if(r.error)throw r.error}).catch(e=>{
  console.error(e)
  // Al salir de la página el navegador corta las descargas y eso también llega aquí. Si se fue, no alcanza a contarse como falla.
  setTimeout(()=>uso.then(u=>u?.fallo(e)),800)
  if(conGL.isContextLost())return volver(sinGraficos)
- // Recargar aprovecha lo que ya bajó, y si se cruzó con una publicación trae la versión completa. Una sola vez.
+ if(cruce.volver(e,()=>sinCarga(true),()=>sinCarga(false)))return
+ // Recargar aprovecha lo que ya bajó. Una sola vez.
  volver(sinCarga,4000,1)
 })
 </script>
