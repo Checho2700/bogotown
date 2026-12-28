@@ -678,6 +678,7 @@ export default {
  "Antejardines":"Front gardens",
  "Bicicletas compartidas":"Shared bikes",
  "Ciclorruta":"Bike path",
+ "Monumento al Silencio · Santa Fe":"Monument to Silence · Santa Fe",
  "Acceso a Monserrate · Santa Fe":"Monserrate entrance · Santa Fe",
  "Mirador de La Calera":"La Calera viewpoint",
  "Peaje Los Patios":"Los Patios toll plaza",

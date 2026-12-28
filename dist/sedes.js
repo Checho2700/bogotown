@@ -143,6 +143,8 @@ const conjuntos=[
  [enCeldas('4_34 7_30 7_31'),()=>import('./teatrosCentro.js'),'dibujar'],
  // Universidades del centro.
  [enCeldas('8_30 8_31 8_27 3_33 6_33 4_29'),()=>import('./universidadesCentro.js'),'dibujar'],
+ // Monumento al Silencio (16 Torres), su cima y la vía de los tanques del Acueducto (source/monumentoSilencio).
+ [enCeldas('9_24 9_25'),()=>import('./monumentoSilencio.js'),'dibujar'],
  // Vía a La Calera (source/laCalera/todo.sh).
  [enCeldas('10_-4 11_-4 11_-5 12_-5 13_-5 14_-5 15_-4 15_-5 16_-4 17_-3 17_-4 18_-3 19_-2 19_-3 5_1 6_-1 6_0 6_1 7_-1 7_-2 7_-3 7_-4 7_0 7_1 8_-4 9_-3 9_-4'),()=>import('./laCalera.js'),'dibujar'],
  // Remate del suelo contra los cerros detrás de la Calle 60 y del Politécnico (source/delicias).

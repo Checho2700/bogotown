@@ -314,6 +314,15 @@ export const paradasUrbanas=[
   0.105
  ],
  [
+  "silencio",
+  "Monumento al Silencio · Santa Fe",
+  "Parque Nacional",
+  2277.3,
+  6099.2,
+  -0.647,
+  0.12
+ ],
+ [
   "colina",
   "Colina Campestre",
   "Calle 147",
