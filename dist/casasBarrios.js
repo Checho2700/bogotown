@@ -38,9 +38,10 @@ import {recetaBolivar} from './bolivarComercio.js'
 import {conComercio as comercioOriente} from './kennedyOrienteComercio.js'
 import {recetaUribe} from './rafaelUribeCasas.js'
 import {comercial as martires} from './martiresComercio.js'
+import {recetas as narino} from './narinoComercio.js'
 export const barrios={bosa:{...popular,vestir:vestirComercio,frente:frenteComercio,andenFijo:andenComercio},porvenir,...plana,...ladera,...obrero,...media,...antiguas,...conjuntos,...norte,...occidente,...simonBolivar,...santafe,
  // Las calles comerciales de Santa Fe y Teusaquillo llevan además lo suyo; en las demás celdas estas recetas no cambian.
- ...Object.fromEntries(['an_centro','an_ingles','an_soledad','an_alto'].map(k=>[k,conCalles(antiguas[k])])),...colina,...puenteAranda}
+ ...Object.fromEntries(['an_centro','an_ingles','an_soledad','an_alto'].map(k=>[k,conCalles(antiguas[k])])),...colina,...puenteAranda,...narino}
 // La Estancia, Perdomo, Olarte, Bosa La Estación y Santa Viviana suman sus calles comerciales (bosaOrienteComercio.js).
 for(const k of ['bosa','laderaSur','ladera'])barrios[k]=comercialOriente(barrios[k])
 // Tunjuelito: las calles comerciales llevan además lo suyo (tunjuelitoComercio.js).

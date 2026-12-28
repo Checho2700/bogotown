@@ -496,6 +496,8 @@ const conjuntos=[
  // Puente Aranda: tanques, plaza de mercado, Outlet Factory, parroquias, paseo del Fucha y murales del Distrito Grafiti.
  [enCeldas('-10_27 -11_26 -11_27 -11_33 -12_25 -12_26 -12_27 -13_25 -14_26 -14_39 -15_34 -15_35 -15_38 -15_39 -16_31 -16_32 -16_37 -16_38 -18_35 -19_35 -7_36 -7_37 -8_36 -9_40'),()=>import('./puenteArandaHitos.js'),'dibujar'],
  [enCeldas('-12_31 -13_31 -13_32 -13_33'),()=>import('./puenteArandaGrafiti.js'),'dibujar'],
+ // Antonio Nariño: San Antonio, la Valvanera, las iglesias de Berna, San Gabriel y La Fragua, plaza de Santander, colegios y parques.
+ [enCeldas('-1_45 -2_40 -2_45 -2_46 -3_40 -3_43 -3_44 -3_45 -3_46 -4_45 -4_46 -5_43 -5_45 -6_44 -6_45 -7_44 1_42 1_43 1_44 2_43 2_47 4_42 4_43 5_43'),()=>import('./narinoSitios.js'),'dibujar'],
 ]
 const enCelda=new Map()
 export function apoyoRosa(x,z){

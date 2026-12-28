@@ -373,7 +373,7 @@ function casa(b,n,[id,pisos0,,ring,frentes0],q,altura,T,vecino,ventas){
   if(grande){nave(q,r,n,L,pisos,i===principal,techo,poner,losa,cara,lejos,col,andenEn);continue}
   if(!local.bajo)// La receta puede armar sólo el primer piso (devuelve true) y dejar aquí lo de arriba.
   if(q.B.local?.(local)!==true)if(!local.bajo)if(!local.bajo)if(!local.bajo)if(!local.bajo)if(!local.bajo)// La receta puede armar sólo el primer piso (devuelve true) y dejar aquí lo de arriba.
-  if(q.B.local?.(local)!==true)if(!local.bajo)if(!local.bajo)primero(q,r,n,L,i===principal,poner,losa,lejos,col,andenEn,(s,y,o,uv)=>b.face(LAMINA,[P(s-.3,y,o+.22),P(s-.3,y,o-.22),P(s+.3,y,o-.22),P(s+.3,y,o+.22)],col('#ffffff'),uv),
+  if(q.B.local?.(local)!==true)if(!local.bajo)if(!local.bajo)if(!local.bajo)primero(q,r,n,L,i===principal,poner,losa,lejos,col,andenEn,(s,y,o,uv)=>b.face(LAMINA,[P(s-.3,y,o+.22),P(s-.3,y,o-.22),P(s+.3,y,o-.22),P(s+.3,y,o+.22)],col('#ffffff'),uv),
    (l,y,c)=>{const a=.15,e=l-.15,o=1.05,p=[P(a,y+2.34,.03),P(a,y+2.02,o),P(e,y+2.02,o),P(e,y+2.34,.03)];b.face('solid',[p[1],p[0],p[3],p[2]],col(c),L4);b.face('solid',p,col(c).multiplyScalar(.55),L4);cara('solid',col(c).multiplyScalar(.85),a,e,y+1.84,y+2.02,o)},
    (m,s,y)=>{const [a,g,e,k]=piezas[m],i=vuelo+.1,f=i+.55;if(pisos<2)return;for(const [A,E,d] of [[i,f,-.012],[f,i,.012]])b.face(LAMINA,[P(s+d,y,A),P(s+d,y+1.7,A),P(s+d,y+1.7,E),P(s+d,y,E)],new T.Color('#ffffff'),[e,1-g,e,1-k,a,1-k,a,1-g])},
    // Según el sitio y no al azar: así dos locales vecinos nunca repiten aviso.
