@@ -21,8 +21,6 @@ import {crucesPeatonalesTM} from './accesosTM.js'
 import {ocupantesBus,pasajerosTM} from './pasajerosTM.js'
 import {zonaTVida} from './zonaTVida.js'
 import {planoVictorino} from './sanVictorinoDatos.js'
-import {planoSimon} from './simonBolivarPaseo.js'
-import {planoUsaquen} from './usaquenPlano.js'
 import {apoyoVirrey,bloqueaVirrey,enCauceVirrey,recortarVirrey,sendaVirrey,virrey} from './virrey.js'
 import {desniveles,excavado,offsetPaso,offsetPasoBus,pasoDeRuta,permitePaso,recorteDesniveles} from './desniveles.js'
 // Registra al importarse el paso de la Cra 13A bajo la plaza de Bavaria.
@@ -30,7 +28,6 @@ import {cierreBavaria} from './cierreBavaria.js'
 import {cierreCCI} from './cierreCCI.js'
 import {capaCerro,cercaCerro,chocaCerro,ESCALON,pisoCerro,pisoCerroCerca,pisosCerro} from './pisosCerro.js'
 import {estorbaSubida,subidaMonserrate} from './subidaMonserrate.js'
-import {transmicable} from './cableBolivarMarcha.js'
 import {aLocal,pisoT1,chocaT1,cercaTerminal,enRecinto,F1,F2} from './elDoradoPlano.js'
 const {abs,max,min,hypot,cos,sin,tan,atan}=Math
 // La plaza superior sigue a nivel de calle. Solo los paños de suelo
@@ -187,9 +184,17 @@ function acabado(m,textura,peatonal,suelo){
    `)
  }
 }
+// Lo de una sola zona llega con el jugador cerca, no con el juego. Lo que devuelve sirve de `preparar`: la pantalla de carga lo espera.
+function alAcercarse(x0,z0,x1,z1,que,cargar){
+ let pedido=null,reintento=0
+ return (x,z)=>{
+  if(x<x0||x>x1||z<z0||z>z1||!pedido&&performance.now()<reintento)return null
+  return pedido??=cargar().catch(e=>{pedido=null;reintento=performance.now()+15000;console.warn(que,e)})
+ }
+}
 export function infraestructura(T,scene,p,estatica,mats={}){
  const puentes=viaductos(T,scene,altura),peaton=pasarelas(T,scene,altura),paso=hundido(T,scene,altura,mats)
- const tuneles=desniveles(T,scene,altura),bavaria=cierreBavaria(T,scene,altura),cci=cierreCCI(T,scene,altura),subida=subidaMonserrate(T,scene,altura,{estatica,bloqueo}),cabinas=transmicable(T,scene,altura,{estatica})
+ const tuneles=desniveles(T,scene,altura),bavaria=cierreBavaria(T,scene,altura),cci=cierreCCI(T,scene,altura),subida=subidaMonserrate(T,scene,altura,{estatica,bloqueo})
  acabado(puentes.material,mats.road?.map,false,mats.sombraSuelo)
  acabado(tuneles.material,mats.road?.map,false,mats.sombraSuelo)
  acabado(peaton.material,mats.paving?.map,true,mats.sombraSuelo)
@@ -205,10 +210,15 @@ export function infraestructura(T,scene,p,estatica,mats={}){
  const trece=viajeros&&chapineroVida({altura,figuras:viajeros.figuras})
  // San Victorino queda entre dos estaciones: comparte las figuras con sus viajeros.
  const victorino=viajeros&&zonaTVida({altura,figuras:viajeros.figuras,plano:planoVictorino,compartir:viajeros.invitar})
- // Parque Simón Bolívar: paseo, trote y corrillos.
- const simon=viajeros&&zonaTVida({altura,figuras:viajeros.figuras,plano:planoSimon,compartir:viajeros.invitar})
- // Pueblo de Usaquén: terrazas, plaza y mercado de las pulgas (usaquenPlano.js).
- const usaquen=viajeros&&zonaTVida({altura,figuras:viajeros.figuras,plano:planoUsaquen})
+ let simon=null,usaquen=null,cabinas=null
+ const zonas=[
+  // Cabinas y estaciones del TransMiCable: se ven desde 2,2 km.
+  alAcercarse(-7100,12000,-60,20930,'TransMiCable',()=>import('./cableBolivarMarcha.js').then(m=>{cabinas=m.transmicable(T,scene,altura,{estatica})})),
+  // Parque Simón Bolívar: paseo, trote y corrillos.
+  ...viajeros?[alAcercarse(-4600,2200,-1200,5600,'Parque Simón Bolívar',()=>import('./simonBolivarPaseo.js').then(m=>{simon=zonaTVida({altura,figuras:viajeros.figuras,plano:m.planoSimon,compartir:viajeros.invitar})})),
+  // Pueblo de Usaquén: terrazas, plaza y mercado de las pulgas (usaquenPlano.js).
+  alAcercarse(-2350,-3970,3860,-1000,'Usaquén',()=>import('./usaquenPlano.js').then(m=>{usaquen=zonaTVida({altura,figuras:viajeros.figuras,plano:m.planoUsaquen})}))]:[]
+ ]
  // Pasarelas y estaciones troncales comparten el mismo estado. En la boca de
  // un puente las dos cotas coinciden: gana la más cercana a la anterior.
  function superior(x,z,previo){
@@ -555,7 +565,7 @@ export function infraestructura(T,scene,p,estatica,mats={}){
   terminal.actualizar(p,dt,mats.camara)
   // La cabina del ascensor sube y baja con el jugador adentro.
   if(pasoTerminal!==null&&terminal.viajando)actualizarPiso()
-  puentes.actualizar(x,z);peaton.actualizar(x,z);paso.actualizar(x,z);tuneles.actualizar(x,z);bavaria.actualizar(x,z);cci.actualizar(x,z);subida.actualizar(p,dt);cabinas.actualizar(p)
+  puentes.actualizar(x,z);peaton.actualizar(x,z);paso.actualizar(x,z);tuneles.actualizar(x,z);bavaria.actualizar(x,z);cci.actualizar(x,z);subida.actualizar(p,dt);for(const traer of zonas)traer(x,z);cabinas?.actualizar(p)
   quebrada.actualizar(x,z,dt)
   carriles.actualizar(x,z)
   cebras.actualizar(x,z)
@@ -599,7 +609,7 @@ export function infraestructura(T,scene,p,estatica,mats={}){
   return max(.188,p.height-1.64-.029*(p.velocidad>0?sin(p.bob):0))
  }
  function reaccion(...args){return props?.reaccion(...args)||0}
- const preparar=(x,z)=>Promise.all([subida.preparar(x,z),terminal.preparar(x,z),paso.preparar(x,z),puentes.preparar(x,z),tuneles.preparar(x,z),buses.preparar(x,z),quebrada.preparar?.(x,z)])
+ const preparar=(x,z)=>Promise.all([...zonas.map(traer=>traer(x,z)),subida.preparar(x,z),terminal.preparar(x,z),paso.preparar(x,z),puentes.preparar(x,z),tuneles.preparar(x,z),buses.preparar(x,z),quebrada.preparar?.(x,z)])
  // Lo que oye sonidosTM.js.
  const troncal={tarjetas:viajeros?.tarjetas??nadie,get bus(){return viaje.bus},get detenidos(){return buses.detenidos},
   get estacion(){return !p.seat&&pasarela>.3?estacionEn(p.x,p.z):null},

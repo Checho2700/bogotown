@@ -280,6 +280,8 @@ export const viaje={
  techo:()=>bordo?1.95:dentroDe?.sube&&jugador&&bajo(dentroDe)?dentroDe.sube-.5:Infinity,
  abordo:()=>bordo?bordo.c.y:null,
  llevar(p,dt,cota){
+  // Lejos de la línea no hay quien vea las 178 cabinas: se quedan quietas.
+  if(!bordo&&(p.x<-7100||p.x>-60||p.z<12000||p.z>20930)){dentroDe=null;return null}
   let a=0,b=0;const previa=bordo;bordo=null
   if(cota!==null&&cota!==undefined){
    const probar=c=>{if(bordo||abs(c.y-cota)>.6||!salon(c,p.x,p.z))return;[a,b]=local(c,p.x,p.z);bordo={c}}

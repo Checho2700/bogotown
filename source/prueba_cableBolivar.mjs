@@ -20,6 +20,7 @@ try{
  const [gfx,control,relieve,pasos]=await Promise.all(['render','control','relieve','pisos'].map(importar))
  await relieve.cargarRelieve()
  const p=control.actor,piso=pasos.infraestructura(gfx.T,gfx.scene,p,true),{altura}=relieve,C=await importar('cableBolivar'),D=await importar('cableBolivarEstaciones'),tunal=await importar('tunal')
+ await piso.preparar(-4000,17000) // las cabinas llegan con el jugador cerca de la línea
  const espacio=await importar('espacio'),{descomprimir}=await importar('chico')
  for(const e of C.estaciones){
   for(let a=-150;a<=150;a+=150)for(let b=-150;b<=150;b+=150)await relieve.cargarPagina(e.centro[0]+a,e.centro[1]+b)
