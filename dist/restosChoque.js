@@ -6,11 +6,15 @@ const total=96,vida=.95,lejos=-1e4
 // humo: humoCompartido de desgaste.js.
 export function crearRestos(T,scene,humo){
  const lugar=new T.BufferAttribute(new Float32Array(total*3).fill(lejos),3).setUsage(T.DynamicDrawUsage)
- const color=new T.BufferAttribute(new Float32Array(total*3),3).setUsage(T.DynamicDrawUsage)
+ const color=new T.BufferAttribute(new Float32Array(total*4),4).setUsage(T.DynamicDrawUsage)
  const vel=new Float32Array(total*3),edad=new Float32Array(total).fill(vida),piso=new Float32Array(total),peso=new Float32Array(total)
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',lugar);geo.setAttribute('color',color)
- const nube=new T.Points(geo,new T.PointsMaterial({size:.13,vertexColors:true,transparent:true,opacity:.9,depthWrite:false}))
+ // Redondas y de borde suave: un punto sin imagen es un cuadrado y parecía confeti.
+ const lado=16,disco=new Uint8Array(lado*lado*4).fill(255)
+ for(let i=0;i<lado*lado;i++)disco[4*i+3]=255*max(0,min(1,1.9-2*Math.hypot(i%lado-7.5,(i/lado|0)-7.5)/7.5))
+ const punta=new T.DataTexture(disco,lado,lado);punta.magFilter=punta.minFilter=T.LinearFilter;punta.needsUpdate=true
+ const nube=new T.Points(geo,new T.PointsMaterial({size:.085,map:punta,vertexColors:true,transparent:true,depthWrite:false}))
  nube.name='Restos del choque';nube.frustumCulled=false;nube.visible=false
  scene.add(nube)
  const punto=new T.Vector3()
@@ -33,8 +37,9 @@ export function crearRestos(T,scene,humo){
     lugar.setXYZ(i,g.x+u*.06,y+(Math.random()-.5)*.35,g.z+w*.06)
     vel[3*i]=u*v;vel[3*i+1]=(g.auto?2.4:2)+2.6*Math.random();vel[3*i+2]=w*v
     edad[i]=Math.random()*.18;piso[i]=y-.5;peso[i]=g.auto?9.8:8
-    if(g.auto){const c=Math.random();color.setXYZ(i,1,.62+.3*c,.24+.6*c)}
-    else{const c=.42+.2*Math.random();color.setXYZ(i,c,c*.94,c*.84)}
+    // La imagen final aclara los colores: un amarillo pálido salía blanco.
+    if(g.auto){const c=Math.random();color.setXYZW(i,1,.2+.22*c,.015+.03*c,1)}
+    else{const c=.1+.12*Math.random();color.setXYZW(i,c,c*.94,c*.84,1)}
    }
    color.needsUpdate=lugar.needsUpdate=nube.visible=true
   },
@@ -46,11 +51,11 @@ export function crearRestos(T,scene,humo){
     if(edad[i]>=vida)continue
     edad[i]+=dt
     if(edad[i]>=vida){lugar.setY(i,lejos);continue}
-    vivos++
+    vivos++;color.setW(i,min(1,2.2*(1-edad[i]/vida)))
     vel[3*i+1]-=peso[i]*dt
     lugar.setXYZ(i,lugar.getX(i)+vel[3*i]*dt,max(piso[i],lugar.getY(i)+vel[3*i+1]*dt),lugar.getZ(i)+vel[3*i+2]*dt)
    }
-   lugar.needsUpdate=true;nube.visible=vivos>0
+   lugar.needsUpdate=color.needsUpdate=true;nube.visible=vivos>0
   }
  }
 }
