@@ -44,6 +44,24 @@ export const paradasUrbanas=[
   0.105
  ],
  [
+  "nevados",
+  "Mirador de los Nevados · Suba",
+  "Calle 147B",
+  -6135.6,
+  -4916.3,
+  0.12,
+  0.05
+ ],
+ [
+  "conejera",
+  "Cerro La Conejera · Suba",
+  "Calle 169B",
+  -6088.9,
+  -6840.6,
+  1.75,
+  0.05
+ ],
+ [
   "kennedy",
   "Kennedy Central",
   "Calle 40D Sur",
