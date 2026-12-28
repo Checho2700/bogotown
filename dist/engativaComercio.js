@@ -107,7 +107,7 @@ export function vestirComercio(q,{r,predio}){
  const ring=predio[3];let sitio=null
  for(let i=0;i<ring.length;i++){const [x,z]=ring[i],[X,Z]=ring[(i+1)%ring.length],L=hypot(X-x,Z-z);if(L>2)sitio=sitioEn((x+X)/2,(z+Z)/2,sitio?.[3],(Z-z)/L,(x-X)/L)??sitio}
  // Los bloques de conjunto conservan su portería y su reja: el comercio va en las casas de la cuadra.
- if(!sitio||q.co||q.calle)return
+ if(!sitio||q.co||q.calle_engativa)return
  const [calle,metros,lado]=sitio,C=calles[calle],id=predio[0],l=C.rubros.split(' ')
  // Lo que Catastro da como local lo es; de lo demás, la mitad tiene negocio en el primer piso.
  if(!q.comercio&&azar(id,5)<.45)return
