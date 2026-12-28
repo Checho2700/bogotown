@@ -20,6 +20,7 @@ import {gentePortal80,puestosPortal80} from './portal80Gente.js'
 import {genteVictorino,puestosVictorino} from './sanVictorinoGente.js'
 import {gente19,puestos19} from './calle19Gente.js'
 import {puestos34} from './calle34Gente.js'
+import {genteBacata,puestosBacata} from './bacataGente.js'
 import {genteNorteOriental,genteServicios} from './norteOrientalGente.js'
 import {vendedoresPueblos} from './iglesiasPueblosDatos.js'
 import {genteJusticia,puestosJusticia} from './justiciaDatos.js'
@@ -476,6 +477,8 @@ const FIJOS=[
  ...puestosJusticia,
  // Calle 19, de la Tercera a la Trece.
  ...puestos19,
+ // BD Bacatá: la 19, la 20 y la plazoleta del pasaje.
+ ...puestosBacata,
  // Calle 34, en la Séptima, la Trece y la Caracas.
  ...puestos34,
  // Centros comerciales revisados.
@@ -982,7 +985,7 @@ export function vendedores({altura:a}){
   soltar(q.persona);q.persona=null
  }
  // Gente de las plazas de mercado: atiende, compra o lleva la zorra. Sólo los más cercanos, hasta GENTE.
- const puestosPlaza=[...genteTunjuelito,...genteVenecia,...genteUsaquen15,...gentePlazas,...genteVictorino,...gente19,...genteRevisados,...genteNorteOriental,...genteServicios,...genteJusticia,...genteAndresitos,...genteCentros,...genteOccidente,...genteBosa,...genteOriente,...genteKennedy,...genteKennedy_kennedy2,...gentePortal,...genteNorte,...gentePortal80,...gente80,...genteSuba,...genteSuba_suba2,...genteSanCristobal,...genteSimonBolivar,...genteSantafe,...genteCedritos].map((f,i)=>({f,i,persona:null,ramo:-1,tela:-1,zorra:-1,px:f.x,pz:f.z,s:0,ida:1,pausa:0,d:0}))
+ const puestosPlaza=[...genteTunjuelito,...genteVenecia,...genteUsaquen15,...gentePlazas,...genteVictorino,...gente19,...genteBacata,...genteRevisados,...genteNorteOriental,...genteServicios,...genteJusticia,...genteAndresitos,...genteCentros,...genteOccidente,...genteBosa,...genteOriente,...genteKennedy,...genteKennedy_kennedy2,...gentePortal,...genteNorte,...gentePortal80,...gente80,...genteSuba,...genteSuba_suba2,...genteSanCristobal,...genteSimonBolivar,...genteSantafe,...genteCedritos].map((f,i)=>({f,i,persona:null,ramo:-1,tela:-1,zorra:-1,px:f.x,pz:f.z,s:0,ida:1,pausa:0,d:0}))
  let elegidos=new Set(),repaso=0
  function plazas(dt,p,t,now){
   repaso-=dt
