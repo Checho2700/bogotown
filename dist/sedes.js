@@ -236,6 +236,8 @@ const conjuntos=[
  [enCeldas('4_34 5_34 5_35 4_35 4_36 5_36 5_37'),()=>import('./sanVictorino.js'),'dibujar'],
  // Parque Tercer Milenio (source/tercerMilenio).
  [enCeldas('4_36 4_37 5_36 5_37'),()=>import('./tercerMilenio.js'),'dibujar'],
+ // Torres gemelas de la Carrera 3, al pie de Monserrate.
+ [enCeldas('9_31'),()=>import('./monserrateTorres.js'),'dibujar'],
  // Cumbre de Monserrate: basílica, atrio, viacrucis, restaurantes y tiendas.
  [enCeldas('13_28 13_29 14_29'),()=>import('./monserrate.js'),'dibujar'],
  // Cima de Guadalupe: la Virgen, la capilla, terrazas, ventas y parqueadero (source/guadalupe).
