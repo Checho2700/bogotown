@@ -250,6 +250,8 @@ function* patioAmericas(k){
 function* cineAmericas(k){
  const Q=D.cineAmericas,c=Q.oeste,L=largo(c),B=anillo(Q.borde)
  k.cinta(B,-1.2,12.4,0,'#b86a4c',LAD);k.losa(horario(Q.borde),12.4,'#8f918e');yield
+ // Hacia la 71D el tercio de abajo va en placas de granito gris con una faja de concreto encima.
+ k.cinta(c,0,5.6,.06,'#8b8b85');k.cinta(c,5.6,6,.1,'#bdb9ae');if(k.n)for(let s=2.4;s<L-1;s+=k.n===2?2.4:4.8)k.panel(c,s,s+.05,0,5.6,'#85857e','solid',.09);yield
  const p=[en(c,6),en(c,34),en(c,34,-50),en(c,6,-50)];k.prisma(p,0,15.6,'#83847c','#8f918e');k.panel(c,6,34,0,15.6,'#83847c','solid',.12);yield
  k.logo(c,13,12,4.6,M.cineColombia,.2);k.logo(c,L-22,8,3.8,M.cineColombia,.12);k.panel(c,40,56,.1,4.4,'#39444a',k.n?'glass':'solid',.1);if(k.n)k.montantes(c,40,56,.1,4.4,2,'#a9adae',.15,.05);k.cinta(tramo(c,38,58),4.5,5,1.4,'#8f9190','solid',true);yield
  if(k.n)for(const [x,z] of [[-5372,9968],[-5356,9976]])k.prisma(k.rect([x,z],1.19,26,5),12.3,13.6,'#5b6064','#3c4146');yield

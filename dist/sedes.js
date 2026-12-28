@@ -186,6 +186,8 @@ const conjuntos=[
  [enCeldas('-9_56 -33_34 -32_34 -33_33 -32_33 -28_37 -28_36 -43_42 -44_42'),()=>import('./hitosOccidente.js'),'dibujar'],
  // Parque Mundo Aventura.
  [enCeldas('-22_38 -22_39 -21_37 -21_38 -21_39 -20_37 -20_38 -20_39'),()=>import('./hitosOccidenteMundo.js'),'dibujar'],
+ // Oriente de Kennedy: estadio de Techo, almacenes de la 68, colegios, templos y parques de Carvajal, La Alquería y Timiza.
+ [enCeldas('-16_44 -16_45 -16_46 -17_44 -17_45 -17_46 -18_42 -18_43 -18_44 -18_46 -18_47 -18_48 -18_49 -19_42 -19_43 -19_44 -19_45 -19_46 -19_47 -19_48 -19_49 -19_50 -20_40 -20_41 -20_42 -20_43 -20_44 -20_45 -20_46 -20_47 -20_48 -20_50 -21_37 -21_38 -21_40 -21_41 -21_42 -21_43 -21_44 -21_45 -21_47 -21_48 -21_49 -21_50 -21_52 -22_37 -22_38 -22_40 -22_41 -22_44 -22_45 -22_46 -22_47 -22_48 -22_49 -22_50 -22_52 -23_38 -23_39 -23_40 -23_41 -23_43 -23_44 -23_45 -23_46 -23_47 -23_48 -23_49 -23_50 -23_52 -24_43 -24_44 -24_45 -24_46 -24_47 -24_48 -24_49 -24_50 -24_51 -24_53 -24_54 -24_55 -25_48 -25_49 -25_50 -25_51 -25_53 -25_54 -25_55'),()=>import('./kennedyOriente.js'),'dibujar'],
  // Quinta Camacho: casas inglesas entre las calles 67 y 72 (source/quintaCamacho).
  [enCeldas('1_10 1_11 2_10 2_11 3_10 3_11'),()=>import('./quintaCamacho.js'),'dibujar'],
  [enCeldas('1_13 2_13 2_15 3_15 4_11 2_10'),()=>import('./chapinero.js'),'dibujar'],
@@ -359,7 +361,7 @@ const conjuntos=[
  // San Juan de Dios con el Materno Infantil, La Misericordia y Santa Clara.
  [enCeldas('3_41 4_41 5_41 4_42 5_42 3_39 3_40 2_39 2_40 1_41 2_41 1_42 2_42'),()=>import('./hospitalesCentro.js'),'dibujar'],
  // Oficinas de empresas grandes: Ecopetrol, Caracol, RCN, Grupo Energía Bogotá y demás.
- [enCeldas('5_23 5_24 3_9 -11_-2 -16_32 -17_32 1_14 5_33 -5_6 -20_-9 -29_14 -21_50 -19_47 -45_23 -23_32 -17_19'),()=>import('./oficinas.js'),'dibujar'],
+ [enCeldas('5_23 5_24 3_9 -11_-2 -16_32 -17_32 1_14 5_33 -5_6 -20_-9 -29_14 -21_50 -19_47 -19_48 -45_23 -23_32 -17_19'),()=>import('./oficinas.js'),'dibujar'],
  // Universidades del norte (source/universidades/trazo.py).
  [enCeldas('-11_20 -11_21 -11_8 -11_9 -12_20 -13_8 -14_-29 -14_-30 -15_-29 -15_-30 -15_14 -16_-10 -16_-11 -16_-29 -16_-30 -16_-31 -16_-32 -16_-33 -16_14 -16_15 -17_-10 -17_-11 -17_-31 -17_-32 -17_-33 -17_14 -17_15 -18_-1 -18_-31 -18_-32 -18_-33 -18_0 -18_14 -18_15 -21_59 -22_59 -28_55 -28_56 -30_28 -31_28 -5_-32 -5_-34 -5_-35 -6_-32 -6_-33 -6_-34 -6_-35 -6_43 -7_-33 -7_-34 -7_-35 -7_43 -7_44 1_-16 1_-17 2_-16 2_-17 3_-4'),()=>import('./universidadesNorte.js'),'dibujar'],
  // Jardines de Paz, Panteón Militar y Mausoleo de la Policía.
