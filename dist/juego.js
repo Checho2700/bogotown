@@ -615,7 +615,7 @@ const vestuario=ropa({hud:$('#hud'),say,gente,liberar:()=>raton?.soltar(),vestir
 const hogar=casas({parqueo,hud:$('#hud'),say,gente,liberar:()=>raton?.soltar(),p,auto:()=>ultimoAuto,curar:n=>jugadorSalud.curar(n),alPagar:()=>ruidos.compra(),
  mundo:{T,scene,mats,altura,piso,camera,renderer,jugador,invalidar:()=>suavizado.invalidar(),
   puede:()=>viajando||jugadorSalud.muerto?tr('Espera a llegar'):ley.estrellas?tr('Con la policía detrás no te dejan subir'):null}})
-async function viajar(x,z,a,pitch,nombre,reinicio=false,tablero=0){
+async function viajar(x,z,a,pitch,nombre,reinicio=false,tablero=0,porMapa=false){
  if(viajando)return
  hogar.cancelar()
  soltarVista();viajando=true;stop();sincronizarAudio()
@@ -652,7 +652,7 @@ async function viajar(x,z,a,pitch,nombre,reinicio=false,tablero=0){
  ofrecerAuto()
  hood=false;uiTime=-1e4;updateUI();say(tr(nombre))
  // Llegar por el mapa no cuenta: se cumplían los encargos sin hacer el recorrido.
- mision.fallar(tr('Viajaste por el mapa y el encargo se canceló'))
+ if(porMapa)mision.fallar(tr('Viajaste por el mapa y el encargo se canceló'))
  }catch(e){
   console.warn(e);say(tr('No se pudo llegar. Prueba otra calle.'))
   await ciudad.centrar(p.x,p.z).catch(console.warn)
@@ -682,7 +682,7 @@ const prediosChico=[null,data[0]]
 const navegacion=mapa(p,estado=>{
  paused=estado;stop()
  sincronizarAudio()
-},(x,z,...mas)=>{uso.viaje(x,z);return viajar(x,z,...mas)},paradasCiudad,()=>enEncargo()?[...(mision.activa?mision.puntos():[]),...camello.puntos(),...red.puntos()]:[...mision.puntos(),...tienda.puntos(),...mecanica.puntos(),...vestuario.puntos(),...hogar.puntos(),...camello.puntos(),...red.puntos()],()=>[prediosChico,...ciudad.vecinas(p.x,p.z,600)],enEncargo)
+},(x,z,a,pitch,nombre,reinicio,tablero)=>{uso.viaje(x,z);return viajar(x,z,a,pitch,nombre,reinicio,tablero,true)},paradasCiudad,()=>enEncargo()?[...(mision.activa?mision.puntos():[]),...camello.puntos(),...red.puntos()]:[...mision.puntos(),...tienda.puntos(),...mecanica.puntos(),...vestuario.puntos(),...hogar.puntos(),...camello.puntos(),...red.puntos()],()=>[prediosChico,...ciudad.vecinas(p.x,p.z,600)],enEncargo)
 // De desarrollo: sólo con ?pruebas=1 salen en el menú y responden las teclas I, L y T.
 const pruebas=opciones.get('pruebas')==='1'
 const herramienta=()=>{const b=document.createElement('button');b.className='wide';if(pruebas)$('#graficos').append(b);return b}
@@ -1026,7 +1026,8 @@ function stickMove(e){
 addEventListener('resize',()=>{zonaPad=null})
 pad.onpointerdown=e=>{zonaPad=null;stick=e.pointerId;seguirDedo(pad,stick,pad.onlostpointercapture);stickMove(e)}
 pad.onpointermove=stickMove
-pad.onlostpointercapture=()=>{right=fwd=0;stick=null;$('#stick').style.transform='none'}
+// Si otro dedo ya tomó la palanca, soltar el primero no la frena.
+pad.onlostpointercapture=e=>{if(e.pointerId!==stick)return;right=fwd=0;stick=null;$('#stick').style.transform='none'}
 for(let [id,code] of [['go','KeyW'],['back','KeyS']]){
  let b=$('#'+id);b.onpointerdown=e=>{seguirDedo(b,e.pointerId,b.onlostpointercapture);keys[code]=true;b.classList.add('held')}
  b.onlostpointercapture=()=>{keys[code]=false;b.classList.remove('held')}

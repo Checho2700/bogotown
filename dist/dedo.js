@@ -5,7 +5,7 @@ export function seguirDedo(elemento,id,soltar){
   const fin=e=>{
    if(e.pointerId!==id)return
    for(const tipo of ['pointerup','pointercancel'])globalThis.removeEventListener(tipo,fin,true)
-   soltar?.()
+   soltar?.(e)
   }
   for(const tipo of ['pointerup','pointercancel'])globalThis.addEventListener(tipo,fin,true)
  }
