@@ -108,7 +108,8 @@ node source/prueba_caminosTM.mjs
 
 - `afueraTM.js` mueve a cada persona en coordenadas del camino (metros desde la boca y metros a un costado). Nadie se sale del tablero ni pisa la calzada fuera de una cebra.
 - La gente nace y se retira a más de 75 m o a espaldas del jugador. Quien llega a su destino a la vista espera ahí y, si no lo dejan de mirar, se devuelve.
-- Sin salida a la calle: Portal Norte (en la realidad es un túnel; solo hay transbordo entre plataformas) y Portal 20 de Julio (faltan cebras desde sus bocas).
+- Sin salida a la calle: Portal 20 de Julio (faltan cebras desde sus bocas).
+- Portal Norte entra por el puente peatonal de la Calle 174: `portalNortePlano.js` trae el tablero, el mezanine y las escaleras, y ajusta la planta oficial al cargar (`ajustarPlanta`). Lo prueba `source/prueba_portalNorteAcceso.mjs`.
 
 ## Recorridos, flota y estructuras
 
@@ -132,3 +133,13 @@ node source/transmilenio/prueba_red.mjs
 - `marchaTM.js` es la cinemática (eje, arrimo, huella) y `flotaTM.js` la flota. Las constantes de `marchaTM.js` están repetidas al comienzo de `recorridos.py`: hay que cambiarlas juntas.
 - Entre el Portal Américas e Islandia no hay calzada exclusiva: K63 y Z63 van por la calzada mixta de la carrera 86 y la transversal 85.
 - `estructuras.py` calcula la rasante sobre el MDT con 4,85 m libres y pendiente de diseño de 6,6 a 8 %. Son cotas estimadas, no levantadas. Al final imprime cada puente y cada paso inferior con su resultado, incluidos los que no caben y quedan a ras.
+
+## Portal de la 80
+
+En la realidad se entra por una rotonda, se baja a un túnel bajo las calzadas de los buses y unas escaleras suben a cada plataforma. El juego no tiene túneles peatonales: aquí la galería va a ras, con cebras, y las escaleras suben desde un paso que parte cada plataforma en su codo.
+
+- `portal80Plano.js`: planta. `ajustarPortal80` cambia las piezas del esquema oficial por cuatro tramos rectos de plataforma y cuatro escaleras. La plataforma 2 va primero porque cada parada de `recorridosTM.js` guarda el número de su pieza.
+- `portal80Acceso.js`: rotonda, torniquetes, galería, escaleras, cubiertas y cercha azul. `portal80Plaza.js`: plazoleta, rejas y patios.
+- `sinControl` en la estación evita los torniquetes corrientes en las escaleras: el control está en la rotonda.
+- Al regenerar `accesosTM.js` o `caminosTM.js` hay que volver a poner las dos cebras de la 4000 y correr `caminos.mjs --solo "Portal 80"`; la primera fila de `D20` en `recorridosTM.js` termina en la pieza 1.
+- Prueba: `source/prueba_portal80.mjs`, que va de la calle a los cuatro tramos y vuelve.

@@ -4,7 +4,7 @@
 // detrás de la franja peatonal y lejos de la cebra, misma esquina en dos
 // partidas y mezcla según la hora.
 import assert from 'node:assert/strict'
-import {mkdtemp,copyFile,writeFile,rm} from 'node:fs/promises'
+import {mkdtemp,readFile,copyFile,writeFile,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -30,10 +30,15 @@ export const carrilParalelo=()=>false`,
 }
 try{
  await Promise.all([
-  ...['vendedores','telefono','plazasVirrey','plazasMercadoDatos','corabastosGente','centrosRevisadosGente','BufferGeometryUtils','sanVictorinoGente','calle19Gente','calle34Gente','norteOrientalGente','iglesiasPueblosDatos','justiciaDatos','sanAndresitosAnden','centrosRestantesGente','three.module.min','three.core.min'].map(n=>copyFile(new URL(n+'.js',base),join(tmp,n+'.js'))),
+  ...['pisosCerro','genteAltura','usmeNorteGente','usaquenGente','bacataGente','guaymaralGente','usmeSurGente','usmeSurCalleDatos','bosaOccidenteGente','bosaOccidenteComercioDatos','bosaOrienteGente','tunjuelitoGente','tunjuelitoOccidenteGente','kennedyGente','kennedyParquesDatos','kennedyOccidenteGente','kennedyOccidenteDatos','kennedyOccidenteCalles','portalNorteGente','norteGente','portal80Gente','portal80Plano','calle80Gente','subaGente','subaOrienteGente','sanCristobalCalles','simonBolivarGente','santafeGente','cedritosGente','campinGente','campinComercioDatos','colinaGente','puenteArandaGente','puenteArandaSitiosGente','puenteArandaComercioDatos','fontibonGente','fontibonCallesDatos','bolivarCalles','monumentoSilencioGente','monumentoSilencioDatos','kennedyOrienteGente','kennedyOrienteCalles','rafaelUribeGente','rafaelUribeCalles','martiresGente','martiresComercioDatos','narinoGente','narinoSitiosGente','narinoComercioDatos','engativaComercioDatos','engativaGente','bosaGente','vendedores','telefono','plazasVirrey','plazasMercadoDatos','corabastosGente','centrosRevisadosGente','BufferGeometryUtils','sanVictorinoGente','calle19Gente','calle34Gente','norteOrientalGente','iglesiasPueblosDatos','justiciaDatos','sanAndresitosAnden','centrosRestantesGente','three.module.min','three.core.min'].map(n=>copyFile(new URL(n+'.js',base),join(tmp,n+'.js'))),
   ...Object.entries(stubs).map(([n,s])=>writeFile(join(tmp,n),s))
  ])
  const cargar=n=>import(pathToFileURL(join(tmp,n+'.js')))
+ // Cada altura corregida sigue siendo de alguien: si no, hay que correr source/gente/pies.mjs.
+ {const {alturaGente}=await cargar('genteAltura'),src=await readFile(new URL('vendedores.js',base),'utf8'),quien=new Set()
+ for(const m of src.matchAll(/^import \{([^}]*gente[^}]*)\} from '\.\/(\w+)\.js'/gm)){const M=await cargar(m[2]);for(const n of m[1].split(',').map(s=>s.trim().split(' as ')[0]))if(/^gente/.test(n))for(const q of M[n])quien.add(q.x+','+q.z)}
+ assert.deepEqual(Object.keys(alturaGente).filter(k=>!quien.has(k)),[],'cambió la gente: node source/gente/pies.mjs')
+ assert.ok(Object.values(alturaGente).every(h=>h===-1||h>=.1&&h<=.75))}
  const {vendedores}=await cargar('vendedores'),{scene,fijarHora}=await cargar('render')
  // Sector: avenida norte-sur, paradero al oriente en z=0 y cebra en z=14.
  const sector=[[[1000,1,'Avenida Prueba',[[X,-300],[X,300]]]],[],[],[],

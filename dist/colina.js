@@ -24,8 +24,13 @@ export function arboladoOnce(id,d){
  // El piso de los parqueaderos y los patios de adoquín van como zonas más del mapa: se ve igual de cerca y desde el aire.
  if(!d[2].some(z=>z[3]==='colina'))for(const [l,piso] of [[asfaltos,'asfalto'],[adoquines,'colina']])for(const r of l[id]??[]){const p=[];for(let i=0;i<r.length;i+=2)p.push([r[i],r[i+1]]);d[2].push([5,p,piso,'colina'])}
 }
+// Choque de un tramo de cierre. El seto crece hacia adentro de la reja, casi un metro: choca entero.
+export function chocarCierre(rect,[e,x,z,X,Z]){
+ const l=hypot(X-x,Z-z)||1,{s,r}=estilosCierre[e],o=s?r?-.48:-.15:0,u=(X-x)/l,v=(Z-z)/l
+ rect((x+X)/2+v*o,(z+Z)/2-u*o,l,s?r?1.07:.9:.3,atan2(Z-z,X-x),0,false)
+}
 export function murosInstitucionales(id,rect){
- for(const [,x,z,X,Z] of cierres[id]??[])rect((x+X)/2,(z+Z)/2,hypot(X-x,Z-z),.3,atan2(Z-z,X-x),0,false)
+ for(const l of cierres[id]??[])chocarCierre(rect,l)
  for(const [,x,z,u,v,caseta] of porterias[id]??[])if(caseta)rect(x+u*5-v*2.6,z+v*5+u*2.6,2.6,2.6,atan2(v,u),0,false)
 }
 
