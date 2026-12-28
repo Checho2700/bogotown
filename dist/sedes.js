@@ -232,6 +232,10 @@ const conjuntos=[
  [enCeldas('-17_-17 -17_-18 -17_-19 -18_-17 -18_-18 -18_-19 -18_-20 -19_-17 -19_-18 -19_-19 -19_-20 -20_-17 -20_-18 -20_-19 -6_-31 -6_-32 -7_-31 -7_-32 -7_-33 -8_-32'),()=>import('./predioClub.js'),'dibujar'],
  // Colisiones de la losa de Bavaria sobre la Cra 13A; la estructura la dibuja pisos.js.
  [enCeldas('5_27'),()=>import('./cierreBavaria.js'),'dibujar'],
+ // Cementerio Central, columbarios, Centro de Memoria y parque El Renacimiento (source/santafe).
+ [enCeldas('1_27 2_27 2_28 3_27 3_28 3_29 4_28 4_29'),()=>import('./santafeCementerio.js'),'dibujar'],
+ // La Rebeca, Bicentenario, Independencia, La Perseverancia, San Martín y Parque Nacional.
+ [enCeldas('6_22 6_24 6_26 6_29 7_23 7_26 7_29'),()=>import('./santafeLugares.js'),'dibujar'],
  // Colisiones de los pilares y la escalera del CCI; la cubierta la dibuja pisos.js.
  [enCeldas('5_28'),()=>import('./cierreCCI.js'),'dibujar'],
  [enCeldas('7_33 8_33 9_32 9_33 10_32 11_31 12_31'),()=>import('./oro.js'),'dibujar'],
