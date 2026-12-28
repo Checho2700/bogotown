@@ -75,6 +75,8 @@ export function franjas(T,renderer){
   if(!i.data||p.__version===t.version)return true
   const desde=e.capa,hasta=Math.min(i.depth,desde+Math.max(1,Math.floor((plan.enJuego?CAPAS:CARGANDO)/bytes(i)))),aviso=t.onUpdate
   t.clearLayerUpdates()
+  // Si cabe entero, sube de una vez y no capa por capa.
+  if(!desde&&hasta>=i.depth){renderer.initTexture(t);return true}
   for(let k=desde;k<hasta;k++)t.addLayerUpdate(k)
   e.capa=hasta
   // Los mipmaps se calculan con la última, y sólo entonces se suelta la copia. Antes se callan en la tarjeta: `generateMipmaps` hace

@@ -64,6 +64,8 @@ assert.equal(globalThis.fetch,deFabrica,'en computador nadie toca fetch')
  await g.createImageBitmap(foto,0,0,8,8);await g.createImageBitmap({lienzo:1});assert.deepEqual(aqui.slice(1),[[foto,0,0,8,8],[{lienzo:1}]],'sólo archivos enteros van al ayudante')
  const c=g.createImageBitmap(foto,o);h.onerror({});assert.equal((await c).de,'aquí');assert.ok(h.fin);await g.createImageBitmap(foto,o);assert.equal(aqui.length,5);assert.equal(h.cola.length,1)
  const sin={createImageBitmap:async()=>1,Worker:class{constructor(){throw Error('bloqueado')}}};abrirAparte(sin);assert.equal(await sin.createImageBitmap(foto),1)
+ // Si ni siquiera se le puede entregar el pedido, se abre aquí de una vez.
+ const mudo={createImageBitmap:async()=>({de:'aquí'}),Worker:class{postMessage(){throw Error('DataCloneError')}terminate(){}}};abrirAparte(mudo);assert.equal((await mudo.createImageBitmap(foto,o)).de,'aquí')
  // Un ayudante que recibe y no contesta: a los 10 s se cierra y lo pendiente se abre aquí. El que contesta a tiempo no se cierra.
  {
   const reales=[globalThis.setTimeout,globalThis.clearTimeout],citas=[],abiertas=[],hs=[]

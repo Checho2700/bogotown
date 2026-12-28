@@ -69,7 +69,7 @@ export function abrirAparte(global,plazo=10000){
   hilo.onerror=hilo.onmessageerror=e=>{e.preventDefault?.();aqui()}
  }catch{hilo=null}
  global.createImageBitmap=(archivo,opciones,...recorte)=>!hilo||recorte.length||!(archivo instanceof Blob)?abrir(archivo,...opciones===undefined?[]:[opciones],...recorte):
-  new Promise((listo,mal)=>{esperan.set(++n,{archivo,opciones,listo,mal,reloj:setTimeout(aqui,plazo)});hilo.postMessage([n,archivo,opciones])})
+  new Promise((listo,mal)=>{esperan.set(++n,{archivo,opciones,listo,mal,reloj:setTimeout(aqui,plazo)});try{hilo.postMessage([n,archivo,opciones])}catch{aqui()}})
 }
 if(telefono){
  repartirDescargas(globalThis,6)

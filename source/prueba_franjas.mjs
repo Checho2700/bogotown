@@ -76,6 +76,15 @@ for(const dibujado of [false,true]){
  assert.equal(sueltas,1,'La copia se suelta una vez, al final');assert.equal(subidas.at(-1).mips,true);assert.equal(t.generateMipmaps,true);assert.equal(t.layerUpdates.size,0)
  assert.equal(props.get(t).__version,t.version,'Three no lo vuelve a subir')
 }
+// En la carga cabe entero en un turno: sube de una sola vez, sin repartirlo.
+{
+ const veces=[],props=new Map(),r={capabilities:{maxTextureSize:8192},getContext:()=>({isContextLost:()=>false}),properties:{get:t=>props.get(t)??props.set(t,{}).get(t)},
+  initTexture(t){veces.push(t.layerUpdates.size);this.properties.get(t).__version=t.version}}
+ const f=franjas(T,r),t=new T.DataArrayTexture(new Uint8Array(256*256*4*25),256,256,25);t.needsUpdate=true;f.capas(t)
+ const antes=performance.now;performance.now=()=>antes.call(performance)+1e6
+ try{f.avanzar()}finally{performance.now=antes}
+ assert.deepEqual(veces,[0]);assert.equal(f.pendientes,0)
+}
 // Con el Three del juego de verdad: todas las capas quedan en la misma textura, que se reserva una sola vez, y los mipmaps se calculan
 // una vez, con todas puestas. Si se pierden los gráficos a la mitad, el arreglo sigue entero y sube de nuevo completo.
 {

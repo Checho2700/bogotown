@@ -187,11 +187,7 @@ export function prepararProgramas(T,scene,camera,renderer){
     // Sin KHR, una valla puesta tras el enlace dice lo mismo. Jugando, el primer dibujo esperaba de 35 a 60 ms por los uniforms.
     else if(sinEspera&&plan.enJuego)for(const p of datos?.programs?.values()||[])if(!consultados.has(p))enlace.add(p)
    }
-   if(sinEspera&&enlace.size){
-    const gl=renderer.getContext()
-    if(enlazado)gl.deleteSync(enlazado)
-    enlazado=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()
-   }
+   if(sinEspera&&enlace.size)avisar()
   }finally{
    lista.length=0
    renderer.setRenderTarget(previo,cara,nivel)
@@ -205,6 +201,12 @@ export function prepararProgramas(T,scene,camera,renderer){
    break
   }
  }
+ // Una valla tras lo pedido: cuando pasa, la GPU ya enlazó.
+ function avisar(){
+  const gl=renderer.getContext()
+  if(enlazado)gl.deleteSync(enlazado)
+  enlazado=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()
+ }
  // Leer los tres registros de diagnóstico en WebGL puede esperar a
  // toda la cola de dibujo. Omitirlos sólo con enlace exitoso confirmado.
  function leerUniforms(p){
@@ -216,11 +218,19 @@ export function prepararProgramas(T,scene,camera,renderer){
    consultados.add(p)
   }finally{if(comprobar)debug.checkShaderErrors=comprobar}
  }
- // Al terminar la carga, con la GPU al día: los programas anticipados que aún no se han dibujado.
- registrar.consultar=()=>{
+ // Al terminar la carga, los programas anticipados que aún no se han dibujado. Si la GPU sigue ocupada, preguntarle ahora la esperaría con
+ // el juego quieto: quedan para cuando avise.
+ registrar.consultar=alDia=>{
   if(!sinEspera||renderer.getContext().isContextLost())return
-  for(const p of renderer.info.programs)if(p.program){p.getUniforms();consultados.add(p)}
-  enlace.clear()
+  if(alDia){
+   for(const p of renderer.info.programs)if(p.program){p.getUniforms();consultados.add(p)}
+   enlace.clear()
+   return
+  }
+  for(const p of renderer.info.programs)if(p.program&&!consultados.has(p))enlace.add(p)
+  if(!enlace.size)return
+  avisar()
+  if(!pendiente)programar()
  }
  function completar(){
   if(sinEspera&&enlazado){

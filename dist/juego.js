@@ -1529,11 +1529,12 @@ function comprobarInicio(){
  gl.flush()
  const limite=performance.now()+3500
  function presentar(){
-  if(valla&&gl.clientWaitSync(valla,0,0)===gl.TIMEOUT_EXPIRED&&performance.now()<limite){
+  const espera=valla?gl.clientWaitSync(valla,0,0):0
+  if(valla&&espera===gl.TIMEOUT_EXPIRED&&performance.now()<limite){
    requestAnimationFrame(presentar);return
   }
   if(valla)gl.deleteSync(valla)
-  try{precompilar?.consultar()}catch(e){console.warn('No se pudieron consultar los programas.',e)}
+  try{precompilar?.consultar(espera===gl.ALREADY_SIGNALED||espera===gl.CONDITION_SATISFIED)}catch(e){console.warn('No se pudieron consultar los programas.',e)}
   $('#track').style.setProperty('--avance',1)
   apurarAutos(false);ciudad.soloBajar=false
   dispatchEvent(new Event('juego-listo'))
