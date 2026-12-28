@@ -31,6 +31,7 @@ import {genteOccidente as genteVenecia,puestosOccidente as puestosVenecia} from 
 import {genteKennedy,puestosKennedy} from './kennedyGente.js'
 import {genteKennedy as genteKennedy_kennedy2,puestosKennedy as puestosKennedy_kennedy2} from './kennedyOccidenteGente.js'
 import {gentePortal,puestosPortal} from './portalNorteGente.js'
+import {genteNorte,puestosNorte} from './norteGente.js'
 const {sin,cos,atan2,hypot,abs,min,max,floor,round,PI}=Math
 
 // Tope de puestos cargados, personas que atienden y clientes.
@@ -452,6 +453,7 @@ const FIJOS=[
  ...puestosVenecia,
  // Calles comerciales de Patio Bonito, Castilla y Corabastos.
  ...puestosKennedy_kennedy2,
+ ...puestosNorte,
  // Complejo judicial, La Modelo y La Picota.
  ...puestosJusticia,
  // Calle 19, de la Tercera a la Trece.
@@ -956,7 +958,7 @@ export function vendedores({altura:a}){
   soltar(q.persona);q.persona=null
  }
  // Gente de las plazas de mercado: atiende, compra o lleva la zorra. Sólo los más cercanos, hasta GENTE.
- const puestosPlaza=[...genteTunjuelito,...genteVenecia,...gentePlazas,...genteVictorino,...gente19,...genteRevisados,...genteNorteOriental,...genteServicios,...genteJusticia,...genteAndresitos,...genteCentros,...genteOccidente,...genteBosa,...genteOriente,...genteKennedy,...genteKennedy_kennedy2,...gentePortal].map((f,i)=>({f,i,persona:null,ramo:-1,tela:-1,zorra:-1,px:f.x,pz:f.z,s:0,ida:1,pausa:0,d:0}))
+ const puestosPlaza=[...genteTunjuelito,...genteVenecia,...gentePlazas,...genteVictorino,...gente19,...genteRevisados,...genteNorteOriental,...genteServicios,...genteJusticia,...genteAndresitos,...genteCentros,...genteOccidente,...genteBosa,...genteOriente,...genteKennedy,...genteKennedy_kennedy2,...gentePortal,...genteNorte].map((f,i)=>({f,i,persona:null,ramo:-1,tela:-1,zorra:-1,px:f.x,pz:f.z,s:0,ida:1,pausa:0,d:0}))
  let elegidos=new Set(),repaso=0
  function plazas(dt,p,t,now){
   repaso-=dt
