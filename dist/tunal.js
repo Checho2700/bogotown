@@ -1,6 +1,6 @@
 // TransMiCable, del Portal Tunal al Mirador. El parque está en parqueTunal.js. Ejes OSM proyectados en metros del mapa.
 import {estaciones} from './cableBolivar.js'
-import {estacion,escalinata,linea as cable,celdasLinea,murosEstacion,murosEscalinata,enPlanta,texto} from './cableBolivarEstaciones.js'
+import {estacion,escalinata,linea as cable,celdasLinea,murosEstacion,murosPilonas,murosEscalinata,enPlanta,texto} from './cableBolivarEstaciones.js'
 import {cargarPagina} from './relieve.js'
 const celda=(x,z)=>Math.round(x/256)+'_'+Math.round((z+115)/256)
 const {atan2,cos,sin, hypot,ceil,max,min}=Math
@@ -153,6 +153,7 @@ function* lucero(k,T,n,d){
 // Choques de las estaciones, la escalinata, el museo y las columnas.
 export function murosInstitucionales(id,rect){
  for(const e of estaciones)if(celda(...e.centro)===id)murosEstacion(e,rect)
+ murosPilonas(id,rect)
  if(id!=='-16_70')return
  murosEscalinata(rect)
  for(let i=0;i<museo.length;i++){const [x,z,a,l]=arista(museo[i],museo[(i+1)%museo.length]);rect(x+cos(a)*l*.5,z+sin(a)*l*.5,l,.3,a,0,false)}

@@ -4,6 +4,7 @@
 import {altura as suelo,cargarPagina} from './relieve.js'
 import {escaleras} from './bolivarEscalerasDatos.js'
 const {hypot,round,max,min,abs,atan2,ceil}=Math
+const SOBRE=.175 // el prado de los parques va a 14 cm
 const HUELLA=['#c3beb2','#bab5a9','#c8c3b8'],FRENTE='#98948a',CANTO='#a29e94',TUBOS=['#4f7d5f','#c39c3b','#4a6f97','#8f9496']
 const PINTURA=['#3f7fae','#d8a23f','#4c9c84','#c2607f','#8a6bab','#cf7443']
 export const celdasEscaleras=Object.keys(escaleras)
@@ -21,21 +22,28 @@ function* tramo(b,h,n,q){
  if(n===1){// A media distancia, una rampa del tono de los peldaños.
   for(let s=0,m=ceil(L/7);s<m;s++){const f=L*s/m,g=L*(s+1)/m;b.face('cement',[[f,w],[g,w],[g,-w],[f,-w]].map(([s,d])=>{const [x,z]=P(s,d);return [x,.21,z]}),e.color&&s%2?'#b9a9a4':'#b2ada1',[0,0,(g-f)/2,0,(g-f)/2,w,0,w])}
   return}
- let s=0,previa=null,i=0
+ let s=0,antes=0,previa=null,i=0
  while(s<L-.02){
   // Fondo del peldaño: el que da 17 cm de alzada con la pendiente de ahí, entre 28 cm y 1,4 m.
   const g=abs(y(min(L,s+.6))-y(s))/max(.05,min(.6,L-s)),f=min(L-s,max(.28,min(1.4,.17/max(.01,g)))),t=L-s-f<.2?L:s+f
-  // Al nivel del punto más alto del peldaño: el prado de la ladera no asoma por la orilla.
-  const m=(s+t)/2,H=max((y(s)+y(t))/2,y(m,w)-.12,y(m,-w)-.12)+.2
-  cara([[s,w,H],[t,w,H],[t,-w,H],[s,-w,H]],HUELLA[(k+i)%3])
-  if(previa!==null&&abs(H-previa)>.015){const sube=H>previa,lo=min(H,previa),hi=max(H,previa),r=[[s,w,lo],[s,w,hi],[s,-w,hi],[s,-w,lo]];cara(sube?r:r.reverse(),e.color?PINTURA[(k+(i>>1))%6]:FRENTE)}
-  for(const o of [-w,w]){const l0=min(y(s,o),y(t,o))-.2,r=[[s,o,l0],[t,o,l0],[t,o,H],[s,o,H]];cara(o>0?r:r.reverse(),CANTO)}
-  if(previa===null)cara([[0,-w,min(y(0,w),y(0,-w))-.25],[0,w,min(y(0,w),y(0,-w))-.25],[0,w,H],[0,-w,H]].reverse(),FRENTE)
-  if(t>=L-.02)cara([[L,-w,min(y(L,w),y(L,-w))-.25],[L,w,min(y(L,w),y(L,-w))-.25],[L,w,H],[L,-w,H]],FRENTE)
-  previa=H;s=t;if(++i%26===0)yield
+  // Cada orilla queda por encima de su punto más alto: el prado va 14 cm sobre el terreno y se metía en dientes. A lo ancho sigue la
+  // ladera; si el terreno se comba en la mitad, sube todo el peldaño.
+  const D=max(y(s,w),y(t,w)),E=max(y(s,-w),y(t,-w)),comba=max(0,max(y(s),y(t))-(D+E)/2),H=[D+comba+SOBRE,E+comba+SOBRE],h=(d,p=H)=>d>0?p[0]:p[1]
+  const pinta=e.color?PINTURA[(k+(i>>1))%6]:null
+  cara([[s,w,H[0]],[t,w,H[0]],[t,-w,H[1]],[s,-w,H[1]]],HUELLA[(k+i)%3])
+  if(previa!==null&&abs(H[0]+H[1]-previa[0]-previa[1])>.03){
+   const sube=H[0]+H[1]>previa[0]+previa[1],lo=sube?previa:H,hi=sube?H:previa,r=[[s,w,lo[0]],[s,w,hi[0]],[s,-w,hi[1]],[s,-w,lo[1]]];cara(sube?r:r.reverse(),pinta??FRENTE)
+   // El canto va pintado sobre la huella de arriba: así la pintura se ve también bajando.
+   if(pinta){const q=sube?min(t,s+.13):s,c=sube?s:s-min(.13,s-antes);cara([[c,w,hi[0]+.006],[q,w,hi[0]+.006],[q,-w,hi[1]+.006],[c,-w,hi[1]+.006]],pinta)}
+  }
+  for(const o of [-w,w]){const l0=min(y(s,o),y(t,o))-.2,r=[[s,o,l0],[t,o,l0],[t,o,h(o)],[s,o,h(o)]];cara(o>0?r:r.reverse(),CANTO)}
+  const pie=s=>min(y(s,w),y(s,-w))-.25
+  if(previa===null)cara([[0,-w,pie(0)],[0,w,pie(0)],[0,w,H[0]],[0,-w,H[1]]].reverse(),FRENTE)
+  if(t>=L-.02)cara([[L,-w,pie(L)],[L,w,pie(L)],[L,w,H[0]],[L,-w,H[1]]],FRENTE)
+  previa=H;antes=s;s=t;if(++i%22===0)yield
  }
  // Sardinel bajo a los dos lados, donde queda campo.
- if(w>.85)for(let j=0,m=ceil(L/2.6);j<m;j++)for(const r of [-1,1]){const f=L*j/m,g=L*(j+1)/m,o=r*w,O=r*(w+.13),Y=(s,d)=>max(y(s,d),y(s,0))+.36,t=r>0?[[f,O,Y(f,o)],[g,O,Y(g,o)],[g,o,Y(g,o)],[f,o,Y(f,o)]]:[[f,o,Y(f,o)],[g,o,Y(g,o)],[g,O,Y(g,o)],[f,O,Y(f,o)]];cara(t,'#aca89e')
+ if(w>.85)for(let j=0,m=ceil(L/2.6);j<m;j++)for(const r of [-1,1]){const f=L*j/m,g=L*(j+1)/m,o=r*w,O=r*(w+.13),Y=(s,d)=>y(s,d)+.4,t=r>0?[[f,O,Y(f,o)],[g,O,Y(g,o)],[g,o,Y(g,o)],[f,o,Y(f,o)]]:[[f,o,Y(f,o)],[g,o,Y(g,o)],[g,O,Y(g,o)],[f,O,Y(f,o)]];cara(t,'#aca89e')
   for(const [d,m] of [[O,r],[o,-r]]){const c=[[f,d,y(f,d)-.1],[g,d,y(g,d)-.1],[g,d,Y(g,o)],[f,d,Y(f,o)]];cara(m>0?c:c.reverse(),CANTO)}
   if(j%8===7)yield}
  const tubo=TUBOS[k%4]

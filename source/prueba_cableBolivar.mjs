@@ -102,6 +102,8 @@ try{
   for(let g=0;g<8&&lejos<.6;g++){Object.assign(p,{x,z});piso.instalar();cuadro(.02);const a=p.x,b=p.z;for(let i=0;i<20;i++)paso(a+4*Math.cos(g*.785),b+4*Math.sin(g*.785),.03);lejos=max(lejos,hypot(p.x-a,p.z-b))}
   assert.ok(lejos>=.6,`${e.id}: se queda atrapado en t=${t.toFixed(1)}, d=${d.toFixed(1)}`)
  }
+ // Por dentro tampoco se mete uno en el muro del frente.
+ for(const e of C.estaciones)for(const m of [-1,1]){const d=e.puerta+m*(e.vano+1.2);if(Math.abs(d)>C.GRADA(e)[0]-.5)continue;entrar(e,m);const a=e.va+e.rampa+.8;ir(...en(e,a,m*g(e)),'grada',.4);ir(...en(e,3.6,m*g(e)),'vuelve',.3);ir(...en(e,3.6,d),'vestíbulo',.3);for(let i=0;i<60;i++)paso(...en(e,-3,d),.03);const t=e.t(e.L.sd(p.x,p.z)[0]);assert.ok(t>.48,`${e.id}: se mete en el muro del frente, t=${t.toFixed(2)}`)}
  // Desde afuera no se atraviesan las paredes.
  for(const e of C.estaciones)for(const [t,d,T,D] of [[e.fondo/2,e.W+3,e.fondo/2,0],[e.fondo/2,-e.W-3,e.fondo/2,0],[e.fondo+7,6,e.fondo/2,6]]){
   llegar(...en(e,t,d));for(let i=0;i<140;i++)paso(...en(e,T,D),.03);const [s,w]=e.L.sd(p.x,p.z);assert.ok(!(e.t(s)>.6&&e.t(s)<e.fondo-.6&&abs(w)<e.W-.6),`${e.id}: se atraviesa el muro desde (${t.toFixed(0)}, ${d})`)

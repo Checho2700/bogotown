@@ -146,7 +146,7 @@ const adentro=(e,x,z,r=0)=>{const [s,d]=e.L.sd(x,z),t=e.t(s);return t>-r&&t<e.fo
 // Muros de adentro: el frente con su puerta y el borde de las gradas contra el andén.
 function muro(e,x,z,r,y){
  const [s,d]=e.L.sd(x,z),t=e.t(s),a=abs(d),[g0]=GRADA(e)
- if(t>-.3-r&&t<r&&abs(d-e.puerta)>e.vano-r)return true
+ if(t>-.3-r&&t<.3+r&&abs(d-e.puerta)>e.vano-r)return true
  if(t>.3-r&&t<2+r&&a>g0-r)return true // taquillas
  return t>e.va-r&&t<e.va+e.rampa+r&&a>g0-.25-r&&a<g0+r
 }

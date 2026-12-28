@@ -190,9 +190,12 @@ export function* linea(k,id,n){
  yield
  for(const t of q.pilas){pilona(k,t,n);yield}
 }
+// Base de la pilona: la de la Calle 67C Bis cabe apenas entre la calzada y la plaza.
+const zapata=([x,z])=>abs(x+3201.7)<1&&abs(z-16846.3)<1?[1.5,1.5]:[3.5,3]
+export function murosPilonas(id,rect){for(const {a,b} of sectores.get(id)?.pilas??[]){const [l,w]=zapata(a);rect(a[0],a[1],l,w,atan2(b[1]-a[1],b[0]-a[0]),0,false)}}
 function pilona(k,{a,b},n){
  const [x,z,h]=a,m=k.marco(x,z,atan2(b[1]-z,b[0]-x)),y=k.altura(x,z)
- m.caja(GRIS,0,y-.5,0,3.5,1.44,3)
+ {const [l,w]=zapata(a);m.caja(GRIS,0,y-.5,0,l,1.44,w)}
  m.tramo(GRIS,0,y-.12,0,0,h-.35,0,.8,.325,8)
  m.caja(ACERO,0,h-1.1,0,1.68,.54,5.5)
  if(!n)return

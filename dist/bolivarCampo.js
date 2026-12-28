@@ -51,37 +51,47 @@ const caja=p=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const [x,z] of p){a=min(a,x);b=
 const toca=(q,id,m=8)=>{const [i,j]=id.split('_').map(Number),X=i*256-128,Z=j*256-243;return q[1]>X-m&&q[0]<X+256+m&&q[3]>Z-m&&q[2]<Z+256+m}
 const piezas=[...canteras.map((p,i)=>[mordido(p,9),i%3===2?'tierra':'recebo']),...caminos.map(([w,l])=>[mordido(franja(l,w),8,1),'recebo']),...lotes.map(p=>[mordido(p,9,1.5),'tierra'])].map(([p,t])=>({p,t,q:caja(p)}))
 const escuelas=colegios.map(p=>({p,q:caja(p)}))
+// El patio de un colegio se tiende con su lindero exacto, salvo donde el mapa ya le trae prados.
+const conPatio=(e,id,d)=>toca(e.q,id,0)&&!d[2].some(z=>(z[0]<=2||z[2]==='prado')&&z[1].some(([x,y])=>dentro(e.p,x,y)))
 export const celdasCampo='-10_63 -10_64 -10_65 -10_66 -10_67 -10_68 -10_69 -10_70 -10_71 -10_72 -10_73 -10_74 -10_75 -10_76 -11_63 -11_64 -11_65 -11_66 -11_67 -11_68 -11_69 -11_70 -11_71 -11_72 -11_73 -11_74 -11_75 -11_76 -12_63 -12_64 -12_65 -12_66 -12_67 -12_68 -12_69 -12_70 -12_71 -12_72 -12_73 -12_74 -12_75 -13_64 -13_65 -13_66 -13_67 -13_68 -13_69 -13_70 -13_71 -13_72 -13_73 -13_74 -13_75 -14_64 -14_65 -14_66 -14_67 -14_68 -14_69 -14_70 -14_71 -14_72 -14_73 -14_74 -14_75 -15_64 -15_65 -15_66 -15_67 -15_68 -15_69 -15_70 -15_71 -15_72 -15_73 -15_74 -15_75 -16_65 -16_66 -16_67 -16_68 -16_69 -16_70 -16_71 -16_72 -16_73 -16_74 -16_75 -17_65 -17_66 -17_67 -17_68 -17_69 -17_70 -17_71 -17_72 -17_73 -17_74 -17_75 -18_65 -18_66 -18_67 -18_68 -18_69 -18_70 -18_71 -18_72 -19_65 -19_66 -19_67 -19_68 -19_69 -19_70 -19_71 -19_72 -20_66 -20_67 -20_68 -20_69 -20_70 -20_71 -20_72 -21_66 -21_67 -21_68 -21_69 -21_70 -21_71 -21_72 -22_66 -22_67 -22_68 -22_69 -22_70 -22_71 -22_72 -22_73 -23_67 -23_68 -23_69 -23_70 -23_71 -23_72 -23_73 -24_67 -24_68 -24_69 -24_70 -24_71 -24_72 -24_73 -25_67 -25_68 -25_69 -25_70 -25_71 -26_67 -26_68 -26_69 -26_70 -27_68 -2_61 -2_62 -3_61 -3_62 -3_63 -3_64 -3_65 -3_66 -4_61 -4_62 -4_63 -4_64 -4_65 -4_66 -4_67 -4_68 -4_69 -4_70 -4_71 -5_61 -5_62 -5_63 -5_64 -5_65 -5_66 -5_67 -5_68 -5_69 -5_70 -5_71 -5_72 -5_73 -6_62 -6_63 -6_64 -6_65 -6_66 -6_67 -6_68 -6_69 -6_70 -6_71 -6_72 -6_73 -6_74 -6_75 -7_62 -7_63 -7_64 -7_65 -7_66 -7_67 -7_68 -7_69 -7_70 -7_71 -7_72 -7_73 -7_74 -7_75 -8_62 -8_63 -8_64 -8_65 -8_66 -8_67 -8_68 -8_69 -8_70 -8_71 -8_72 -8_73 -8_74 -8_75 -8_76 -9_63 -9_64 -9_65 -9_66 -9_67 -9_68 -9_69 -9_70 -9_71 -9_72 -9_73 -9_74 -9_75 -9_76'.split(' ')
 const mias=new Set(celdasCampo)
 // ---------- Concreto o monte ----------
-const LADO=64,PASO=4,mapas=new Map()
-/** Cuadrícula de 4 m: 1 junto a casas, calles y pasos, que van en concreto; lo demás es monte. */
+const LADO=64,PASO=4,mapas=new Map(),aulasDe=new Map()
+/** Cuadrícula de 4 m: 1 entre casas y en patios, que van en concreto; lo demás es monte. El monte llega hasta debajo del andén y contra
+ *  los muros: así su borde es el del andén o el de la casa, derecho, y no el diente de la cuadrícula. */
 export function mapaDeBarrio(id,d){
  const [i,j]=id.split('_').map(Number),X=i*256-128,Z=j*256-243,g=new Uint8Array(LADO*LADO)
- const marca=(x,z,r)=>{for(let u=max(0,floor((x-r-X)/PASO));u<=min(LADO-1,floor((x+r-X)/PASO));u++)for(let v=max(0,floor((z-r-Z)/PASO));v<=min(LADO-1,floor((z+r-Z)/PASO));v++)if(!g[u*LADO+v]&&hypot(X+(u+.5)*PASO-x,Z+(v+.5)*PASO-z)<r)g[u*LADO+v]=1}
- const orilla=(p,r,cierra)=>{for(let k=cierra?0:1;k<p.length;k++){const [a,b]=p[(k||p.length)-1],[c,e]=p[k],m=max(1,ceil(hypot(c-a,e-b)/3));for(let s=0;s<m;s++)marca(a+(c-a)*s/m,b+(e-b)*s/m,r)}}
- for(const e of d[1])orilla(e[3],4.6,true)
- for(const v of d[0])if(!v[6])orilla(v[3],v[0]/100+3.6)
- for(const z of d[2])if(z[0]===5||z[0]===8)orilla(z[1],4)
- // Las estaciones del cable tienen plazoleta alrededor.
- for(const e of estaciones){const [x,z]=e.centro;if(toca([x-34,x+34,z-34,z+34],id,0))marca(x,z,34)}
- // Un retazo de menos de 400 m² entre casas es un patio de concreto, no monte.
- const visto=new Uint8Array(LADO*LADO)
+ const marca=(x,z,r,m)=>{for(let u=max(0,floor((x-r-X)/PASO));u<=min(LADO-1,floor((x+r-X)/PASO));u++)for(let v=max(0,floor((z-r-Z)/PASO));v<=min(LADO-1,floor((z+r-Z)/PASO));v++)if(!(g[u*LADO+v]&m)&&hypot(X+(u+.5)*PASO-x,Z+(v+.5)*PASO-z)<r)g[u*LADO+v]|=m}
+ const orilla=(p,r,cierra,m)=>{for(let k=cierra?0:1;k<p.length;k++){const [a,b]=p[(k||p.length)-1],[c,e]=p[k],n=max(1,ceil(hypot(c-a,e-b)/3));for(let s=0;s<n;s++)marca(a+(c-a)*s/n,b+(e-b)*s/n,r,m)}}
+ // 1: cerca de una casa. 2: la calzada y su andén, donde el monte no pasa de un lado al otro. 4: plazoleta, siempre concreto.
+ for(const e of d[1])orilla(e[3],4.6,true,1)
+ for(const v of d[0])if(!v[6])orilla(v[3],v[0]/100+1.2,false,2)
+ for(const z of d[2])if(z[0]===5||z[0]===8)orilla(z[1],4,false,1)
+ for(const e of estaciones){const [x,z]=e.centro;if(toca([x-34,x+34,z-34,z+34],id,0))marca(x,z,34,4)}
+ // Los campos abiertos de más de 400 m² son monte; un retazo menor es un patio.
+ const visto=new Uint8Array(LADO*LADO),monte=new Uint8Array(LADO*LADO),VECINAS=[[1,0],[-1,0],[0,1],[0,-1]]
  for(let k=0;k<LADO*LADO;k++){
   if(g[k]||visto[k])continue
   const l=[k];visto[k]=1;let borde=false
-  for(let i=0;i<l.length;i++){const c=l[i],u=c/LADO|0,v=c%LADO;if(!u||!v||u===LADO-1||v===LADO-1)borde=true;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=u+a,z=v+b,n=x*LADO+z;if(x>=0&&z>=0&&x<LADO&&z<LADO&&!g[n]&&!visto[n]){visto[n]=1;l.push(n)}}}
-  if(l.length<(borde?10:26))for(const c of l)g[c]=1
+  for(let i=0;i<l.length;i++){const c=l[i],u=c/LADO|0,v=c%LADO;if(!u||!v||u===LADO-1||v===LADO-1)borde=true;for(const [a,b] of VECINAS){const x=u+a,z=v+b,n=x*LADO+z;if(x>=0&&z>=0&&x<LADO&&z<LADO&&!g[n]&&!visto[n]){visto[n]=1;l.push(n)}}}
+  if(l.length>=(borde?10:26))for(const c of l)monte[c]=1
  }
+ // De ahí crece dos cuadros más, contra los muros y bajo el andén.
+ for(let paso=1;paso<3;paso++)for(let k=0;k<LADO*LADO;k++)if(monte[k]===paso)for(const [a,b] of VECINAS){const u=(k/LADO|0)+a,v=k%LADO+b,n=u*LADO+v;if(u>=0&&v>=0&&u<LADO&&v<LADO&&!monte[n]&&!(g[n]&4)&&!(g[k]&2))monte[n]=paso+1}
+ for(let k=0;k<LADO*LADO;k++)g[k]=monte[k]?0:1
  return g
 }
 export const sustituye=()=>false
 export function arboladoOnce(id,d){
  if(!mias.has(id)||d.campoCB)return
  d.campoCB=true;mapas.set(id,mapaDeBarrio(id,d))
+ // Los demás colegios quedan con el prado hasta el muro: su lindero en cuadros se veía en dientes.
+ const suyas=escuelas.filter(e=>conPatio(e,id,d));aulasDe.set(id,suyas)
+ const patios=suyas.map(e=>enCuadro(e.p,id)).filter(r=>r.length>2)
  // El agua de los fosos la pone este módulo; ni árboles en ella ni en las canteras.
  const l=lagunas.filter(q=>toca(q.caja,id)),c=piezas.filter(q=>toca(q.q,id,0))
  for(const q of c){const r=enCuadro(q.p,id);if(r.length>2)d[2].push([5,r,q.t])}
+ for(const r of patios)d[2].push([5,r,'losa'])
  if(l.length)for(const z of d[2])if(z[0]===3)z[2]='humedal'
  if(l.length||c.length)d[3]=d[3].filter(([x,z])=>!l.some(q=>x>q.caja[0]&&x<q.caja[1]&&z>q.caja[2]&&z<q.caja[3]&&alto(x,z)<q.y+.8)&&!c.some(q=>dentro(q.p,x,z)))
 }
@@ -89,12 +99,12 @@ let alto=()=>0
 const ARENA={recebo:['old',0xf8efdc,4.7,'recebo',true],tierra:['old',0xf3c8ab,5.3,'tierra',true]},MONTE=['grass',0x7c9468,7,'monteCB'],SECO=['grass',0x9a9a68,7,'secoCB']
 export function pisoLotes(i,j){
  const id=i+'_'+j,g=mapas.get(id);if(!mias.has(id))return null
- const X=i*256-128,Z=j*256-243,cerca=piezas.filter(q=>toca(q.q,id,0)),aulas=escuelas.filter(q=>toca(q.q,id,0))
+ const X=i*256-128,Z=j*256-243,cerca=piezas.filter(q=>toca(q.q,id,0)),aulas=aulasDe.get(id)??[]
  return {*preparar(){},suelo(x,z,monte){
   // Bajo la tierra, el mismo piso; en la orilla manda el contorno.
   for(const q of cerca)if(dentro(q.p,x,z)&&dentro(q.p,x-2.5,z-2.5)&&dentro(q.p,x+2.5,z-2.5)&&dentro(q.p,x-2.5,z+2.5)&&dentro(q.p,x+2.5,z+2.5))return ARENA[q.t]
   // El patio de un colegio va hasta su lindero.
-  if(!monte&&aulas.some(q=>x>q.q[0]&&x<q.q[1]&&z>q.q[2]&&z<q.q[3]&&dentro(q.p,x,z)))return null
+  if(!monte&&aulas.some(q=>x>q.q[0]&&x<q.q[1]&&z>q.q[2]&&z<q.q[3]&&[-1.4,1.4].every(a=>[-1.4,1.4].every(b=>dentro(q.p,x+a,z+b)))))return null
   if(!monte&&g&&g[min(LADO-1,max(0,floor((x-X)/PASO)))*LADO+min(LADO-1,max(0,floor((z-Z)/PASO)))])return null
   return sin(x*.031+1.7*sin(z*.017))+sin(z*.037-1.1*sin(x*.021))>.55?SECO:MONTE
  }}
