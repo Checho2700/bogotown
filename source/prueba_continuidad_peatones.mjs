@@ -151,6 +151,15 @@ function pruebasPuntuales(){
   assert.equal(vida(p,1/30,50,[]),false)
   assert.equal(q.g,undefined)
  }
+ {
+  // Quien cruza se dibuja aunque lo estén mirando: si su modelo llegó tarde, se asoma de a poco.
+  const {persona,paso,plantillas}=ensayo()
+  const q=persona(0,-20);q.cruce=0;q.modelo='tardio'
+  paso();plantillas.set(q.modelo,plantillas.get(0));paso()
+  assert.ok(q.g.visible&&q.cobertura.value<.1,'sin aparecer de golpe')
+  for(let i=0;i<30;i++)paso()
+  assert.equal(q.cobertura.value,1)
+ }
  // Para entrar se espera el modelo de quien está cerca, no el de quien apenas se ve.
  for(const [z,entra] of [[-50,true],[-20,false]]){
   const {persona,vida,p}=ensayo()
