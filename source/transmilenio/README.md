@@ -108,7 +108,8 @@ node source/prueba_caminosTM.mjs
 
 - `afueraTM.js` mueve a cada persona en coordenadas del camino (metros desde la boca y metros a un costado). Nadie se sale del tablero ni pisa la calzada fuera de una cebra.
 - La gente nace y se retira a más de 75 m o a espaldas del jugador. Quien llega a su destino a la vista espera ahí y, si no lo dejan de mirar, se devuelve.
-- Sin salida a la calle: Portal Norte (en la realidad es un túnel; solo hay transbordo entre plataformas) y Portal 20 de Julio (faltan cebras desde sus bocas).
+- Sin salida a la calle: Portal 20 de Julio (faltan cebras desde sus bocas).
+- Portal Norte entra por el puente peatonal de la Calle 174: `portalNortePlano.js` trae el tablero, el mezanine y las escaleras, y ajusta la planta oficial al cargar (`ajustarPlanta`). Lo prueba `source/prueba_portalNorteAcceso.mjs`.
 
 ## Recorridos, flota y estructuras
 

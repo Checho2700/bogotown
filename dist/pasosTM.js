@@ -2,6 +2,7 @@
 // dónde se recuesta la gente y qué camino une dos puntos. Sin mallas ni azar
 // global: la misma estación da siempre el mismo plano.
 import {contiene,cotaPiso,piezaEn} from './pisoTM.js'
+import {sinMuebles} from './portalNortePlano.js'
 import {puertasEstacion} from './estacionTM.js'
 const {abs,atan2,ceil,cos,floor,hypot,max,min,sin,PI}=Math
 export const LADO=.5            // celda del plano, m
@@ -59,6 +60,7 @@ export function mueblesTM(e){
    for(let i=0;i<k;i++){
     const s=a+(b-a)*(i+.5)/k,w=ancho(p,F,s);if(!w)continue
     const c=(w[0]+w[1])/2,r=(w[1]-w[0])/2
+    if(sinMuebles(e,X(F,s,c),Z(F,s,c)))continue
     for(const f of filas){
      const d=c+f*r;if(!contiene(p.puntos,X(F,s,d),Z(F,s,d)))continue
      cajas.push(rect(F,s-.34,s+.34,d-.34,d+.34))

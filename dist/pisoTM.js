@@ -1,6 +1,7 @@
 // Piso, muros y entradas de las estaciones troncales. Sin mallas: lo usan el
 // dibujo (estacionTM.js), los pasajeros, el jugador, los autos y las pruebas.
 import {plantasTM} from './plantaTM.js'
+import {ajustarPlanta} from './portalNortePlano.js'
 import {estacionesElevadas,salidasElevadas} from './crucesZonas.js'
 const {abs,ceil,cos,floor,hypot,max,min,sin}=Math
 // Cota del andén sobre el MDT: calzada (.188) más la altura de embarque.
@@ -19,7 +20,7 @@ function distancia(x,z,a,b,c,d){
  return hypot(x-a-t*u,z-b-t*v)
 }
 // Las estaciones cerradas (estado 1) se dibujan tras un cerramiento y no tienen piso.
-export const estacionesTM=plantasTM.map(e=>{
+export const estacionesTM=plantasTM.map(ajustarPlanta).map(e=>{
  const xs=e.piezas.flatMap(p=>p[1].map(q=>q[0])),zs=e.piezas.flatMap(p=>p[1].map(q=>q[1]))
  return {...e,x:e.ancla[0],z:e.ancla[1],a:e.ancla[2],abierta:e.estado===0,
   caja:[min(...xs),min(...zs),max(...xs),max(...zs)],
