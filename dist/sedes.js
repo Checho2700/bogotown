@@ -465,7 +465,7 @@ const conjuntos=[
  [enCeldas('-1_28 -1_29 -1_33 -1_35 -2_26 -2_29 -2_30 -2_32 -2_37 -3_29 -3_30 -3_32 -3_33 -3_35 -4_25 -4_32 -4_33 -6_31 0_26 0_29 0_31 1_30 1_34 1_35 2_32 2_33 0_24 -5_38'),()=>import('./martiresSitios.js'),'dibujar'],
  [enCeldas('-1_34 -1_35 -2_35 -3_31 -3_33 -3_35 -4_30 -5_30 -5_35'),()=>import('./martiresParques.js'),'dibujar'],
  // El patio de la carrilera entre Sanfaçon y la Estación de la Sabana.
- [enCeldas('2_32 2_33'),()=>import('./martiresPatio.js'),'dibujar'],
+ [enCeldas('2_32 2_33 3_32'),()=>import('./martiresPatio.js'),'dibujar'],
  // Avenida Calle 80: Puente de Guadua y frentes.
  [enCeldas('-38_-4 -38_-5 -38_-6 -37_-5 -37_-6 -1_6 -2_6 -3_5 -4_5 -9_4 -10_3 -10_4 -11_3 -13_2 -13_3 -14_2 -19_1 -20_1 -21_0 -22_0 -25_0 -26_1 -29_0 -30_0 -34_-2 -35_-3 -36_-3 -36_-4 -37_-3 -37_-4 -34_-3 -33_-2 -32_-2 -32_-1 -31_-1 -30_-1 -21_1 -20_0 -3_6 -5_5 -6_5 -8_4 -7_4 -6_4 -12_3 -16_1 -15_1 -15_2 -17_1 -18_1 -22_1 -24_0 -23_0 -27_0 -26_0 -28_0 -11_4 -5_4 -7_5 -12_2 -29_-1'),()=>import('./calle80.js'),'dibujar'],
  // Avenida Boyacá, de la 170 a la Autopista Sur: separadores, Canal Boyacá y frentes. Va después de las otras avenidas: en un cruce mandan los separadores de ellas.
