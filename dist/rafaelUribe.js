@@ -1,7 +1,7 @@
 // Rafael Uribe Uribe: Cementerio del Sur, iglesias del Claret, San Ignacio y San Judas Tadeo, glorietas del Claret y del Inglés, parque
 // Villa Mayor, polideportivo de Quiroga, tanque y parque de Santa Lucía, cantera de Chircales, Alcaldía Local y los colegios grandes.
 // Volúmenes, canchas y pisos los arma colegiosNorte.js con rafaelUribeDatos.js (source/rafaelUribe/datos.mjs); aquí van las piezas propias.
-import {crear,dibujarConjunto,dentro} from './colegiosNorte.js'
+import {crear,dibujarConjunto,dentro,cercaDe} from './colegiosNorte.js'
 import {borde,centro,desde,entre,herramientas,horario} from './nacional.js'
 import {tools} from './parquesSalitre.js'
 import {celdaDe} from './almacenesMarcas.js'
@@ -130,12 +130,12 @@ const celdasCiclo=new Set(['-12_44','-12_45','-12_46','-12_47'])
 const celdaHebreo=celdaDe(centro(sitios.find(s=>s.id==='hebreo').lindero))
 const celdaIngles=celdaDe(glorietas[0]),celdaPortico=celdaDe(portico[0]),alas=portada.alas.flatMap(l=>l.slice(1).map((q,i)=>[l[i],q,[!i,i===l.length-2]])),celdaPuerta=celdaDe(medio(portada.puerta))
 export const celdasUribe=[...new Set([...S.celdasColegios,...senderos.keys(),...muros.keys(),...juegosDe.keys(),...porterias.keys(),...terrazas.keys(),...caminos.keys(),...celdasCantera,...celdasTapa,...celdasCiclo,...Object.keys(pradosUribe),...prados.keys(),...deCopa.keys(),...Object.keys(catastro),celdaIngles,celdaPortico,celdaPuerta])].sort()
-const mias=new Set(celdasUribe),claros=sitios.filter(s=>s.claro).map(s=>s.lindero),losas=porCelda(lapidas,q=>q),cajas=sitios.map(({lindero:l})=>[l,min(...l.map(p=>p[0])),max(...l.map(p=>p[0])),min(...l.map(p=>p[1])),max(...l.map(p=>p[1]))])
-const enSitio=(x,z)=>cajas.some(([l,a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d&&dentro(l,x,z))
+const mias=new Set(celdasUribe),clarosTodos=sitios.filter(s=>s.claro).map(s=>s.lindero),losas=porCelda(lapidas,q=>q),cajasTodas=sitios.map(({lindero:l})=>[l,min(...l.map(p=>p[0])),max(...l.map(p=>p[0])),min(...l.map(p=>p[1])),max(...l.map(p=>p[1]))])
 export const prepararCelda=id=>S.prepararCelda(id)
 const enCantera=(x,z)=>cantera.suelos.some(r=>dentro(r,x,z))
 export function arboladoOnce(id,d){
  if(!mias.has(id)||d.rafaelUribeZona)return
+ const toca=cercaDe(id),claros=clarosTodos.filter(toca),deSitio=cercaDe(id,150),cajas=cajasTodas.filter(q=>deSitio(q[0])),tajo=cantera.suelos.filter(toca),enSitio=(x,z)=>cajas.some(([l,a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d&&dentro(l,x,z))
  if(catastro[id])for(const p of d[1])if(p[0] in catastro[id])[p[1],p[2]]=catastro[id][p[0]]
  if(celdasCiclo.has(id)){const ciclos=d[2].filter(q=>q[0]===7).map(q=>q[1]);d[0].asfalto??=(x,z)=>ciclos.some(l=>l.some((q,i)=>i&&aSegmento(x,z,[l[i-1],q])<7))}
  // En los parques renovados las copas viejas del censo ya no están: quedan las que se ven en la aérea.
@@ -154,8 +154,8 @@ export function arboladoOnce(id,d){
  if(celdasCantera.includes(id)){const verdes=d[2].filter(z=>z[0]===1&&z[1].some(p=>enCantera(...p))||z[0]===1&&cantera.suelos.some(r=>r.some(p=>dentro(z[1],...p)))).map(z=>z[1]),b=d[0].sinAnden;d[2]=d[2].filter(z=>!verdes.includes(z[1]));d[0].sinAnden=(x,z)=>b(x,z)||verdes.some(r=>dentro(r,x,z))}
  // Cantera: la tierra clara va encima del pasto del mapa; ni árboles ni senderos sueltos en el tajo.
  for(const r of cantera.suelos){const q=recortar(r,id);if(q)d[2].push([5,q,'recebo'])}
- const paso=senderos.get(id)??[],vias=caminos.get(id)??[],pisos=sitios.flatMap(s=>[...s.pisos,...s.canchas].map(p=>p[1]))
- d[3]=d[3].filter(([x,z])=>!enCantera(x,z)&&!paso.some(q=>aSegmento(x,z,q.p)<q.w/2+.6)&&!vias.some(q=>aSegmento(x,z,q)<2.6)&&!edificios.some(e=>dentro(e.p,x,z)||e.p.some((a,i)=>aSegmento(x,z,[a,e.p[(i+1)%e.p.length]])<1.2))&&!pisos.some(q=>dentro(q,x,z))&&!infantiles.some(q=>largo(q,[x,z])<7)&&!glorietas.some(q=>largo(q,[x,z])<14)&&!alas.some(q=>aSegmento(x,z,q)<4.5)&&![torres.claret,torres.judas].some(q=>largo(centro(q),[x,z])<4.5))
+ const paso=senderos.get(id)??[],vias=caminos.get(id)??[],pisos=sitios.flatMap(s=>[...s.pisos,...s.canchas].map(p=>p[1])).filter(toca),cuerpos=edificios.filter(e=>toca(e.p))
+ d[3]=d[3].filter(([x,z])=>!tajo.some(r=>dentro(r,x,z))&&!paso.some(q=>aSegmento(x,z,q.p)<q.w/2+.6)&&!vias.some(q=>aSegmento(x,z,q)<2.6)&&!cuerpos.some(e=>dentro(e.p,x,z)||e.p.some((a,i)=>aSegmento(x,z,[a,e.p[(i+1)%e.p.length]])<1.2))&&!pisos.some(q=>dentro(q,x,z))&&!infantiles.some(q=>largo(q,[x,z])<7)&&!glorietas.some(q=>largo(q,[x,z])<14)&&!alas.some(q=>aSegmento(x,z,q)<4.5)&&![torres.claret,torres.judas].some(q=>largo(centro(q),[x,z])<4.5))
 }
 export function murosInstitucionales(id,rect){
  S.murosInstitucionales(id,rect)

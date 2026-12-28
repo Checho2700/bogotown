@@ -1,7 +1,7 @@
 // San Cristóbal: velódromo Primero de Mayo, parques San Cristóbal y Gaitán Cortés, Centro de Felicidad, Villa Javier, colegios Restrepo,
 // Manuelita Sáenz y de La Victoria, Alcaldía Local, Estación de Policía, Bomberos de Bellavista y cuatro iglesias.
 // Volúmenes, canchas y pisos los arma colegiosNorte.js con sanCristobalDatos.js; aquí van las piezas propias.
-import {crear,dibujarConjunto,dentro} from './colegiosNorte.js'
+import {crear,dibujarConjunto,dentro,cercaDe} from './colegiosNorte.js'
 import {borde,centro,desde,entre,herramientas,horario} from './nacional.js'
 import {tools} from './parquesSalitre.js'
 import {celdaDe,frase,mover,palabra,ponerEnMuro,frente} from './almacenesMarcas.js'
@@ -219,14 +219,14 @@ function* piedras(b,id,n){let c=0;for(const [x,z,t,q,f,k] of rocas.get(id)??[]){
 export const catastro={'10_44':{2221303349:[20,1],2221303350:[1,1]},'1_54':{2218993152:[15,1],2218993153:[15,1],2218993154:[1,1]},'2_54':{2219329160:[19,1],2219329159:[4,2]},'12_50':{2221799044:[1,1]},'11_47':{2221532722:[8,1],2221532723:[1,1]},
  '12_46':{2221782559:[14,1]},'12_52':{2221807253:[18,1],2221807254:[18,1]},'8_44':{2220889718:[14,1]},'13_46':{2222032482:[1,1]}}
 export const celdasSanCristobal=[...new Set([...celdasCiclo,...celdasRio,...Object.keys(catastro),...prados.keys(),...hileras.keys(),...puestosCalle.keys(),celdaMural,...S.celdasColegios,...tramosSendero.keys(),...reflectores.keys(),...cercos.keys()])].sort()
-const mias=new Set(celdasSanCristobal),cajas=sitios.map(({lindero:l})=>[l,min(...l.map(p=>p[0])),max(...l.map(p=>p[0])),min(...l.map(p=>p[1])),max(...l.map(p=>p[1]))])
-const enSitio=(x,z)=>cajas.some(([l,a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d&&dentro(l,x,z))
+const mias=new Set(celdasSanCristobal),cajasTodas=sitios.map(({lindero:l})=>[l,min(...l.map(p=>p[0])),max(...l.map(p=>p[0])),min(...l.map(p=>p[1])),max(...l.map(p=>p[1]))])
 export const prepararCelda=id=>S.prepararCelda(id)
 const aSegmento=(x,z,[a,b])=>{const u=b[0]-a[0],v=b[1]-a[1],t=max(0,min(1,((x-a[0])*u+(z-a[1])*v)/(u*u+v*v||1)));return hypot(x-a[0]-u*t,z-a[1]-v*t)}
-const lisas=sitios.flatMap(s=>s.canchas.map(c=>c[1])),enCancha=(x,z)=>lisas.some(q=>dentro(q,x,z))
+const lisas=sitios.flatMap(s=>s.canchas.map(c=>c[1]))
 const muebles=[...infantiles,...bancas]
 export function arboladoOnce(id,d){
  if(!mias.has(id)||d.sanCristobalZona)return
+ const toca=cercaDe(id),deSitio=cercaDe(id,150),cajas=cajasTodas.filter(q=>deSitio(q[0])),enSitio=(x,z)=>cajas.some(([l,a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d&&dentro(l,x,z)),macizos=edificios.filter(e=>toca(e.p)),lisasCerca=lisas.filter(toca)
  if(celdasRio.has(id)){const l=d[2].filter(z=>z[0]===10).map(z=>z[1]);rocas.set(id,sembrarRocas(l,d[0]));d[3]=d[3].filter(([x,z])=>!l.some(r=>r.some((q,i)=>i&&aSegmento(x,z,[r[i-1],q])<3.9)))}
  if(catastro[id])for(const p of d[1])if(p[0] in catastro[id])[p[1],p[2]]=catastro[id][p[0]]
  for(const q of prados.get(id)??[])d[2].push([1,q])
@@ -238,8 +238,8 @@ export function arboladoOnce(id,d){
  d[0].sinAnden=(x,z)=>previo?.(x,z)&&!enSitio(x,z)||[[3,0],[-3,0],[0,3],[0,-3]].every(([u,v])=>enSitio(x+u,z+v))
  // Los senderos del mapa quedan sólo para el minimapa: aquí van con su ancho y su ladrillo.
  for(const z of d[2])if(z[0]>=6&&z[0]<=8&&z[1].every(q=>enSitio(...q)))z[2]='mapa'
- const paso=tramosSendero.get(id)??[],duros=sitios.flatMap(s=>s.pisos.map(p=>p[1]))
- d[3]=d[3].filter(([x,z])=>!paso.some(q=>aSegmento(x,z,q.p)<q.w/2+.7)&&!enPista(x,z)&&!edificios.some(e=>dentro(e.p,x,z)||e.p.some((a,i)=>aSegmento(x,z,[a,e.p[(i+1)%e.p.length]])<1.2))&&!enCancha(x,z)&&!duros.some(q=>dentro(q,x,z))&&!gradas.some(e=>aSegmento(x,z,[desde(e,0,-GRADA.hondo/2),desde(e,e.largo,-GRADA.hondo/2)])<GRADA.hondo/2+1)&&!cuerpos.some(q=>largo(centro(q),[x,z])<4.5)&&!torres.capillas.some(q=>largo(q,[x,z])<4)&&!(x>1905&&x<1972&&z>11795&&z<11862)&&!muebles.some(q=>largo(q,[x,z])<2.5)&&!infantiles.some(q=>largo(q,[x,z])<7))
+ const paso=tramosSendero.get(id)??[],duros=sitios.flatMap(s=>s.pisos.map(p=>p[1])).filter(toca)
+ d[3]=d[3].filter(([x,z])=>!paso.some(q=>aSegmento(x,z,q.p)<q.w/2+.7)&&!enPista(x,z)&&!macizos.some(e=>dentro(e.p,x,z)||e.p.some((a,i)=>aSegmento(x,z,[a,e.p[(i+1)%e.p.length]])<1.2))&&!lisasCerca.some(q=>dentro(q,x,z))&&!duros.some(q=>dentro(q,x,z))&&!gradas.some(e=>aSegmento(x,z,[desde(e,0,-GRADA.hondo/2),desde(e,e.largo,-GRADA.hondo/2)])<GRADA.hondo/2+1)&&!cuerpos.some(q=>largo(centro(q),[x,z])<4.5)&&!torres.capillas.some(q=>largo(q,[x,z])<4)&&!(x>1905&&x<1972&&z>11795&&z<11862)&&!muebles.some(q=>largo(q,[x,z])<2.5)&&!infantiles.some(q=>largo(q,[x,z])<7))
 }
 export function murosInstitucionales(id,rect){
  S.murosInstitucionales(id,rect)
