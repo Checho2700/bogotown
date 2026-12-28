@@ -1447,7 +1447,7 @@ function pasoOcupado(x,z,u,v){
  if(x>1408&&x<1664&&z>6669&&z<7181&&museoTM?.nivelMuseo(x,z)!=null)return true
  // Los caminantes de superficie no cambian de nivel. Desviarlos desde
  // donde empieza el recorte de la rampa (7 cm), antes de que floten.
- return hueco94(x,z)||excavado(x,z,.38,.07)||invasionTM(x,z,.38)||bloqueoTM(x,z,.35)||carrilParalelo(x,z,u,v)||enCorredor(x,z)
+ return hueco94(x,z)||excavado(x,z,.38,.07)||invasionTM(x,z,.38)||bloqueoTM(x,z,.35,altura)||carrilParalelo(x,z,u,v)||enCorredor(x,z)
 }
 function resolverTramo({x,z,u,v,a,b,ancho,pareja,semilla,inicio,pisos}){
  const {A,B,start,fin,ancho:linea}=rutaPeatonal(x,z,u,v,a,b,ancho,bloqueo,pasoOcupado)
