@@ -17,6 +17,7 @@ import {anticipoTransito,transito,limpiarTransito,zonaExterior,rutaLigera,muestr
 import {repartirSubidas} from './subidas.js'
 import {telefono} from './telefono.js'
 import {insistir} from './turnos.js'
+import {seguirDedo} from './dedo.js'
 import {prepararProgramas,anticiparInicio,anticiparVariantes,puertaProgramas,filaGPU} from './prepararProgramas.js'
 import {reflejar} from './metal.js'
 import {interiorMapa,enMapa} from './cobertura.js'
@@ -650,6 +651,8 @@ async function viajar(x,z,a,pitch,nombre,reinicio=false,tablero=0){
  piso.instalar(false,tablero);jugador.reiniciar()
  ofrecerAuto()
  hood=false;uiTime=-1e4;updateUI();say(tr(nombre))
+ // Llegar por el mapa no cuenta: se cumplían los encargos sin hacer el recorrido.
+ mision.fallar(tr('Viajaste por el mapa y el encargo se canceló'))
  }catch(e){
   console.warn(e);say(tr('No se pudo llegar. Prueba otra calle.'))
   await ciudad.centrar(p.x,p.z).catch(console.warn)
@@ -1021,11 +1024,11 @@ function stickMove(e){
  $('#stick').style.transform='translate('+right*r.width*.29+'px,'+(-fwd*r.width*.29)+'px)'
 }
 addEventListener('resize',()=>{zonaPad=null})
-pad.onpointerdown=e=>{zonaPad=null;stick=e.pointerId;pad.setPointerCapture(stick);stickMove(e)}
+pad.onpointerdown=e=>{zonaPad=null;stick=e.pointerId;seguirDedo(pad,stick,pad.onlostpointercapture);stickMove(e)}
 pad.onpointermove=stickMove
 pad.onlostpointercapture=()=>{right=fwd=0;stick=null;$('#stick').style.transform='none'}
 for(let [id,code] of [['go','KeyW'],['back','KeyS']]){
- let b=$('#'+id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[code]=true;b.classList.add('held')}
+ let b=$('#'+id);b.onpointerdown=e=>{seguirDedo(b,e.pointerId,b.onlostpointercapture);keys[code]=true;b.classList.add('held')}
  b.onlostpointercapture=()=>{keys[code]=false;b.classList.remove('held')}
 }
 addEventListener('contextmenu',e=>e.preventDefault())

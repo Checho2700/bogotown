@@ -5,6 +5,7 @@ import {lejana} from './relieve.js'
 import {$,lighting,horaLocal,mobile} from './render.js'
 import {descomprimir} from './chico.js'
 import {tr} from './idioma.js'
+import {seguirDedo} from './dedo.js'
 import {doble,glifo,segun} from './leyendas.js'
 const partida=['Balcony 93','Carrera 16',5.45,-140.25,-1.45,.13]
 const chico=[
@@ -607,7 +608,7 @@ export function mapa(p,cambiar,viajar,paradas=[],extras=()=>[],sectores=()=>[]){
   if(local()||!atlas||e.button!==0||dedos.size>=2)return
   const [x,y]=relativo(e)
   dedos.set(e.pointerId,[x,y])
-  canvas.setPointerCapture(e.pointerId)
+  seguirDedo(canvas,e.pointerId)
   if(dedos.size===2){pinza=gesto();arrastre=null}
   else arrastre={x,y,cx,cz,id:e.pointerId,mov:false}
  }

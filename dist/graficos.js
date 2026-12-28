@@ -7,13 +7,25 @@ const CLAVE='bogotown.graficos',VECES=2,VENTANA=1800000,JUGADO=180000
 export {telefono as movil}
 // Cuántas recargas van desde la última vez que se pudo jugar tres minutos. Devuelve si se puede otra, y la anota. Con una
 // ventana de tres minutos, un celular que tarda más de uno en caerse no agotaba nunca la cuenta.
-export function otraVez(guardar=globalThis.sessionStorage,ahora=Date.now(),veces=VECES){
+const almacen=()=>{try{return globalThis.sessionStorage}catch{}}
+export function otraVez(guardar=almacen(),ahora=Date.now(),veces=VECES){
  let van=[]
  try{van=(JSON.parse(guardar.getItem(CLAVE))||[]).filter(t=>ahora-t<VENTANA&&t<=ahora)}catch{}
  if(van.length>=veces)return false
  // Sin dónde anotar no se recarga: podría no parar nunca.
  try{guardar.setItem(CLAVE,JSON.stringify([...van,ahora]))}catch{return false}
  return true
+}
+// Después de una caída Chrome le niega los gráficos al sitio durante dos minutos (casi todas las aperturas negadas al empezar, un
+// cuarto pasados dos minutos y medio). Se anota la hora para esperar, en vez de decir que el navegador no sirve.
+const CAIDA='bogotown.caida',PAUSA=130000
+const deTodas=()=>{try{return globalThis.localStorage}catch{}}
+export function anotarCaida(guardar=deTodas(),ahora=Date.now()){try{guardar.setItem(CAIDA,ahora)}catch{}}
+// Segundos que faltan para que valga la pena volver a intentar; 0 si no hubo una caída reciente.
+export function pausa(guardar=deTodas(),ahora=Date.now()){
+ let hace=NaN
+ try{hace=ahora-guardar.getItem(CAIDA)}catch{}
+ return hace>=0&&hace<PAUSA?Math.ceil((PAUSA-hace)/1000):0
 }
 let saliendo=false,volviendo=false,dentro=false
 // juego.js avisa al quitar la pantalla de carga.
@@ -60,6 +72,7 @@ export async function abrirGraficos(lienzo,opciones,avisar){
   })
   if(!volvio){volver(avisar);return new Promise(()=>{})}
  }
+ lienzo.addEventListener('webglcontextlost',()=>{if(!saliendo)anotarCaida()})
  if(!telefono){
   // Los programas y texturas a medio crear no sobreviven: la carga terminaba en error. Jugando se espera a que vuelva.
   lienzo.addEventListener('webglcontextlost',()=>{

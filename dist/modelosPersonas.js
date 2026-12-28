@@ -1,5 +1,6 @@
 import {telefono} from './telefono.js'
 import {soltarImagen} from './soltar.js'
+import {insistir} from './turnos.js'
 const archivos=['casual-man','casual-woman','business-man','business-woman']
 // Personas realistas convertidas por source/personas/convertir.py: archivo,
 // clase (0 hombre informal, 1 mujer informal, 2 hombre formal, 3 mujer
@@ -46,9 +47,13 @@ export function personaDe(tipo,semilla=0){
 // adicional (~300 KB), compartida con misiones y avatares.
 let siguiente
 async function descargar(archivo,priority){
- const r=await fetch(new URL('./calle/gente/'+archivo+'.bin',import.meta.url),{priority})
- if(!r.ok)throw Error(archivo+' '+r.status)
- return r.arrayBuffer()
+ // Sólo se insiste si falló la red: un corte corto tumbaba la carga entera.
+ const r=await insistir(async()=>{
+  const r=await fetch(new URL('./calle/gente/'+archivo+'.bin',import.meta.url),{priority})
+  return r.ok?{datos:await r.arrayBuffer()}:{estado:r.status}
+ })
+ if(!r.datos)throw Error(archivo+' '+r.estado)
+ return r.datos
 }
 export function anticiparPersona(tipo){
  if(typeof tipo!=='string'||pendientes.has(tipo)||siguiente)return
