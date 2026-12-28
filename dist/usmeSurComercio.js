@@ -157,7 +157,7 @@ export function frenteComercio(c){
  // Sólo los lados que dan a la calle, o a la vuelta de su esquina; el frente sobre otra calle se queda como el de una casa.
  const otra=sitioEn(x+u*L/2,z+v*L/2),aqui=otra?.[0]??null
  // Casa entre dos calles de comercio: este lado sigue el orden de la suya.
- if(aqui&&aqui!==q.calle_usmesur){const {calle,puesto,turno,oficio}=q,o=calles[aqui].rubros.split(' '),t=floor(otra[1]/PASO)+otra[2]*3;Object.assign(q,{calle:aqui,puesto:[otra[1],otra[2]],turno:t,oficio:oficioDe(o,t,otra[2])});const hecho=frenteComercio(c);Object.assign(q,{calle,puesto,turno,oficio});return hecho}
+ if(aqui&&aqui!==q.calle_usmesur){const {calle_usmesur,puesto_usmesur,turno_usmesur,oficio_usmesur}=q,o=calles[aqui].rubros.split(' '),t=floor(otra[1]/PASO)+otra[2]*3;Object.assign(q,{calle_usmesur:aqui,puesto_usmesur:[otra[1],otra[2]],turno_usmesur:t,oficio_usmesur:oficioDe(o,t,otra[2])});const hecho=frenteComercio(c);Object.assign(q,{calle_usmesur,puesto_usmesur,turno_usmesur,oficio_usmesur});return hecho}
  if(aqui!==q.calle_usmesur&&!esquina(x+u*L/2,z+v*L/2,q.calle_usmesur))return false
  const cae=andenEn(L-.3)-andenEn(.3),grandote=q.tipo==='bloque'||q.tipo==='bodega';if(!grandote&&(abs(cae)>1.05||andenEn(L/2)<-1.15))return false
  const C=calles[q.calle_usmesur],l=C.rubros.split(' '),grande=grandote,lado=q.puesto_usmesur[1],cual=i=>i?oficioDe(l,q.turno_usmesur,lado,i):q.oficio_usmesur
