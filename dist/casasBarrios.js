@@ -12,7 +12,9 @@ import {recetas as antiguas} from './casasAntiguas.js'
 import {recetas as conjuntos} from './casasConjuntos.js'
 import {recetas as norte} from './casasNorte.js'
 import {recetas as occidente} from './bosaOccidenteRecetas.js'
-export const barrios={bosa:popular,porvenir,...plana,...ladera,...obrero,...media,...antiguas,...conjuntos,...norte,...occidente}
+import {vestirComercio,frenteComercio,andenComercio} from './bosaComercio.js'
+// En Bosa, las calles comerciales del centro y de Piamonte llevan además lo suyo (bosaComercio.js).
+export const barrios={bosa:{...popular,vestir:vestirComercio,frente:frenteComercio,andenFijo:andenComercio},porvenir,...plana,...ladera,...obrero,...media,...antiguas,...conjuntos,...norte,...occidente}
 export const barrioDe=celda=>barrios[celdasCasas.get(celda)?.[1]]
 const {floor,sin}=Math
 export const celdaDe=(x,z)=>floor((x+128)/256)+'_'+floor((z+243)/256)

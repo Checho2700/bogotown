@@ -153,6 +153,12 @@ const conjuntos=[
  // Quinta Camacho: casas inglesas entre las calles 67 y 72 (source/quintaCamacho).
  [enCeldas('1_10 1_11 2_10 2_11 3_10 3_11'),()=>import('./quintaCamacho.js'),'dibujar'],
  [enCeldas('1_13 2_13 2_15 3_15 4_11 2_10'),()=>import('./chapinero.js'),'dibujar'],
+ // Parques, colegios, cementerio y lotes del centro de Bosa.
+ [enCeldas('-34_47 -34_48 -35_51 -35_53 -35_54 -36_45 -36_46 -36_48 -36_49 -36_51 -36_52 -36_53 -36_54 -37_45 -37_46 -37_48 -37_49 -37_51 -37_52 -37_53 -38_47 -38_49 -38_50 -38_51 -38_53 -38_54 -38_55 -38_56 -38_57 -39_49 -39_50 -39_53 -39_54 -39_55 -39_56 -39_57 -40_50 -40_53 -40_55 -40_56 -40_57 -41_52 -41_53 -41_55 -41_59 -42_52 -42_53 -42_59 -43_59'),()=>import('./bosaCentro.js'),'dibujar'],
+ // Humedal Tibanica y su alameda.
+ [enCeldas('-42_59 -43_58 -43_59 -43_60 -44_58 -44_59 -44_60 -45_58 -45_59 -45_60 -46_59'),()=>import('./bosaTibanica.js'),'dibujar'],
+ // Río Tunjuelito, de la Carrera 79 a la Avenida Ciudad de Cali.
+ [enCeldas('-34_52 -34_53 -35_51 -35_52 -36_51 -37_50 -37_51 -38_50 -39_50 -39_51 -39_52 -40_52 -41_51 -41_52'),()=>import('./bosaRio.js'),'dibujar'],
  // Iglesias de los pueblos con su plaza (Fontibón, Bosa, Engativá, Usme y Minuto de Dios).
  [enCeldas('-34_20 -35_20 -34_21 -37_52 -37_53 -38_52 -38_53 -42_3 -42_4 13_94 -19_0 -19_-1'),()=>import('./iglesiasPueblos.js'),'dibujar'],
  [enCeldas('-34_20 -35_20 -37_53 -38_52 -42_3 13_94 -19_0'),()=>import('./centroVida.js'),'dibujar'],
