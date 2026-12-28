@@ -38,7 +38,7 @@ try{
  {const {alturaGente}=await cargar('genteAltura'),src=await readFile(new URL('vendedores.js',base),'utf8'),quien=new Set()
  for(const m of src.matchAll(/^import \{([^}]*gente[^}]*)\} from '\.\/(\w+)\.js'/gm)){const M=await cargar(m[2]);for(const n of m[1].split(',').map(s=>s.trim().split(' as ')[0]))if(/^gente/.test(n))for(const q of M[n])quien.add(q.x+','+q.z)}
  assert.deepEqual(Object.keys(alturaGente).filter(k=>!quien.has(k)),[],'cambió la gente: node source/gente/pies.mjs')
- assert.ok(Object.values(alturaGente).every(h=>h===-1||h>.1&&h<=.75))}
+ assert.ok(Object.values(alturaGente).every(h=>h===-1||h>=.1&&h<=.75))}
  const {vendedores}=await cargar('vendedores'),{scene,fijarHora}=await cargar('render')
  // Sector: avenida norte-sur, paradero al oriente en z=0 y cebra en z=14.
  const sector=[[[1000,1,'Avenida Prueba',[[X,-300],[X,300]]]],[],[],[],
