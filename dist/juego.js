@@ -388,6 +388,7 @@ if(deUnoEnUno&&precompilar&&!soloVista){
  const anticipar=scene.userData.anticiparPrograma
  if(anticipar){
   anticipoPerro().forEach(anticipar)
+  anticipar(new T.Mesh(new T.BufferGeometry(),mats.raya)) // rayas de canchas y cupos: hay en casi todas las cuadras
   import('./casasPopulares.js').then(m=>m.anticipoCasas(T,mats)).then(l=>l.forEach(anticipar)).catch(e=>console.warn('No se pudieron adelantar las casas.',e))
  }
  ciudad.alCeder=()=>variantes?.paso()
