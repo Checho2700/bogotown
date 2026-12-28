@@ -390,6 +390,16 @@ const conjuntos=[
  [enCeldas('1_-19 2_-19 2_-20 3_-19 3_-20'),()=>import('./bosqueMarques.js'),'dibujar'],
  // Montearroyo: portería, torres, muros de contención, canchas y bosque (source/montearroyo/datos.py).
  [enCeldas('1_-20 2_-19 2_-20 3_-20 3_-21 4_-19 4_-20 4_-21 5_-20 5_-21'),()=>import('./montearroyo.js'),'dibujar'],
+ // Usaquén: casas del pueblo con sus locales, y el comercio de las Calles 109 y 125 (source/usaquen/casas.mjs).
+ [enCeldas('4_-11 4_-10 5_-10 5_-11 5_-12 -1_-7 0_-7 1_-7 -5_-10 -5_-11 -4_-11 -5_-14 -5_-13 -5_-12 -4_-12 -4_-10 -3_-10 -3_-9 -3_-8'),()=>import('./usaquenCasas.js'),'dibujar'],
+ // Pueblo de Usaquén: parroquia, plaza fundacional, terrazas y mercado de las pulgas.
+ [enCeldas('5_-11 6_-11 4_-11 5_-10 5_-12 -1_-7 0_-7 1_-7 -5_-10 -5_-11 -4_-11 -5_-14 -5_-13 -4_-12 -3_-9 -3_-8'),()=>import('./usaquenPlaza.js'),'dibujar'],
+ // Subida a los cerros desde la Calle 119: vía de La Aguadora, trocha, mirador y monte (source/usaquen/cerro.mjs).
+ [enCeldas('8_-12 8_-11 9_-11 10_-11 11_-11 8_-10 9_-10 10_-10 11_-10 7_-11'),()=>import('./usaquenCerro.js'),'dibujar'],
+ // Carreras 15 y 19, San Patricio y Santa Bárbara: árboles, setos, muebles y canal (source/usaquen/calles.mjs).
+ [enCeldas('0_-8 0_-7 0_-9 -1_-10 0_-10 -1_-11 -1_-12 -4_-9 -3_-9 -3_-8 -4_-10 -4_-11 -5_-12 -4_-12 -5_-13 -5_-14 -1_-8 -1_-9 -1_-7 1_-8 1_-9 1_-10 1_-11 0_-11 1_-12 -2_-8 -2_-9 2_-9 2_-8 2_-7 2_-10 2_-11 -2_-12'),()=>import('./usaquenCalles.js'),'dibujar'],
+ // Usaquén fuera del pueblo: parroquias, parque de San Patricio y correcciones del catastro.
+ [enCeldas('5_-15 -1_-10 0_-10 1_-10 1_-14 -6_-12 3_-13 3_-14 0_-8 1_-8 2_-11 2_-7 3_-6 3_-9 4_-6 -2_-12 5_-13 5_-14 -1_-14 -2_-14 -3_-13 -6_-13 1_-15 2_-12 4_-12 4_-16 5_-12 6_-12 6_-13 7_-12 7_-13 -5_-13 12_-5 14_-5 15_-3 16_-4'),()=>import('./usaquenSitios.js'),'dibujar'],
  // Cerros de los Alpes y Reserva de la Sierra: torres de ladrillo, portería, vías de adoquín y bosque (source/cerrosAlpes/datos.py).
  [enCeldas('5_-12 6_-12 7_-12 5_-13 6_-13 7_-13 5_-14 6_-14'),()=>import('./cerrosAlpes.js'),'dibujar'],
  // Cedritos y Contador: La Puerta del Sol, Plaza 140, Carulla, ShowPlace, Lisboa, parroquias, colegio, torres y porterías (source/cedritos).

@@ -22,6 +22,7 @@ import {ocupantesBus,pasajerosTM} from './pasajerosTM.js'
 import {zonaTVida} from './zonaTVida.js'
 import {planoVictorino} from './sanVictorinoDatos.js'
 import {planoSimon} from './simonBolivarPaseo.js'
+import {planoUsaquen} from './usaquenPlano.js'
 import {apoyoVirrey,bloqueaVirrey,enCauceVirrey,recortarVirrey,sendaVirrey,virrey} from './virrey.js'
 import {desniveles,excavado,offsetPaso,offsetPasoBus,pasoDeRuta,permitePaso,recorteDesniveles} from './desniveles.js'
 // Registra al importarse el paso de la Cra 13A bajo la plaza de Bavaria.
@@ -205,6 +206,8 @@ export function infraestructura(T,scene,p,estatica,mats={}){
  const victorino=viajeros&&zonaTVida({altura,figuras:viajeros.figuras,plano:planoVictorino,compartir:viajeros.invitar})
  // Parque Simón Bolívar: paseo, trote y corrillos.
  const simon=viajeros&&zonaTVida({altura,figuras:viajeros.figuras,plano:planoSimon,compartir:viajeros.invitar})
+ // Pueblo de Usaquén: terrazas, plaza y mercado de las pulgas (usaquenPlano.js).
+ const usaquen=viajeros&&zonaTVida({altura,figuras:viajeros.figuras,plano:planoUsaquen})
  // Pasarelas y estaciones troncales comparten el mismo estado. En la boca de
  // un puente las dos cotas coinciden: gana la más cercana a la anterior.
  function superior(x,z,previo){
@@ -410,7 +413,7 @@ export function infraestructura(T,scene,p,estatica,mats={}){
   // Pilas de los puentes y de las pasarelas (y los terraplenes, cuando
   // apoyos.js los indexe): antes sólo chocaban los carros.
   if(chocaPilar(x,z,r,capa))return 1
-  return bloqueo(x,z,r,null,true,capa,false,null,paso?.salvar)||(zonaT?.bloqueo(x,z,r)||trece?.bloqueo(x,z,r)||victorino?.bloqueo(x,z,r)||simon?.bloqueo(x,z,r)?1:0)
+  return bloqueo(x,z,r,null,true,capa,false,null,paso?.salvar)||(zonaT?.bloqueo(x,z,r)||trece?.bloqueo(x,z,r)||victorino?.bloqueo(x,z,r)||simon?.bloqueo(x,z,r)||usaquen?.bloqueo(x,z,r)?1:0)
  }
  // La carrocería, no sólo el centro, se detiene ante el pretil de una zanja
  // genérica y, abajo, no entra en sus muros (antes medio carro quedaba sobre
@@ -567,7 +570,7 @@ export function infraestructura(T,scene,p,estatica,mats={}){
   calle.peatones=p.movilidad?.peatones;calle.conduce=p.seat&&abs(p.nivel||0)<1&&abs(p.v)>.7?p.v:0
   trece?.actualizar(p,dt,hora)
   viajeros?.actualizar(p,dt,buses.detenidos,hora,calle)
-  zonaT?.actualizar(p,dt,hora,viajeros.ocioso);victorino?.actualizar(p,dt,hora,viajeros.ocioso);simon?.actualizar(p,dt,hora,viajeros.ocioso)
+  zonaT?.actualizar(p,dt,hora,viajeros.ocioso);victorino?.actualizar(p,dt,hora,viajeros.ocioso);simon?.actualizar(p,dt,hora,viajeros.ocioso);usaquen?.actualizar(p,dt,hora,viajeros.ocioso)
   props?.actualizar(p,dt)
  }
  function apoyo(){
@@ -604,7 +607,7 @@ export function infraestructura(T,scene,p,estatica,mats={}){
    const e=this.estacion;return e&&viajeros?.activas.find(s=>s.e===e)?.gente.length||0
   }}
  instalar()
- return {zonaT:zonaT?.sonido,perfilSalto,recibirSalto,sinAnden:interiorAutonorte,anticipar:[...(buses.materiales??[]),peaton.material,tuneles.material,mats.estanque,...(quebrada.anticipar??[])],buses:buses.vehiculos,atlasTM:buses.atlas,actualizar,preparar,instalar,bajar,libre,actualizarPiso,apoyo,reaccion,nivelCamara,bloqueaCamara:camara,
+ return {get zonaT(){return usaquen?.sonido.rumor?usaquen.sonido:zonaT?.sonido},perfilSalto,recibirSalto,sinAnden:interiorAutonorte,anticipar:[...(buses.materiales??[]),peaton.material,tuneles.material,mats.estanque,...(quebrada.anticipar??[])],buses:buses.vehiculos,atlasTM:buses.atlas,actualizar,preparar,instalar,bajar,libre,actualizarPiso,apoyo,reaccion,nivelCamara,bloqueaCamara:camara,
   bloqueaAccion(x,z,r,except){if(casa&&!p.seat)return casa.choca(x,z,r)?1:0;return !p.seat&&pasoTerminal!==null?terminal.choca(x,z,r,pasoTerminal+altura(x,z)):!p.seat&&cotaCerro!==null?+chocaCerro(x,z,r,cotaCerro):(!p.seat?libreCampus(x,z,r,true):null)??
    (bloqueaVirrey(x,z,r)||(!pasarela&&!permitePeaton(x,z,offset()))||bloqueo(x,z,r,except,true,offset(),true))},
   permiteAuto(x,z,a,c){

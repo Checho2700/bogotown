@@ -16,6 +16,15 @@ export const alcanceCelda=id=>alcances[id]??Infinity
 export const paginaUrbana=(i,j)=>incluir(terreno,i,j)
 export const paradasUrbanas=[
  [
+  "aguadora",
+  "Cerros de Usaquén · La Aguadora",
+  "Calle 119",
+  1764.3,
+  -2934.9,
+  1.45,
+  0.05
+ ],
+ [
   "centro",
   "Plaza de Bolívar · La Candelaria",
   "Calle 11",
