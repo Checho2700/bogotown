@@ -127,6 +127,7 @@ node source/transmilenio/prueba_red.mjs
 
 - `agregar.mjs carpeta-de-datos` suma rutas por los tramos y puestos que ya existen, sin rehacer la red ni las estructuras. Así entraron B75 y H75, con el GTFS del 21 de diciembre de 2026; también están en `SERVICIOS` de `recorridos.py`.
 - Al terminar un recorrido el bus sigue por otro (`sigue`), así que en los portales no aparece ni desaparece nadie. Solo se corta en Soacha, 30 m después del borde del mapa.
+- Parado en la última parada, el bus ya anuncia la ruta que sigue (`servicio` en `marchaTM.js`): letrero, tablero y voz. En el Portal Sur, el 80, Américas y Tunal la vuelta no tiene parada propia, así que ese es el único momento para verla y subirse. Lo prueba `source/prueba_letreroTM.mjs`.
 - `corregir` deja el carril paralelo al andén, lo corre hasta 4,22 m del borde donde cabe un segundo bus y lo saca de las piezas de estación. `despejar` repite la revisión con la carrocería completa. Los nodos corregidos son comunes a todas las rutas.
 - Cada parada usa el vagón que dice el GTFS. `repartir` pasa rutas a los vagones que quedaban solos. Los puestos son los mismos de `centros()` en `estacionTM.js`, para que las puertas coincidan.
 - El articulado abre por la izquierda. Las plataformas a la derecha de la marcha son de alimentadores y duales, y no se usan.
