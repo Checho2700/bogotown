@@ -19,7 +19,7 @@ const {setTimeout:esperar,warn}={setTimeout:globalThis.setTimeout,warn:console.w
 // Con el equipo ocupado una lectura tarda más: se espera a que llegue el estado, con un tope, en vez de mirar a los N milisegundos.
 const hasta=async(cond,ms=5000)=>{const fin=Date.now()+ms;while(!cond()&&Date.now()<fin)await un(2);return cond()}
 try{
- const fuente=(await readFile(new URL('casasPopulares.js',dist),'utf8')).replace("({addMat}=await import('./render.js'));({calle}=await import('./casasCalle.js'))",'addMat=globalThis.agregar').replaceAll("'./","'"+dist)
+ const fuente=(await readFile(new URL('casasPopulares.js',dist),'utf8')).replace("({addMat,scene:escena}=await import('./render.js'));({calle}=await import('./casasCalle.js'))",'addMat=globalThis.agregar').replaceAll("'./","'"+dist)
  const archivo=join(tmp,'casas.mjs');await writeFile(archivo,fuente)
  const casas=await import(pathToFileURL(archivo)),id='-25_57'
  await casas.prepararCelda(id);casas.materialesFamilia(T,mats)

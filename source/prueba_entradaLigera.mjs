@@ -25,7 +25,7 @@ globalThis.grafico={scene:{userData:{subirImagen:(t,listo)=>{setTimeout(()=>list
 const un=ms=>new Promise(r=>setTimeout(r,ms)),hasta=async f=>{for(let i=0;i<300&&!f();i++)await un(10);assert.ok(f(),String(f))}
 const {warn}=console
 try{
- const fuente=(await readFile(new URL('casasPopulares.js',dist),'utf8')).replace("({addMat}=await import('./render.js'));({calle}=await import('./casasCalle.js'))",'addMat=globalThis.agregar').replace("await import('./render.js')",'globalThis.grafico').replace('5000*3**intento','20')
+ const fuente=(await readFile(new URL('casasPopulares.js',dist),'utf8')).replace("({addMat,scene:escena}=await import('./render.js'));({calle}=await import('./casasCalle.js'))",'addMat=globalThis.agregar').replace("await import('./render.js')",'globalThis.grafico').replace('5000*3**intento','20')
  // Cada copia estrena su propio aviso de entrada.
  const copia=async n=>{const archivo=join(tmp,n+'.mjs');await writeFile(archivo,fuente.replace('./entrada.js','./entrada.js?'+n).replace('60000*(intento+1)','60*(intento+1)').replaceAll("'./","'"+dist));return import(pathToFileURL(archivo))}
  const casas=await copia('casas'),id='-25_57'
