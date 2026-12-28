@@ -62,6 +62,8 @@ export function tablero(c,s0,s1,y,h,o,[fondo,letra,detalle=letra],texto,dibujo,j
 }
 // Lona inclinada con su faldón, por debajo del tablero.
 export function lona(c,s0,s1,y,o,color){
+ // Donde la calle pasa pegada a la fachada no cabe: quedaba sobre los carros.
+ if([s0,s1].some(s=>{const [x,,z]=c.P(s,0,o+.95);return c.q?.enVia?.(x,z)}))return
  const {b,P,cara,col,n}=c,f=o+.95,q=[P(s0,y,o),P(s0,y-.34,f),P(s1,y-.34,f),P(s1,y,o)];b.face('solid',[q[1],q[0],q[3],q[2]],col(color));cara('solid',col(color).multiplyScalar(.86),s0,s1,y-.55,y-.34,f)
  if(n===2)b.face('solid',q,col(color).multiplyScalar(.55))
 }
