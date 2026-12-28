@@ -21,6 +21,7 @@ import {conLadera as laderaTunjuelito} from './tunjuelitoOccidenteLadera.js'
 import {conComercio as comercioKennedy} from './kennedyOccidenteComercio.js'
 import {comercial} from './norteComercio.js'
 import {conComercio as conComercio_portal801} from './portal80Comercio.js'
+import {conComercio as conComercio_portal802} from './calle80Comercio.js'
 export const barrios={bosa:{...popular,vestir:vestirComercio,frente:frenteComercio,andenFijo:andenComercio},porvenir,...plana,...ladera,...obrero,...media,...antiguas,...conjuntos,...norte,...occidente}
 // La Estancia, Perdomo, Olarte, Bosa La Estación y Santa Viviana suman sus calles comerciales (bosaOrienteComercio.js).
 for(const k of ['bosa','laderaSur','ladera'])barrios[k]=comercialOriente(barrios[k])
@@ -36,6 +37,8 @@ for(const k of ['planaPatio','planaMercado','obKennedy'])barrios[k]=comercioKenn
 for(const k of ['conjuntos','conjuntosPopular','laderaNorte'])barrios[k]=comercial(barrios[k])
 // Las calles con comercio alrededor del Portal de la 80 llevan además lo suyo (portal80Comercio.js).
 barrios.obGranada=conComercio_portal801(barrios.obGranada)
+// Calles comerciales de los barrios de la 80: Quirigua, Villas de Granada, Garcés Navas, Santa Helenita y Boyacá Real.
+for(const k of ['obAntejardin','obGranada'])barrios[k]=conComercio_portal802(barrios[k])
 export const barrioDe=celda=>barrios[celdasCasas.get(celda)?.[1]]
 const {floor,sin}=Math
 export const celdaDe=(x,z)=>floor((x+128)/256)+'_'+floor((z+243)/256)
