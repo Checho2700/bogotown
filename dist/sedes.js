@@ -145,7 +145,17 @@ const conjuntos=[
  [enCeldas('-2_22 -3_22 -3_23 -3_24 -5_26 -6_26 -6_27 -7_26 -7_27'),()=>import('./nacional.js'),'dibujar'],
  // Edificios, estadio y canchas de la Ciudad Universitaria; Centro Antonio Nariño.
  [enCeldas('-2_21 -2_22 -2_23 -3_20 -3_21 -3_22 -3_23 -3_24 -3_27 -4_20 -4_21 -4_22 -4_23 -4_24 -4_26 -4_27 -5_20 -5_21 -5_22 -5_23 -5_24 -5_27 -6_19 -6_20 -6_21 -6_22 -6_23 -6_24 -7_22 -7_23 -7_24 -8_22'),()=>import('./campusNacional.js'),'dibujar'],
- [enCeldas('-10_55 -10_56 -10_57 -10_58 -10_66 -11_56 -11_57 -11_58 -12_58 -12_59 -12_60 -12_61 -12_62 -12_63 -12_64 -12_65 -12_66 -12_67 -13_66 -13_67 -13_68 -13_69 -14_69 -14_70 -15_70 -16_70 -9_56 -9_57'),()=>import('./tunal.js'),'dibujar'],
+ // Parque El Tunal: senderos, canchas, pista, templete, coliseo y Centro de Felicidad (source/parqueTunal).
+ [enCeldas('-9_55 -9_56 -9_57 -10_55 -10_56 -10_57 -10_58 -11_56 -11_57 -11_58 -11_59 -12_57 -12_58 -12_59 -13_57 -13_58'),()=>import('./parqueTunal.js'),'dibujar'],
+ [enCeldas('-10_66 -12_59 -12_60 -12_61 -12_62 -12_63 -12_64 -12_65 -12_66 -12_67 -13_66 -13_67 -13_68 -13_69 -14_69 -14_70 -15_70 -16_70'),()=>import('./tunal.js'),'dibujar'],
+ // Colegios distritales de El Tunal, El Carmen, San Benito y Tunjuelito (source/parqueTunal/colegios.mjs).
+ [enCeldas('-13_56 -12_55 -11_54 -11_55 -10_53 -11_60 -10_60 -5_60'),()=>import('./tunjuelitoColegios.js'),'dibujar'],
+ // Patios del Portal Tunal: buses parqueados y carpa del taller.
+ [enCeldas('-13_59 -12_59 -13_58'),()=>import('./tunjuelitoPortal.js'),'dibujar'],
+ // Ciudad Tunal: tejados y patios de los conjuntos.
+ [enCeldas('-12_56 -13_56 -10_54 -9_54 -9_55 -12_57 -13_57 -11_56 -8_55 -10_53 -13_55 -12_55 -11_54 -11_55 -10_55 -11_53 -12_54 -8_56 -9_56 -11_60 -10_60 -5_60 -4_60'),()=>import('./ciudadTunal.js'),'dibujar'],
+ // Tunjuelito: iglesia y mercado de San Carlos, parque central, Alcaldía de Ciudad Bolívar y talleres de San Benito.
+ [enCeldas('-8_58 -8_57 -13_61 -6_59 -6_60 -10_60 -10_61 -9_61 -8_60 -8_61 -13_63'),()=>import('./tunjuelito.js'),'dibujar'],
  // Bibliotecas El Tunal y El Tintal, Monumento a las Banderas y Distrital Porvenir.
  [enCeldas('-9_56 -33_34 -32_34 -33_33 -32_33 -28_37 -28_36 -43_42 -44_42'),()=>import('./hitosOccidente.js'),'dibujar'],
  // Parque Mundo Aventura.

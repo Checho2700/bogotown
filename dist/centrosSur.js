@@ -339,7 +339,10 @@ function* ciudadTunal(k){
   for(const h of vanos){k.ventanas(c,a+1,z-1,h,h+1.9,3.6,2.1,'#39444a',.74)}yield;trazos(c,a,z,.8);yield}
  {const c=Q.plaza,L=largo(c);for(const [a,z] of [[17.5,33],[37,52],[57,72],[76,88],[91,L-3]])yield* blancos(c,a,z,[.9,4.6]);k.panel(c,52.4,56.6,.05,7.4,'#46545b',glass,.1);k.cancel(c,54.5,4,2.8,.2)}
  {const c=Q.oriente,L=largo(c);yield* blancos(c,10,L-1,[2]);if(n)for(const [s,q] of [[14,'#2b4f9a'],[20,'#2b4f9a'],[26,'#b3262c']])k.panel(c,s,min(L-1.4,s+4),4.6,5.8,q,'solid',.76);k.cancel(c,7,4,2.8,.1)}
- {const c=Q.blanco,L=largo(c);yield* blancos(c,.4,L-9,[.7,4.6]);k.ventanas(Q.avenida,12,largo(Q.avenida)-12,5.4,6.8,11,2.6);k.panel(Q.avenida,6,15,3.6,6.4,'#26305a','solid',.2)}
+ {const c=Q.blanco,L=largo(c);yield* blancos(c,.4,L-9,[.7,4.6]);k.ventanas(Q.avenida,12,largo(Q.avenida)-12,5.4,6.8,11,2.6);k.panel(Q.avenida,6,15,3.6,6.4,'#26305a','solid',.2)
+  // Entrada de la Carrera 24: retablo de ladrillo con el nombre, puerta en receso y linterna oscura en punta.
+  const a=Q.avenida,m=largo(a)*.52;k.cinta(tramo(a,m-15,m-3),-.4,9.8,.5,lad,LAD,true);k.logo(a,m-9,5,1.7,M.ciudadTunal,.62);k.cinta(tramo(a,m-2.6,m+4.6),-.4,6.4,.3,'#b9b8b2','solid',true);k.panel(a,m-1.4,m+3.4,.05,3.2,'#2c3438',glass,.36);k.cancel(a,m+1,3.4,2.6,.44)
+  const [x,z]=en(a,m+1,-3.4),p=k.rect([x,z],.5,6,6),g=horario(p);k.prisma(p,H-.1,10.4,'#54483f');for(let i=0;i<4;i++)k.b.face(glass,[k.P(g[(i+1)%4],10.4),k.P(g[i],10.4),k.P([x,z],14.2)],'#2c3438')}
  {const c=Q.poniente,L=largo(c);k.logo(c,18,5.2,1.6,M.ciudadTunal,.14);k.ventanas(c,24,L-3,5,6,6,1.1);yield
   const e=Q.puertaSur,l=largo(e);k.cinta(tramo(e,5,22.6),0,9.4,.4,lad,LAD,true);k.vidriera(e,8,18,.05,3.4,{pv:2,ph:2.8,sal:.5});k.logo(e,12.5,5.4,1.5,M.ciudadTunal,.5);k.vidriera(e,23,l-1,.4,11,{pv:1.4,ph:1.6,sal:1.2,marco:'#5b5f62'});yield}
  // Éxito.
