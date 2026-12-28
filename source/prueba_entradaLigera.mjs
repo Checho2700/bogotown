@@ -44,7 +44,8 @@ try{
  assert.equal(s.uniforms.pieles.value.image.width,pielChica.image.width*2,'las pieles completas')
  assert.deepEqual([...new Set(capas)].sort((a,b)=>a-b).slice(0,3),[0,1,2]);assert.ok(new Set(capas).size>=s.uniforms.pieles.value.image.depth,'todas las capas subieron')
  // Si después se pierden los gráficos, vuelven las completas.
- await un(60);pedidos.length=0;lienzo.dispatchEvent(new Event('webglcontextrestored'));await un(80)
+ await un(60);pedidos.length=0;lienzo.dispatchEvent(new Event('webglcontextrestored'))
+ await hasta(()=>imagenes().length>=3&&imagenes().every(u=>!u.includes('telefono'))&&(mats.carpinteria.map.image?.width||0)>0&&(s.uniforms.pieles.value.image.data?.length||0)>0)
  assert.ok(imagenes().length>=3&&imagenes().every(u=>!u.includes('telefono')),'se reponen las completas: '+imagenes())
  assert.ok(mats.carpinteria.map.image.width>0&&s.uniforms.pieles.value.image.data.length>0)
  console.log('Entrada ligera: láminas pequeñas para entrar, completas después, también si falla la red')
