@@ -646,6 +646,8 @@ export default {
  "Centrar en mi posición":"Center on me",
  "Tu posición":"Your position",
  "Viajar":"Travel",
+ "Quedarme":"Stay",
+ "Si viajas, se cancela tu encargo":"If you travel, your job will be canceled",
  "Marcar":"Mark",
  "Quitar marca":"Remove marker",
  "Cerrar selección":"Clear selection",
