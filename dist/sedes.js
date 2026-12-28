@@ -245,6 +245,12 @@ const conjuntos=[
  [enCeldas('-6_-28 -5_-28 5_19 5_18 -30_-21 -29_-1'),()=>import('./hospitalesNorte.js'),'dibujar'],
  // Hospitales del sur: Kennedy, El Tunal, Meissen, Bosa (el nuevo y el antiguo), San Blas y La Victoria.
  [enCeldas('-27_43 -27_44 -8_56 -10_63 -51_46 -37_54 9_47 9_48 10_47 10_48 8_56 8_57 9_56 9_57'),()=>import('./hospitalesSur.js'),'dibujar'],
+ // Kennedy Central: Alcaldía, Santa Marta, SENA, Bodytech, Bomberos, Policía, multifamiliares de la 78K, La Macarena, Santísimo y Clínica del Occidente.
+ [enCeldas('-29_44 -30_44 -27_42 -30_42 -23_35 -29_42 -29_43'),()=>import('./kennedyCentro.js'),'dibujar'],
+ // Calles de comercio de Kennedy: 42 Sur, 78B, 79, 45 Sur y Primero de Mayo.
+ [enCeldas('-24_41 -24_42 -25_41 -25_42 -25_43 -26_38 -26_39 -26_40 -26_42 -26_43 -27_40 -27_41 -27_42 -27_43 -28_46 -29_45 -29_46 -29_47 -29_48 -30_42 -30_43 -30_44 -30_45 -30_47 -31_44 -31_47 -24_40 -25_39'),()=>import('./kennedyCalles.js'),'dibujar'],
+ // Parques Timiza y Villa del Río y patios de las supermanzanas de Kennedy (source/kennedy).
+ [enCeldas('-24_40 -24_41 -25_40 -25_41 -25_45 -26_45 -25_46 -26_46 -25_47 -26_47 -27_46 -27_47 -26_48 -27_48 -27_42 -29_42 -29_43 -29_44 -30_44 -26_50 -27_49 -27_50 -26_39 -25_39 -27_38 -28_39 -28_42 -24_37 -24_38 -24_39 -25_38 -25_42 -25_43 -25_44'),()=>import('./kennedyParques.js'),'dibujar'],
  // Complejo judicial de Paloquemao, La Modelo y La Picota.
  [enCeldas('-1_31 -2_31 -12_27 -12_28 -13_27 -13_28 0_62 -1_62 -1_63 -2_62 -1_64 0_64 1_62'),()=>import('./justicia.js'),'dibujar'],
  // La 13, de la 30 al río: la obra de Puente Aranda y la línea de energía de la Transversal 42.
