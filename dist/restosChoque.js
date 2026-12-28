@@ -3,6 +3,9 @@
 // Una sola nube de puntos para todos los golpes, sin objetos nuevos por cuadro.
 const {sin,cos,min,max,PI}=Math
 const total=96,vida=.95,lejos=-1e4
+// Golpe en m/s: el efecto llega entero a 80 km/h. Un toque de menos de 15 suelta unas chispas, sin polvo.
+const entero=22,seco=4.2
+const parte=(fuerza,desde)=>max(0,min(1,(fuerza-desde)/(entero-desde)))
 // humo: humoCompartido de desgaste.js.
 export function crearRestos(T,scene,humo){
  const lugar=new T.BufferAttribute(new Float32Array(total*3).fill(lejos),3).setUsage(T.DynamicDrawUsage)
@@ -17,18 +20,20 @@ export function crearRestos(T,scene,humo){
  const nube=new T.Points(geo,new T.PointsMaterial({size:.085,map:punta,vertexColors:true,transparent:true,depthWrite:false}))
  nube.name='Restos del choque';nube.frustumCulled=false;nube.visible=false
  scene.add(nube)
- const punto=new T.Vector3()
- let turno=0,polvo,resta=0,serie=0
+ const punto=new T.Vector3(),polvo=humo(T,scene)
+ let turno=0,resta=0,serie=0,estreno=false
  return {
   nube,
+  // Durante la carga quedan visibles sin nada que mostrar, para que su programa se enlace ahí y no en el primer choque: en un celular
+  // sin enlace en paralelo esa espera era un tirón.
+  estrenar(si){estreno=nube.visible=si;if(polvo.mesh)polvo.mesh.visible=si},
   // g: {x,z,nx,nz,auto}, con la normal hacia el carro que se maneja.
   soltar(g,y,fuerza){
-   const n=min(32,8+Math.round(fuerza*2))
-   polvo??=humo(T,scene)
-   for(let k=0,m=min(14,5+Math.round(fuerza*.8));k<m;k++){
+   const n=4+Math.round(32*parte(fuerza,2.3)),denso=parte(fuerza,seco)
+   for(let k=0,m=Math.round(14*denso);k<m;k++){
     const s=++serie*2.39996
     punto.set(g.x+g.nx*.1-g.nz*.55*sin(s),y+.3+.8*Math.random(),g.z+g.nz*.1+g.nx*.55*sin(s))
-    polvo.emitir(nube,punto,g.auto?.55:.3,s)
+    polvo.emitir(nube,punto,(g.auto?.55:.3)*(.6+.4*denso),s)
    }
    resta=2.6
    for(let k=0;k<n;k++){
@@ -44,6 +49,7 @@ export function crearRestos(T,scene,humo){
    color.needsUpdate=lugar.needsUpdate=nube.visible=true
   },
   mover(dt,p){
+   if(estreno)return
    if(resta>0){resta-=dt;polvo.animar(dt,p)}
    if(!nube.visible)return
    let vivos=0

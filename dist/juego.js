@@ -509,6 +509,7 @@ const tercera=opciones.get('camara')==='3'||opciones.get('camara')!=='1'&&
  (!inicio||zonaInicial||enCasa||paradasUrbanas.some(([clave])=>clave===remota)||paradasNorte.some(([clave])=>clave===remota)||remota==='bonnaventto'||['superficie94','salida94','puente94','panorama','quebrada','virrey','deprimido94','viaducto','pasarela','transmilenio','glorieta','paso94','diagonal92','estacion100'].includes(remota))
 const desgasteAutos=desgaste(T,scene,patrullas)
 const restos=crearRestos(T,scene,humoCompartido)
+restos.estrenar(true);addEventListener('juego-listo',()=>restos.estrenar(false),{once:true})
 // Mantener un solo blanco por acción, incluidos los jugadores de la sala.
 function contacto(x,y,z,tx,ty,tz,r=0){
  const auto=desgasteAutos.tocarAuto(x,y,z,tx,ty,tz,r,p.seat)

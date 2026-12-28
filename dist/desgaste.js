@@ -153,6 +153,7 @@ export function humoCompartido(T, scene) {
   const orden = []
   let cursor = 0
   return {
+    mesh,
     emitir(c, punto, intensidad, semilla) {
       const n = particulas[cursor++ % capacidad]
       n.dueño = c
