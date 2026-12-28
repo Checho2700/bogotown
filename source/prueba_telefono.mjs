@@ -64,6 +64,27 @@ assert.equal(globalThis.fetch,deFabrica,'en computador nadie toca fetch')
  await g.createImageBitmap(foto,0,0,8,8);await g.createImageBitmap({lienzo:1});assert.deepEqual(aqui.slice(1),[[foto,0,0,8,8],[{lienzo:1}]],'sólo archivos enteros van al ayudante')
  const c=g.createImageBitmap(foto,o);h.onerror({});assert.equal((await c).de,'aquí');assert.ok(h.fin);await g.createImageBitmap(foto,o);assert.equal(aqui.length,5);assert.equal(h.cola.length,1)
  const sin={createImageBitmap:async()=>1,Worker:class{constructor(){throw Error('bloqueado')}}};abrirAparte(sin);assert.equal(await sin.createImageBitmap(foto),1)
+ // Un ayudante que recibe y no contesta: a los 10 s se cierra y lo pendiente se abre aquí. El que contesta a tiempo no se cierra.
+ {
+  const reales=[globalThis.setTimeout,globalThis.clearTimeout],citas=[],abiertas=[],hs=[]
+  globalThis.setTimeout=(f,ms)=>{const c={f,ms};citas.push(c);return c};globalThis.clearTimeout=c=>{if(c)c.f=null}
+  try{
+   const g={createImageBitmap:async a=>{abiertas.push(a);return {de:'aquí'}},Worker:class{constructor(){hs.push(this)}postMessage(m){this.m=m}terminate(){this.fin=true}}};abrirAparte(g)
+   const a=g.createImageBitmap(foto,o);hs[0].onmessage({data:[hs[0].m[0],{de:'ayudante'}]});assert.equal((await a).de,'ayudante');assert.equal(citas[0].f,null,'el reloj se quita al contestar')
+   const b=g.createImageBitmap(foto,o),c=g.createImageBitmap(foto);assert.deepEqual(citas.slice(1).map(c=>c.ms),[10000,10000]);citas[1].f()
+   assert.deepEqual([(await b).de,(await c).de,abiertas.length,hs[0].fin,citas[2].f],['aquí','aquí',2,true,null])
+  }finally{[globalThis.setTimeout,globalThis.clearTimeout]=reales}
+ }
+ // El programa del ayudante contesta nulo si la imagen no abre o no se puede entregar; nunca se queda callado.
+ {
+  let texto;class Archivo extends Blob{constructor(p,q){super(p,q);if(q?.type==='text/javascript')texto=p[0]}}
+  const previo=globalThis.Blob;globalThis.Blob=Archivo;try{abrirAparte({createImageBitmap:async()=>1,Worker:class{}})}finally{globalThis.Blob=previo}
+  for(const [abre,entrega,llega] of [[true,true,'imagen'],[false,true,null],[true,false,null]]){
+   const dichos=[],self={},decir=(m,t)=>{if(t&&!entrega)throw Error('DataCloneError');dichos.push(m)}
+   Function('self','createImageBitmap','postMessage','self.'+texto)(self,async()=>{if(!abre)throw Error('dañada');return 'imagen'},decir)
+   await self.onmessage({data:[7,foto,o]});assert.deepEqual(dichos,[[7,llega]])
+  }
+ }
  assert.match(leer('turnos.js'),/if\(\/Android\/\.test\(navigator\.userAgent\)\)abrirAparte/)
 }
 // Tantas a la vez como se diga, contando hasta el último byte; las urgentes primero.
@@ -217,6 +238,10 @@ for(const f of ['edificiosFoto.js','iluminacion.js'])assert.ok(!/fetch\([^)]*Abo
  // Los corredores que repintan un aviso cuando llega su logo están anotados en calles.js; nadie más lo hace.
  const {readdirSync}=await import('node:fs'),repintan=readdirSync(new URL('../dist/',import.meta.url)).filter(f=>f.endsWith('.js')&&/CanvasTexture/.test(leer(f))&&/new Image\b/.test(leer(f))&&!f.startsWith('three'))
  assert.deepEqual(repintan.sort(),['calle100.js','calle116.js','calle94.js'],'anotar el corredor en REPINTAN (calles.js)')
+ // Y quien marca su CanvasTexture para subir otra vez también se anota. La de una persona se marca al nacer, antes de subir.
+ const vuelveAMarcar=s=>[...s.matchAll(/([\w$]+)\.needsUpdate/g)].some(m=>{const antes=[...s.slice(0,m.index).matchAll(/([\w$]+)=new [\w$]+\.(\w+)\(/g)].filter(x=>x[1]===m[1]).at(-1);return antes?.[2]==='CanvasTexture'})
+ const otraVez=readdirSync(new URL('../dist/',import.meta.url)).filter(f=>f.endsWith('.js')&&!f.startsWith('three')&&/CanvasTexture\(/.test(leer(f))&&vuelveAMarcar(leer(f)))
+ assert.deepEqual(otraVez.sort(),['calle100.js','calle116.js','calle94.js','modeloAvioneta.js','modelosPersonas.js'],'lleva userData.repinta');assert.match(leer('modeloAvioneta.js'),/CanvasTexture\(vivo\.lienzo\)[^}]*mapa\.userData\.repinta=true/)
  const {calles}=await import('../dist/calles.js');assert.deepEqual(['0_-3','0_-9','0_-1','0_4','0_9','0_1','99_99'].map(calles.repinta),[true,true,true,false,false,false,false])
 }
 console.log('Celulares aparte; el computador, como siempre.')

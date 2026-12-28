@@ -50,24 +50,26 @@ export function repartirImagenes(global,maximo){
  global.createImageBitmap=async(...a)=>{const listo=await turno();try{return await abrir(...a)}finally{listo()}}
 }
 // Chrome descomprime la imagen aparte, pero la reduce (resizeWidth) en el hilo que la pidió: 30 a 80 ms de un cuadro en un Galaxy S22.
-// La pide un ayudante y llega terminada, sin copiarla. Si el ayudante falla, se abre aquí como siempre.
-export function abrirAparte(global){
+// La pide un ayudante y llega terminada, sin copiarla. Si falla o se cuelga, se abre aquí como siempre: las imágenes van de a una y
+// una sin respuesta dejaba la carga esperando.
+export function abrirAparte(global,plazo=10000){
  if(typeof global.createImageBitmap!=='function'||typeof global.Worker!=='function')return
  const abrir=global.createImageBitmap.bind(global),esperan=new Map()
  let hilo=null,n=0
- const aqui=()=>{hilo?.terminate();hilo=null;for(const [k,e] of esperan){esperan.delete(k);abrir(e.archivo,e.opciones).then(e.listo,e.mal)}}
+ const aqui=()=>{hilo?.terminate();hilo=null;for(const [k,e] of esperan){esperan.delete(k);clearTimeout(e.reloj);abrir(e.archivo,e.opciones).then(e.listo,e.mal)}}
  try{
-  const url=URL.createObjectURL(new Blob(['onmessage=async({data:[k,archivo,opciones]})=>{let i=null;try{i=await createImageBitmap(archivo,opciones)}catch{}postMessage([k,i],i?[i]:[])}'],{type:'text/javascript'}))
+  const url=URL.createObjectURL(new Blob(['onmessage=async({data:[k,archivo,opciones]})=>{try{const i=await createImageBitmap(archivo,opciones);postMessage([k,i],[i])}catch{postMessage([k,null])}}'],{type:'text/javascript'}))
   hilo=new global.Worker(url,{name:'Imágenes'})
   hilo.onmessage=({data:[k,imagen]})=>{
    URL.revokeObjectURL(url)
    const e=esperan.get(k);if(!esperan.delete(k)){imagen?.close();return}
+   clearTimeout(e.reloj)
    if(imagen)e.listo(imagen);else abrir(e.archivo,e.opciones).then(e.listo,e.mal)
   }
   hilo.onerror=hilo.onmessageerror=e=>{e.preventDefault?.();aqui()}
  }catch{hilo=null}
  global.createImageBitmap=(archivo,opciones,...recorte)=>!hilo||recorte.length||!(archivo instanceof Blob)?abrir(archivo,...opciones===undefined?[]:[opciones],...recorte):
-  new Promise((listo,mal)=>{esperan.set(++n,{archivo,opciones,listo,mal});hilo.postMessage([n,archivo,opciones])})
+  new Promise((listo,mal)=>{esperan.set(++n,{archivo,opciones,listo,mal,reloj:setTimeout(aqui,plazo)});hilo.postMessage([n,archivo,opciones])})
 }
 if(telefono){
  repartirDescargas(globalThis,6)
