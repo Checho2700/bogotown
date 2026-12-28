@@ -9,7 +9,7 @@ import {cargarPagina} from './relieve.js'
 import {piso} from './norteOriental.js'
 import {dibujarParques} from './parques.js'
 import {caja,celdaDe,dentro,dibujarLote,lados,lote} from './almacenesMarcas.js'
-import {local,trazar,taller,sombrilla,mesa} from './cedritosLocales.js'
+import {local,trazar,taller,sombrilla,mesa,prepararLogos} from './cedritosLocales.js'
 import {bajas,plazas,pintadas,muebles} from './cedritosDatos.js'
 import {vivienda,lados as abiertos,huellas} from './cedritosTorres.js'
 const {min,max,round,floor,hypot,atan2,cos,sin,PI}=Math
@@ -35,6 +35,7 @@ export function arboladoOnce(id,d){
  d[2].push([5,[],'mapa','cedritos'])
 }
 export async function prepararCelda(id){
+ await prepararLogos()
  const [i,j]=id.split('_').map(Number)
  await Promise.all([-1,0,1].flatMap(a=>[-1,0,1].map(b=>cargarPagina(i*256+a*180,j*256-115+b*180).catch(()=>{}))))
 }
@@ -127,7 +128,7 @@ function* carulla(k,r,id){
  yield* cuerpo(k,r,y,H,{c:'#eeede8',techo:'#f1f2f0',fino:e=>{
   const m=desde(e,e.largo/2);if(e.largo<20||m[1]<-5030)return
   if(id===2217780755){k.paño(e,2,e.largo-2,y+.1,3.2,'#4d5f64',k.n?'glass':'solid',.06);k.paño(e,.4,e.largo-.4,y+3.4,1.7,'#6fa03a','solid',.35);if(k.n===2){for(let u=2;u<=e.largo-2;u+=2.6)k.paño(e,u-.05,u+.05,y+.1,3.2,'#dfe2df','solid',.1)}
-   if(k.n)texto(k,e,y,e.largo/2,3.75,'Carulla',1.05,'#f6f8f1',.4,{suave:true,g:.14})}
+   if(k.n)texto(k,e,y,e.largo/2,3.8,'SUPERMERCADO',.95,'#f6f8f1',.4,{g:.16})}
   else if(k.n===2)for(let u=3;u<e.largo-4;u+=7)k.paño(e,u,u+4.4,y+.4,3.6,'#dcdad2','solid',.06)
  }})
  if(k.n&&id===2217780755)for(const q of [[[-482.6,-5003.6],[-442.6,-5007],[-441.8,-4995.6],[-481.8,-4992.2]],[[-437.6,-5008.4],[-416.6,-5010.2],[-415.8,-4999.4],[-436.8,-4997.6]]])yield* solar(k,q)

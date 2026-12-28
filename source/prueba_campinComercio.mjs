@@ -17,9 +17,9 @@ try{
   const d=JSON.parse(gunzipSync(f));for(const p of [...d[0],...d[1]])p[3]=p[3].map(q=>[q[0]/10,q[1]/10]);return datos[id]=d
  }
  for(const w of ['AMORTIGUADORES','PIÑATERÍA','LA ROCKOLA'])for(const [g,cae] of [[.19,0],[.28,.2]])for(const q of C.palabra(w,g,cae).trazos)assert.ok(q.reduce((s,[a,b],i)=>{const [c,e]=q[(i+1)%4];return s+a*e-b*c},0)>0,'trazo al revés en '+w)
- for(const o in C.oficiosComercio){const {ve,dibujo,dice,chico}=C.oficiosComercio[o];assert.ok(ve[0]==='+'||piezas[ve],'sin vitrina para '+o);assert.ok(C.dibujos[dibujo],'sin dibujo para '+o);for(const w of [...dice,...chico])assert.ok(/^[A-ZÁÉÍÓÚÑ ]+$/.test(w)&&!/W/.test(w),'letra sin trazo en '+w)}
+ for(const o in C.oficiosComercio){const {ve,dibujo,dice,chico}=C.oficiosComercio[o];assert.ok(ve[0]==='+'||piezas[ve]||piezas[ve+'0'],'sin vitrina para '+o);assert.ok(C.dibujos[dibujo],'sin dibujo para '+o);for(const w of [...dice,...chico])assert.ok(/^[A-ZÁÉÍÓÚÑ ]+$/.test(w)&&!/W/.test(w),'letra sin trazo en '+w)}
  // Pan con pan y repuesto con repuesto.
- for(const [w,v] of [['PANADERÍA','t2'],['DROGUERÍA','t3'],['PELUQUERÍA','t4'],['PAPELERÍA','t5'],['CELULARES','t6'],['FRUVER','t7'],['VARIEDADES','t8'],['RESTAURANTE','t9'],['ROPA','t1'],['EXOSTOS','+exostos'],['RINES','+rines'],['TALLER','+taller'],['BAR','+bar'],['BOLSOS','+bolsos']])assert.equal(Object.values(C.oficiosComercio).find(o=>o.dice.includes(w))?.ve,v,'la vitrina no va con el letrero '+w)
+ for(const [w,v] of [['PANADERÍA','t2'],['DROGUERÍA','t3'],['PELUQUERÍA','t4'],['PAPELERÍA','t5'],['CELULARES','t6'],['FRUVER','t7'],['VARIEDADES','t8'],['RESTAURANTE','t9'],['ROPA','t1'],['EXOSTOS','+exostos'],['RINES','+rines'],['TALLER','+taller'],['BAR','gr_bar'],['BOLSOS','gr_cueros'],['CALZADO','gr_calzado'],['ÓPTICA','gr_optica'],['FLORISTERÍA','+flores']])assert.equal(Object.values(C.oficiosComercio).find(o=>o.dice.includes(w))?.ve,v,'la vitrina no va con el letrero '+w)
  const cuenta={};let casasN=0,vitrinas=0,trazos=0,peor=0
  const vitrinaDe=new Map(Object.entries(piezas).map(([k,p])=>[p.slice(0,4).map(v=>v.toFixed(4)).join(),k])),abiertas=new Set(Object.values(C.oficiosComercio).map(o=>o.ve))
  for(const id of celdas){

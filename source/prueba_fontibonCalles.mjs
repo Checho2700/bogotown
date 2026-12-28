@@ -13,7 +13,7 @@ try{
  const abrir=async id=>{if(id in datos)return datos[id];const f=await readFile(new URL('ciudad/urbana/'+id+'.bin',base)).catch(()=>null);if(!f)return datos[id]=null
   const d=JSON.parse(gunzipSync(f));for(const p of [...d[0],...d[1]])p[3]=p[3].map(q=>[q[0]/10,q[1]/10]);return datos[id]=d}
  for(const w of ['PANADERÍA','PIÑATERÍA','UÑAS Y CEJAS','KIOSCO WEB'])for(const [g,cae] of [[.19,0],[.28,.2]])for(const q of C.palabra(w,g,cae).trazos)assert.ok(q.reduce((s,[a,b],i)=>{const [c,e]=q[(i+1)%q.length];return s+a*e-b*c},0)>0,'trazo al revés en '+w)
- for(const o in C.oficiosFontibon){const [v,,d,...t]=C.oficiosFontibon[o];assert.ok(piezas[v]||C.vitrinasFontibon[o],'sin vitrina para '+o);assert.ok(C.dibujos[d],'sin dibujo para '+o);for(const w of t)assert.ok(/^[A-ZÁÉÍÓÚÑ ]+$/.test(w),'letra sin trazo en '+w)}
+ for(const o in C.oficiosFontibon){const [v,,d,...t]=C.oficiosFontibon[o];assert.ok(piezas[v]||piezas[v+'0']||C.vitrinasFontibon[o],'sin vitrina para '+o);assert.ok(C.dibujos[d],'sin dibujo para '+o);for(const w of t)assert.ok(/^[A-ZÁÉÍÓÚÑ ]+$/.test(w),'letra sin trazo en '+w)}
  for(const [,,,o,n] of D.reales){assert.ok(C.oficiosFontibon[o],'oficio desconocido '+o);if(n)assert.ok(/^[A-ZÁÉÍÓÚÑ ]+$/.test(n),'letra sin trazo en '+n)}
  // Pan con pan y droguería con droguería.
  for(const [w,v] of [['PANADERÍA','t2'],['DROGUERÍA','t3'],['PELUQUERÍA','t4'],['PAPELERÍA','t5'],['CELULARES','t6'],['FRUVER','t7'],['VARIEDADES','t8'],['RESTAURANTE','t9'],['ROPA','t1'],['CARNES','ca_carnes'],['FERRETERÍA','ca_ferreteria'],['BICICLETAS','ca_taller']])assert.equal(Object.values(C.oficiosFontibon).find(o=>o.includes(w))?.[0],v,'la vitrina no va con el letrero '+w)

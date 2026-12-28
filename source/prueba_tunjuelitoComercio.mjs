@@ -30,7 +30,7 @@ try{
   const visto=[],piezasPuestas=[],q={calle_tunal:'cl53',oficio_tunal:oficio,turno_tunal:4,comercio:1,tipo:'panete',puerta:'p0',garaje:'g0',reja:'v0',toldo:'#a8483e'},col=c=>Object.assign(Object(c),{multiplyScalar:()=>c})
   C.frenteComercio({q,n:2,L,vuelo:.5,principal:true,pisos:3,x:ax+u*8,z:az+v*8,u,v,id:7+L*10,poner:(n,s,y,o,w,h)=>{piezasPuestas.push(n);visto.push([s-w/2,y,o],[s+w/2,y+h,o])},losa(){},lejos:.02,andenEn:()=>0,col,b:{face:(m,p)=>visto.push(...p)},P:(s,y,o=0)=>[s,y,o],cara:(m,c,a,e,l,h,o=0)=>visto.push([a,l,o],[e,h,o])})
   assert.ok(visto.length>20,'sin frente: '+oficio);assert.ok(visto.every(([s,y,o])=>s>-.12&&s<L+.12&&y>-.05&&y<4.6&&o<1.65),oficio+' se sale de la casa de '+L)
-  assert.ok(piezasPuestas.includes(C.oficiosComercio[oficio][0])||L>9,oficio+' sin su local');assert.equal(q.comercio,0,'la casa común volvería a poner locales')
+  assert.ok(piezasPuestas.some(p=>/^(t\d|gr_|ca_)/.test(p)||p===C.oficiosComercio[oficio][0])||L>9,oficio+' sin su local');assert.equal(q.comercio,0,'la casa común volvería a poner locales')
  }
  for(const w of ['PANADERÍA','PIÑATERÍA','UÑAS Y CEJAS'])for(const q of C.palabra(w).trazos)assert.ok(q.reduce((s,[a,b],i)=>{const [c,e]=q[(i+1)%4];return s+a*e-b*c},0)>0,'trazo al revés en '+w)
  const dentro=(r,x,z)=>{let s=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[c,e]=r[j];if((b>z)!==(e>z)&&x<(c-a)*(z-b)/(e-b)+a)s=!s}return s}

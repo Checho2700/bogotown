@@ -3,7 +3,8 @@
 // receta «obGranada»: casasPopulares.js y casasObrero.js arman las casas y aquí se decide qué cambia en las que dan a estas calles.
 // Los letreros son trazos sobre un tablero, con nombres de oficio y no de negocios de verdad. Ejes: OpenStreetMap (ODbL).
 import {porNegocio} from './casasBase.js'
-const {min,max,floor,round,hypot,abs}=Math
+import {primerPiso,sinBajo,vitrinaDe,anotarCalles,azar,avisosPropios} from './narinoVitrinas.js'
+const {min,max,floor,hypot}=Math
 const ejes={
  tv94:[[[-6909,-83],[-6895.9,-104.6],[-6879.4,-130.3],[-6812.5,-248.4],[-6794.9,-279.9],[-6784,-299.4]]],
  cr104:[[[-7988.8,-339],[-7989.2,-323.1],[-7987.5,-263.6],[-7986.7,-222.8],[-7986.4,-141.8],[-7986,-90],[-7985,-28.9],[-7984.6,51.9],[-7984,136.8],[-7983.1,182.8],[-7982.2,219.4],[-7981.8,268]]],
@@ -27,10 +28,10 @@ const N='#ece9e0',calles={
 }
 // Lo que se ve al entrar a cada oficio y lo que dice el tablero.
 const oficios={
- tienda:['t0','AUTOSERVICIO','VÍVERES','MINIMERCADO','CIGARRERÍA'],panaderia:['ca_estantes','PANADERÍA','PAN Y VINO','TORTAS','PASTELERÍA'],peluqueria:['c0','PELUQUERÍA','BARBERÍA','ESTÉTICA'],ferreteria:['ca_ferreteria','FERRETERÍA','PINTURAS','TORNILLOS'],
- papeleria:['ca_estantes','PAPELERÍA','FOTOCOPIAS','MARQUETERÍA'],comida:['ca_asadero','ASADERO','RESTAURANTE','AREPAS','COMIDAS RÁPIDAS'],miscelanea:['ca_estantes','VARIEDADES','PIÑATERÍA','TODO HOGAR'],carnes:['ca_carnes','CARNES','CARNES FINAS','POLLO FRESCO'],
- drogueria:['ca_estantes','DROGUERÍA','DROGAS'],fruver:['t0','FRUVER','FRUTAS Y VERDURAS'],moda:['t1','ROPA','JEANS','MODA','PIJAMAS'],calzado:['t1','CALZADO','TENIS','BOTAS'],celulares:['t1','CELULARES','TECNOLOGÍA'],optica:['t1','ÓPTICA'],odontologia:['c0','ODONTOLOGÍA'],joyeria:['t1','JOYERÍA','PERFUMERÍA'],
- muebles:['ca_estantes','MUEBLES','COCINAS','CLOSETS'],cortinas:['ca_estantes','CORTINAS','CORTINAS Y RIELES'],lavaseco:['c0','LAVASECO','SASTRERÍA'],electricos:['ca_ferreteria','ELÉCTRICOS','BOMBILLOS'],veterinaria:['c0','VETERINARIA','MASCOTAS'],bicicletas:['ca_ferreteria','BICICLETAS'],aluminios:['ca_ferreteria','ALUMINIOS','VIDRIOS']
+ tienda:['t0','AUTOSERVICIO','VÍVERES','MINIMERCADO','CIGARRERÍA'],panaderia:['t2','PANADERÍA','PAN Y VINO','TORTAS','PASTELERÍA'],peluqueria:['t4','PELUQUERÍA','BARBERÍA','ESTÉTICA'],ferreteria:['ca_ferreteria','FERRETERÍA','PINTURAS','TORNILLOS'],
+ papeleria:['t5','PAPELERÍA','FOTOCOPIAS','MARQUETERÍA'],comida:['t9','ASADERO','RESTAURANTE','AREPAS','COMIDAS RÁPIDAS'],miscelanea:['t8','VARIEDADES','PIÑATERÍA','TODO HOGAR'],carnes:['ca_carnes','CARNES','CARNES FINAS','POLLO FRESCO'],
+ drogueria:['t3','DROGUERÍA','DROGAS'],fruver:['t7','FRUVER','FRUTAS Y VERDURAS'],moda:['t1','ROPA','JEANS','MODA','PIJAMAS'],calzado:['gr_calzado','CALZADO','TENIS','BOTAS'],celulares:['t6','CELULARES','TECNOLOGÍA'],optica:['gr_optica','ÓPTICA'],odontologia:['c0','ODONTOLOGÍA'],joyeria:['c0','JOYERÍA','PERFUMERÍA'],
+ muebles:['gr_muebles','MUEBLES','COCINAS','CLOSETS'],cortinas:['gr_cortinas','CORTINAS','CORTINAS Y RIELES'],lavaseco:['c0','LAVASECO','SASTRERÍA'],electricos:['ca_ferreteria','ELÉCTRICOS','BOMBILLOS'],veterinaria:['ca_estantes','VETERINARIA','MASCOTAS'],bicicletas:['ca_taller','BICICLETAS'],aluminios:['ca_ferreteria','ALUMINIOS','VIDRIOS']
 }
 // Oficios sin lámina propia toman la mercancía de uno parecido.
 const parecido={calzado:'moda',optica:'celulares',odontologia:'peluqueria',joyeria:'miscelanea',muebles:'ferreteria',cortinas:'moda',lavaseco:'peluqueria',electricos:'ferreteria',veterinaria:'drogueria',bicicletas:'ferreteria',aluminios:'ferreteria'}
@@ -47,6 +48,7 @@ function sitioEn(x,z,lejos){
  for(const n of malla.get(floor(x/M)+'_'+floor(z/M))??[]){const [k,a,b,c,d,s]=tramos[n],u=c-a,v=d-b,t=max(0,min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1))),h=hypot(x-a-u*t,z-b-v*t);if(h<m){m=h;cual=[k,s+t*hypot(u,v),u*(z-b)-v*(x-a)>0?1:0]}}
  return cual
 }
+anotarCalles(tramos)
 export const calleEn=(x,z,lejos=11)=>sitioEn(x,z,lejos)?.[0]??null
 // ---------- Letra de tablero: pocos trazos por letra ----------
 const O=[[.2,0],[0,.24],[0,.76],[.2,1],[.52,1],[.72,.76],[.72,.24],[.52,0]],letras={
@@ -74,10 +76,9 @@ export function palabra(t,g=.17){
  hechas.set(k,o);return o
 }
 // ---------- Ganchos de la receta ----------
-const azar=(a,k)=>{const h=Math.imul(a^k*7919,0x9e3779b1)>>>0;return ((Math.imul(h^h>>>15,0x85ebca6b)^h>>>13)>>>0)/4294967296}
 const variantes=new Map(),avisosDe=o=>porNegocio[o]??porNegocio[parecido[o]]
 function variante(B,oficio){
- if(!variantes.has(oficio))variantes.set(oficio,{...B,locales:[[oficios[oficio][0],1]],avisos:avisosDe(oficio)??B.avisos})
+ if(!variantes.has(oficio))variantes.set(oficio,{...B,locales:[[vitrinaDe(oficios[oficio][0],1),1]],suyos:avisosPropios(oficio),avisos:avisosDe(oficio)??B.avisos})
  return variantes.get(oficio)
 }
 /** La calle con comercio a la que da un predio: la más cercana al medio de alguno de sus lados. */
@@ -87,6 +88,15 @@ export function sitioDe(ring){
  return r
 }
 export const oficioDe=(l,turno,lado)=>l[(turno*4+lado*2+floor(turno/l.length))%l.length]
+// ¿Este lado lleva local? El principal, si da a su calle.
+const conLocal=({q,L,principal,x,z,u,v})=>!!(q.calle_granada&&q.comercio&&principal&&L>=2.4&&calleEn(x+u*L/2,z+v*L/2,17)===q.calle_granada)
+const locales={};for(const k in oficios)locales[k]=[oficios[k][0],k,null,...oficios[k].slice(1)]
+/** Primer piso de la casa: puerta, vitrinas y tableros, y el aviso grande de arriba. */
+export function frenteComercio(c){
+ if(!conLocal(c))return
+ const {q}=c,C=calles[q.calle_granada],l=C.rubros.split(' '),t=q.turno_granada
+ primerPiso(c,{C,turno:t,cual:i=>locales[i?oficioDe(l,t+i,q.puesto_granada[1]):q.oficio_granada],trazar:palabra})
+}
 /** Envuelve una receta de casasObrero.js: en estas calles las casas llevan local, acabado y tablero propios. */
 export const conComercio=base=>({...base,andenFijo:andenComercio,
  vestir(q,ctx){
@@ -98,34 +108,10 @@ export const conComercio=base=>({...base,andenFijo:andenComercio,
   // Una de cada seis sigue siendo casa: puerta, garaje y ventana.
   q.comercio=azar(id,5)<.84?1:q.comercio
   base.vestir?.(q,ctx)
+  if(q.comercio&&q.diseno){q.diseno.toldo=.9;q.diseno.gas=max(.65,q.diseno.gas)} // sin el toldo ni el aviso de lado de la receta: los pone primerPiso
   if(!q.comercio||q.tipo==='bodega'||q.tipo==='bloque')return
   if(r()<.74){const [m,c]=C.alto[floor(r()*C.alto.length)];q.alto=[m,c];if(q.tipo==='obra')q.tipo=m;if(r()<.5)q.bajo=['panete',q.abajo??c]}
  },
- frente(c){const hecho=base.frente?.(c);tableros(c);return hecho}
+ frente(c){const hecho=base.frente?.call(base,conLocal(c)&&c.q.tipo!=='bloque'&&c.q.tipo!=='bodega'?sinBajo(c):c);frenteComercio(c);return hecho}
 })
 export const andenComercio=(x,z)=>{const c=calleEn(x,z,12);return c?calles[c].anden:undefined}
-const tono=c=>parseInt(c.slice(1),16)
-/** Tablero de un local: caja con marco y, de cerca, la palabra en trazos. s0 y s1, sus puntas; y, la base; o, la cara de atrás. */
-function tablero(c,s0,s1,y,h,o,[fondo,letra],texto,borde){
- const {b,n,P,cara}=c,D=.12;cara('solid',c.col(fondo),s0,s1,y,y+h,o+D);if(n<2)return
- const F=tono(fondo);for(const q of [[P(s0,y,o),P(s0,y,o+D),P(s1,y,o+D),P(s1,y,o)],[P(s0,y+h,o+D),P(s0,y+h,o),P(s1,y+h,o),P(s1,y+h,o+D)],[P(s0,y,o),P(s0,y+h,o),P(s0,y+h,o+D),P(s0,y,o+D)],[P(s1,y,o+D),P(s1,y+h,o+D),P(s1,y+h,o),P(s1,y,o)]])b.face('solid',q,F)
- if(borde){cara('solid',c.col(letra),s0+.05,s1-.05,y+.05,y+.09,o+D+.006);cara('solid',c.col(letra),s0+.05,s1-.05,y+h-.09,y+h-.05,o+D+.006)}
- const {ancho,trazos}=palabra(texto,borde?.19:.24),H=min(h*.52,(s1-s0-.4)/ancho*1.12),k=min(H*1.08,(s1-s0-.4)/ancho),m=(s0+s1)/2,y0=y+h*.46-H/2,co=tono(letra)
- if(H<.1)return
- for(const q of trazos)b.face('solid',q.map(([a,e])=>P(m-a*k,y0+e*H,o+D+.012)),co)
-}
-function tableros(c){
- const {q,n,L,vuelo,principal,pisos,x,z,u,v,id,poner}=c
- if(!q.calle_granada||!q.comercio||!principal||!n||L<2.4)return
- if(calleEn(x+u*L/2,z+v*L/2,17)!==q.calle_granada)return
- const C=calles[q.calle_granada],l=C.rubros.split(' '),grande=q.tipo==='bloque'||q.tipo==='bodega',m=grande||L>9?max(1,round(L/(grande?6:5.5))):1,w=L/m
- const y=grande?2.72:vuelo?2.5:2.36,h=grande?.95:pisos>1?.84:.7,o=vuelo+.12
- for(let i=0;i<m;i++){
-  const s0=i*w+.06,s1=(i+1)*w-.06,e=i?oficioDe(l,q.turno_granada+i,q.puesto_granada[1]):q.oficio_granada,t=oficios[e],j=azar(id,17+i),par=C.tableros[(q.turno_granada+i)%C.tableros.length]
-  // Una de cada seis conserva el aviso pintado que ya trae la casa.
-  if(!grande&&m===1&&j<.16)continue
-  tablero(c,s0,s1,y,h,o,par,t[1+(floor((q.turno_granada+i)/3)+(id&1))%(t.length-1)],j>.55)
- }
- // Aviso grande sobre el segundo piso, como en las casas que son un solo negocio.
- if(!grande&&pisos>2&&L>4&&azar(id,41)<C.valla){const t=oficios[q.oficio_granada];tablero(c,.12,L-.12,3.62,1.7,vuelo+.05,C.tableros[floor(azar(id,43)*C.tableros.length)],t[1],true)}
-}

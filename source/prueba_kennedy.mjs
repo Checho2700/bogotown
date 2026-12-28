@@ -79,21 +79,21 @@ const choca=q=>[...cajas,...edificios].some(r=>dentroDe(...q,r)||r.some((a,i)=>s
 const pasos={alameda:D.alameda.slice(1,-1),'sendero de Timiza':D.senda.slice(1),'plaza de La Macarena':[[0,1],[3,2]].map(l=>[0,1].map(k=>(D.macarena[0][l[0]][k]+D.macarena[0][l[1]][k])/2)),'Villa del Río':D.villaEje,'loma de ladrillo':D.villaLadrillo.slice(1,-1)}
 for(const [n,l] of Object.entries(pasos))for(let i=1;i<l.length;i++)for(let t=0;t<=1;t+=.02){const q=[l[i-1][0]+(l[i][0]-l[i-1][0])*t,l[i-1][1]+(l[i][1]-l[i-1][1])*t];assert(!choca(q),n+' tapado en '+q.map(v=>v.toFixed(1)))}
 // ---------- Calles de comercio ----------
-const K=await import('../dist/kennedyCalles.js'),G=await import('../dist/kennedyGente.js'),{piezas}=await import('../dist/casasPiezas.js'),{barrios}=await import('../dist/casasBarrios.js')
+const K=await import('../dist/kennedyCalles.js'),G=await import('../dist/kennedyGente.js'),{piezas}=await import('../dist/casasPiezas.js'),{barrios}=await import('../dist/casasBarrios.js'),{cadenas,prepararLogos}=await import('../dist/cedritosLocales.js');await prepararLogos()
 assert.deepEqual(lista('kennedyCalles'),[...K.celdasCalles].sort(),'celdas de kennedyCalles en sedes.js')
 for(const k in K.calles)for(const o of K.calles[k][3])assert(K.oficios[o],'Oficio sin aviso: '+o)
-for(const t of [...Object.values(K.oficios).flatMap(o=>o[0]),...K.conNombre.map(q=>q[2])])for(const l of t)assert(K.abc[l],'Falta la letra '+l+' de '+t)
-for(const [x,z,n,o] of K.conNombre){assert(K.calleDe(x,z)||K.calleDe(x+4,z)||K.calleDe(x-4,z)||K.calleDe(x,z+5)||K.calleDe(x,z-5),n+' lejos de su calle');assert(K.oficios[o])}
-for(const m of Object.values(K.adentro))assert(piezas[m],'Interior ausente '+m);for(const r of Object.values(K.rubro))assert(piezas['ca_a_'+r+'0'],'Rubro ausente '+r)
+for(const t of [...Object.values(K.oficios).flatMap(o=>o[0]),...K.conNombre.map(q=>q[2]).filter(t=>!t.marca)])for(const l of t)assert(K.abc[l],'Falta la letra '+l+' de '+t)
+for(const [x,z,n,o] of K.conNombre){assert(!n.marca||cadenas[n.marca],'logo sin trazar '+n.marca);assert(K.calleDe(x,z)||K.calleDe(x+4,z)||K.calleDe(x-4,z)||K.calleDe(x,z+5)||K.calleDe(x,z-5),(n.marca??n)+' lejos de su calle');assert(K.oficios[o])}
+for(const m of Object.values(K.adentro))assert(m[0]==='+'||piezas[m]||piezas[m+'0'],'Interior ausente '+m);for(const r of Object.values(K.rubro))assert(piezas['ca_a_'+r+'0'],'Rubro ausente '+r)
 // Un frente de prueba por calle: el aviso va delante del muro, con sus letras del derecho y por delante del tablero.
 let avisos=0
 for(const k in K.calles){
  const [l]=K.calles[k],[a,b]=[l[1],l[2]??l[0]],L=hypot(b[0]-a[0],b[1]-a[1]),u=(b[0]-a[0])/L,v=(b[1]-a[1])/L,m=[(a[0]+b[0])/2,(a[1]+b[1])/2],o=9 // frente de ocho metros mirando al eje
- const X=m[0]-v*o-u*4,Z=m[1]+u*o-v*4,P=(s,y,d=0)=>[X+u*s+v*d,y,Z+v*s-u*d],caras=[]
- const c={n:2,x:X,z:Z,u,v,L:8,P,principal:true,pisos:2,vuelo:0,cotas:{ANDEN:.16,PISO1:2.72,PISO:2.5},q:{comercio:1,B:{}},T,col:q=>new T.Color(q),b:{face:(q,p)=>caras.push(p)},cara:(q,e,s0,s1,y0,y1,d=0)=>caras.push([P(s0,y0,d),P(s0,y1,d),P(s1,y1,d),P(s1,y0,d)]),losa(){},poner(){}}
- const base=barrios.bosa.frente(c);assert.equal(base,undefined,'la receta común sigue pintando el frente');assert(caras.length>25,k+': frente sin aviso');avisos+=caras.length
+ const X=m[0]-v*o-u*4,Z=m[1]+u*o-v*4,P=(s,y,d=0)=>[X+u*s+v*d,y,Z+v*s-u*d],caras=[],letrasDe=[]
+ const c={n:2,id:7,lejos:.02,andenEn:()=>0,altura:()=>0,piso:0,x:X,z:Z,u,v,L:8,P,principal:true,pisos:2,vuelo:0,cotas:{ANDEN:.16,PISO1:2.72,PISO:2.5},q:{comercio:1,B:{}},T,col:q=>new T.Color(q),b:{face:(q,p)=>{caras.push(p);if(q==='carpinteria-gremios')letrasDe.push(p)}},cara:(q,e,s0,s1,y0,y1,d=0)=>caras.push([P(s0,y0,d),P(s0,y1,d),P(s1,y1,d),P(s1,y0,d)]),losa(){},poner(){}}
+ const base=barrios.bosa.frente(c);assert.equal(base,undefined,'la receta común sigue pintando el frente');assert(caras.length>12,k+': frente sin aviso');avisos+=caras.length
  const luz=p=>{const [q,r,s]=p.map(e=>new T.Vector3(...e)),n=r.sub(q).cross(s.sub(q));return n.x*v-n.z*u}
- const letrasDe=caras.filter(p=>{const d=(p[0][0]-X)*v-(p[0][2]-Z)*u;return Math.abs(d-.152)<.004});assert(letrasDe.length>8,k+': sin letras delante del tablero')
+ assert(letrasDe.length&&letrasDe.every(p=>{const d=(p[0][0]-X)*v-(p[0][2]-Z)*u;return d>.12&&d<.2}),k+': sin letras delante del tablero')
  assert(letrasDe.filter(p=>luz(p)>0).length>letrasDe.length*.8,k+': letras de espaldas a la calle')
  assert(barrios.bosa.frente({...c,x:X+4000,z:Z-4000})===undefined)
 }

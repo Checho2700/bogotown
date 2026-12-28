@@ -4,7 +4,7 @@
 // Los locales los dibuja cedritosLocales.js.
 import {locales,ejes} from './cedritosComercioDatos.js'
 import {piezas} from './casasPiezas.js'
-import {local,terraza,toldo,azar,taller,matera} from './cedritosLocales.js'
+import {local,terraza,toldo,azar,taller,matera,prepararLogos} from './cedritosLocales.js'
 const {min,max,floor,hypot}=Math,N='#efece4'
 // Fondo y letra de los tableros de cada calle, marco de las vidrieras, acabado del segundo piso y piso de la franja del frente.
 export const calles={
@@ -78,4 +78,4 @@ function arriba({n,L,pisos,poner,lejos,cara,col}){
  return true
 }
 /** La misma receta con sus calles comerciales. */
-export const conCedritos=B=>({...B,vestir(q,o){B.vestir?.(q,o);vestir(q,o)},frente:c=>frente(B,c),andenFijo:(x,z)=>{const k=calleEn(x,z);return k&&k!=='cl147'?PISO[k]:B.andenFijo?.(x,z)}})
+export const conCedritos=B=>({...B,preparar:prepararLogos,vestir(q,o){B.vestir?.(q,o);vestir(q,o)},frente:c=>frente(B,c),andenFijo:(x,z)=>{const k=calleEn(x,z);return k&&k!=='cl147'?PISO[k]:B.andenFijo?.(x,z)}})

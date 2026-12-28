@@ -5,8 +5,9 @@
 // tablero, y el tablero dice el oficio, no un negocio de verdad. Trazo, oficios y gente: source/puenteAranda/comercio.mjs.
 import {porNegocio} from './casasBase.js'
 import {ejes,locales} from './puenteArandaComercioDatos.js'
-import {tablero,lona,bandera} from './puenteArandaTableros.js'
-const {min,max,floor,round,hypot}=Math,N='#f1efe8'
+import {palabra} from './puenteArandaTableros.js'
+import {primerPiso,sinBajo,anotarCalles,azar,avisosPropios} from './narinoVitrinas.js'
+const {min,max,floor,hypot}=Math,N='#f1efe8'
 // Cada calle: acabados de los pisos altos, del primero, tableros [fondo, letra, detalle], toldos, andén, parte de avisos grandes, parte
 // con toldo y oficios en orden.
 const calles={
@@ -48,18 +49,18 @@ function sitioEn(x,z,lejos=99){
  for(const n of malla.get(floor(x/M)+'_'+floor(z/M))??[]){const [k,a,b,c,d,s,F]=tramos[n],u=c-a,v=d-b,t=max(0,min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1))),h=hypot(x-a-u*t,z-b-v*t);if(h<m&&h<F){m=h;cual=[k,s+t*hypot(u,v),u*(z-b)-v*(x-a)>0?1:0,h]}}
  return cual
 }
+anotarCalles(tramos)
 export const calleEn=(x,z,lejos)=>sitioEn(x,z,lejos)?.[0]??null
 // Oficios de OpenStreetMap, por cuadro de 64 m.
 const censo=new Map();for(const [o,...p] of locales)for(let i=0;i<p.length;i+=2){const c=floor(p[i]/M)+'_'+floor(p[i+1]/M);(censo.get(c)??censo.set(c,[]).get(c)).push([p[i],p[i+1],o])}
 const dentro=(r,x,z)=>{let s=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[c,e]=r[j];if((b>z)!==(e>z)&&x<(c-a)*(z-b)/(e-b)+a)s=!s}return s}
 function delCenso(ring){for(const c of new Set(ring.map(([x,z])=>floor(x/M)+'_'+floor(z/M))))for(const [x,z,o] of censo.get(c)??[])if(dentro(ring,x,z))return o}
 // ---------- Ganchos de la receta ----------
-const azar=(a,k)=>{const h=Math.imul(a^k*7919,0x9e3779b1)>>>0;return ((Math.imul(h^h>>>15,0x85ebca6b)^h>>>13)>>>0)/4294967296}
 const variantes=new Map(),conPiel=['tolete','tableta','laja','quemado','juntaBlanca']
 // La receta del negocio: sus vitrinas y sus avisos, para lo que todavía arma casasPopulares.js.
 function variante(B,oficio){
  let m=variantes.get(B);if(!m)variantes.set(B,m=new Map())
- if(!m.has(oficio))m.set(oficio,{...B,locales:[[oficios[oficio][0],5],['c0',1]],avisos:porNegocio[oficios[oficio][1]]??B.avisos})
+ if(!m.has(oficio))m.set(oficio,{...B,locales:[[oficios[oficio][0],5],['c0',1]],suyos:avisosPropios(oficios[oficio][1]),avisos:porNegocio[oficios[oficio][1]]??B.avisos})
  return m.get(oficio)
 }
 // El oficio rota con los metros de calle, con otro paso en cada acera: dos vecinos no venden lo mismo ni repiten tablero.
@@ -73,6 +74,7 @@ export function vestirComercio(q,{r,predio}){
  // Lo que Catastro da como local o está en el mapa lo es; de lo demás, la mitad tiene negocio en el primer piso.
  if(!q.comercio&&!visto&&azar(id,5)<.45)return
  q.comercio=1;q.calle_aranda=calle;q.puesto_aranda=[metros,lado];q.turno_aranda=floor(metros/PASO)+lado*3;q.oficio_aranda=visto??oficioDe(l,q.turno_aranda,lado);q.B=variante(q.B,q.oficio_aranda)
+ if(q.diseno){q.diseno.toldo=.9;q.diseno.gas=max(.65,q.diseno.gas)} // sin el toldo ni el aviso de lado de la receta: los pone primerPiso
  if(q.tipo==='bodega'||q.tipo==='bloque')return
  q.toldo=C.toldos[floor(azar(id,7)*C.toldos.length)]
  if(r()<.76){
@@ -82,42 +84,17 @@ export function vestirComercio(q,{r,predio}){
  }
 }
 export const andenComercio=(x,z)=>{const c=calleEn(x,z);return c?calles[c].anden:undefined}
-const banderas={panaderia:'n0',papeleria:'n1',comida:'n3'}
-/** Primer piso de una casa con comercio: una puerta a los pisos de arriba y, bajo cada tablero, la vitrina de lo que ese tablero dice. */
 export function frenteComercio(c){
- const {q,n,L,vuelo,principal,pisos,x,z,u,v,id,poner,lejos,andenEn,altura,piso}=c
+ const {q,L,principal,id}=c
  if(!q.calle_aranda||!q.comercio||L<2.4)return
- const C=calles[q.calle_aranda],l=C.rubros.split(' '),grande=q.tipo==='bloque'||q.tipo==='bodega',lado=q.puesto_aranda[1],cual=i=>i?oficioDe(l,q.turno_aranda,lado,i):q.oficio_aranda
- if(!grande)c.bajo=true
- if(!n){if(!grande)poner(oficios[q.oficio_aranda][0],L/2,.16+andenEn(L/2),lejos,min(L*.7,4.5),2.1);return}
- const sube=max(0,altura(x,z)-piso,altura(x+u*L,z+v*L)-piso)*.6,m=grande?max(1,round(L/6)):L<8?1:round(L/5.4)
- // La puerta de la escalera va en una punta y no lleva tablero encima si la casa es ancha. En las esquinas los dos lados llevan local.
- const puerta=!grande&&principal&&L>3.9?1.25:0,alFinal=azar(id,3)<.5,a0=puerta&&!alFinal?puerta:0,w=(L-puerta)/m
- const y=(grande?2.72:vuelo?2.5:2.36)+sube,h=grande?.95:pisos>1?.84:.7,o=vuelo+.05,alto=min(2.3,y-.2-sube)
- const ponga=(k,s,ancho,H=alto)=>poner(k,s,.16+andenEn(s),lejos,ancho,H)
- if(puerta){const s=alFinal?L-.66:.66;ponga(q.puerta,s,.95,2.15);if(n===2)poner('m0',s+(alFinal?-.72:.72),1.4,lejos,.4,.34)}
- for(let i=0;i<m;i++){
-  const b0=a0+i*w;let s0=(m===1&&L<8?0:b0)+.06,s1=(m===1&&L<8?L:b0+w)-.06,t=oficios[cual(i)],j=azar(id,17+i),par=C.tableros[(q.turno_aranda+i)%C.tableros.length],comunes=porNegocio[t[1]]
-  if(grande){if(n===2)poner(j<.14?'c2':t[0],b0+w/2,.16+andenEn(b0+w/2),lejos+.03,min(3.4,w-.5),2.3)} // el bloque trae ventanas abajo: aquí van los locales
-  else{
-   // Una vitrina de hasta 3,2 m; lo que sobra es media cortina, reja o el garaje de la casa.
-   const V=min(3.2,w-.3),sobra=w-.3-V-.2,izq=azar(id,23+i)<.5;let s=b0+.15+V/2
-   if(sobra>.9&&izq)s+=sobra+.2
-   if(j>.93&&m>1)ponga('c0',s,V);else ponga(t[0],s,V)
-   if(sobra>.9){const e=izq?b0+.15+sobra/2:b0+w-.15-sobra/2;if(sobra>2){ponga(azar(id,37+i)<.5?q.garaje:'c2',e,min(2.8,sobra),2.2);s0=max(s0,s-V/2-.25);s1=min(s1,s+V/2+.25)} // el tablero, sólo sobre su vitrina
-    else{poner(q.reja,e,.94+andenEn(e),lejos,min(1.7,sobra),1.38)}}
-  }
-  // El aviso común queda detrás del tablero: por él sabe casasCalle.js qué mercancía sale al andén.
-  if(n===2&&comunes&&!i)poner(comunes[0],(s0+s1)/2,y+.1,o+.02,1.2,.3)
-  tablero(c,s0,s1,y,h,o,par,t[3+(floor((q.turno_aranda+i)/3)+(id&1))%(t.length-3)],t[2],j,comunes&&cual(i)!=='repuestos'&&azar(id,29+i)<.2&&comunes[floor(azar(id,31+i)*comunes.length)])
-  if(azar(id,61+i)<C.toldo)lona(c,s0+.05,s1-.05,y-.03,vuelo+.03,q.toldo??C.toldos[0])
-  if(n===2&&!grande&&pisos>1&&banderas[cual(i)]&&azar(id,53+i)<.6)bandera(c,banderas[cual(i)],alFinal?s0+.3:s1-.3,3.5+sube)
- }
- // Aviso grande sobre el segundo piso, como en las casas que son un solo negocio.
- if(!grande&&pisos>2&&L>4&&azar(id,41)<C.valla){const t=oficios[q.oficio_aranda];tablero(c,.12,L-.12,3.62+sube,1.5,vuelo+.03,C.tableros[floor(azar(id,43)*C.tableros.length)],t[3],t[2],.1+azar(id,47)*.6)}
+ // Costado pegado a otra casa: muro liso.
+ const f=c.P(L/2,0,.4);if(!principal&&c.vecino?.(f[0],f[2],id))return
+ const C=calles[q.calle_aranda],l=C.rubros.split(' ')
+ primerPiso(c,{C,turno:q.turno_aranda,cual:i=>oficios[i?oficioDe(l,q.turno_aranda,q.puesto_aranda[1],i):q.oficio_aranda],trazar:palabra})
 }
 /** La misma receta con sus calles comerciales. */
-export const comercial=B=>({...B,familia:[...new Set([B.familia??'','-vitrinas'].flat())],
+export const comercial=B=>({...B,
  vestir(q,c){B.vestir?.call(this,q,c);vestirComercio(q,c)},
- frente(c){const hecho=B.frente?.call(B,c);if(c.q.calle_aranda)frenteComercio(c);return hecho},
+ // La receta obrera trae sus propios locales y avisos: del primer piso se encarga la calle.
+ frente(c){const {q}=c,suyo=q.calle_aranda&&q.comercio&&q.tipo!=='bloque'&&q.tipo!=='bodega',hecho=B.frente?.call(B,suyo?sinBajo(c):c);if(q.calle_aranda)frenteComercio(c);return hecho},
  andenFijo:(x,z)=>andenComercio(x,z)??B.andenFijo?.(x,z)})

@@ -3,8 +3,8 @@
 // el tablero, tableros con letras en trazos, pisos de arriba, antejardín en duro y andén. El oficio sale del mapa abierto donde lo hay y, si
 // no, rota por metros de calle. Los nombres propios son de negocios de barrio del mapa abierto; ninguna cadena. Trazo, negocios y gente:
 // source/fontibon/comercio.mjs. Las vitrinas pintadas son la lámina -vitrinas; las que ella no trae se arman aquí en piezas planas.
+import {vitrinaPara,luzDe,dibujoPara,hayPalabra,tablero as tableroLamina,encendida,anotarCalles,azar} from './narinoVitrinas.js'
 import {porNegocio,popular} from './casasBase.js'
-import {piezas} from './casasPiezas.js'
 import {ejes,reales,celdasCalles} from './fontibonCallesDatos.js'
 const {min,max,floor,round,hypot,abs,sin,cos,PI}=Math,N='#f1efe8',K='#24262a'
 
@@ -41,13 +41,13 @@ const calles={
 }
 // Oficio: pieza que se ve por la puerta, negocio con que casasCalle.js saca mercancía al andén, dibujo del tablero y lo que dice.
 const oficios={
- moda:['t1','moda','gancho','ROPA','MODA','JEANS','UNIFORMES','PIJAMAS','ROPA DEPORTIVA'],calzado:['','moda','zapato','CALZADO','ZAPATERÍA','TENIS','BOTAS'],celulares:['t6','celulares','celular','CELULARES','ACCESORIOS','TECNOLOGÍA'],optica:['','','lentes','ÓPTICA'],
+ moda:['t1','moda','gancho','ROPA','MODA','JEANS','UNIFORMES','PIJAMAS','ROPA DEPORTIVA'],calzado:['gr_calzado','moda','zapato','CALZADO','ZAPATERÍA','TENIS','BOTAS'],celulares:['t6','celulares','celular','CELULARES','ACCESORIOS','TECNOLOGÍA'],optica:['gr_optica','','lentes','ÓPTICA'],
  drogueria:['t3','drogueria','cruz','DROGUERÍA','DROGAS','FARMACIA'],papeleria:['t5','papeleria','lapiz','PAPELERÍA','FOTOCOPIAS','ÚTILES'],peluqueria:['t4','peluqueria','poste','PELUQUERÍA','BARBERÍA','UÑAS Y CEJAS','BELLEZA'],
  panaderia:['t2','panaderia','pan','PANADERÍA','PASTELERÍA','PAN CALIENTE'],fruver:['t7','fruver','fruta','FRUVER','FRUTAS Y VERDURAS','LA COSECHA'],tienda:['t0','tienda','bolsa','SUPERMERCADO','VÍVERES','AUTOSERVICIO','CIGARRERÍA','MINIMERCADO'],
  comida:['t9','comida','olla','RESTAURANTE','ALMUERZOS','COMIDAS RÁPIDAS','PARRILLA','COMIDA CASERA'],cafe:['t9','comida','olla','CAFÉ','CAFETERÍA','DESAYUNOS'],asadero:['ca_asadero','comida','olla','ASADERO','POLLO ASADO','BROASTER'],
  carnes:['ca_carnes','carnes','res','CARNES','CARNES FINAS','FAMA'],ferreteria:['ca_ferreteria','ferreteria','llave','FERRETERÍA','PINTURAS','TORNILLOS','ELÉCTRICOS','HERRAMIENTAS'],taller:['ca_taller','llantas','rueda','REPUESTOS','FRENOS','MONTALLANTAS','LUBRICANTES','TALLER'],
  bicicletas:['ca_taller','llantas','rueda','BICICLETAS','TALLER DE BICIS'],variedades:['t8','miscelanea','globo','VARIEDADES','PIÑATERÍA','TODO HOGAR','REGALOS'],
- banco:['','','billete','CAJERO','PAGOS Y GIROS','BANCO'],lavanderia:['','','gota','LAVANDERÍA','LAVASECO'],flores:['','','flor','FLORISTERÍA'],odontologia:['','','muela','ODONTOLOGÍA'],mascotas:['t8','','hueso','MASCOTAS']
+ banco:['','','billete','CAJERO','PAGOS Y GIROS','BANCO'],lavanderia:['','','gota','LAVANDERÍA','LAVASECO'],flores:['','','flor','FLORISTERÍA'],odontologia:['','','muela','ODONTOLOGÍA'],mascotas:['ca_estantes','','hueso','MASCOTAS']
 }
 export const ejesFontibon=ejes,callesFontibon=calles,oficiosFontibon=oficios
 // ---------- ¿A qué calle da? ----------
@@ -66,6 +66,7 @@ function sitioEn(x,z,du,dv,mas=0){
 export const calleFontibon=(x,z)=>sitioEn(x,z)?.[0]??null
 const frenteEn=(r,i)=>{const [x,z]=r[i],[X,Z]=r[(i+1)%r.length],L=hypot(X-x,Z-z);return L<2.4?null:sitioEn((x+X)/2,(z+Z)/2,(X-x)/L,(Z-z)/L)}
 // Negocios del mapa abierto por calle y acera, en metros de calle.
+anotarCalles(tramos)
 const conocidos={};for(const [k,x,z,o,n] of reales){const s=sitioEn(x,z,undefined,undefined,8);if(s?.[0]===k&&oficios[o])(conocidos[k+s[2]]??=[]).push([s[1],o,n])}
 const conocido=(k,m,lado,cerca)=>{let e=cerca,q=null;for(const c of conocidos[k+lado]??[]){const h=abs(c[0]-m);if(h<e){e=h;q=c}}return q}
 // ---------- Letra de tablero: pocos trazos por letra; cada negocio la lleva más gruesa, más ancha o inclinada ----------
@@ -118,6 +119,7 @@ const caja=(c,s0,s1,y0,y1,o0,o1,color)=>{const {b,P}=c;for(const q of [[P(s0,y0,
 /** Tablero de un local. s0 y s1, sus puntas; y, la base; o, la cara de atrás. Con `pieza`, un aviso pintado de la lámina; si no, la
  *  palabra en trazos, con el dibujo del oficio a un lado, marco, franja o letras sueltas sobre la pared según `j`. */
 export function tablero(c,s0,s1,y,h,o,[fondo,letra,detalle],texto,dibujo,j,pieza){
+ if(!pieza&&hayPalabra(texto)&&c.n===2)return tableroLamina(c,s0,s1,y,h,o,[fondo,letra,detalle],texto,dibujoPara(texto),j)
  const {b,n,P,cara,col,poner}=c,suelta=!pieza&&j>.82,D=suelta?.04:.12,L=s1-s0;cara('solid',col(fondo),s0,s1,y,y+h,o+D);if(n<2)return
  const F=tono(fondo),tinta=[tono(detalle),tono(letra),F,0xefe4cf,0xb8433c];caja(c,s0,s1,y,y+h,o,o+D,F)
  if(pieza){const w=min(L-.16,h*3.9);poner(pieza,(s0+s1)/2,y+(h-w*.2)/2,o+D+.012,w,w*.2);return}
@@ -127,7 +129,7 @@ export function tablero(c,s0,s1,y,h,o,[fondo,letra,detalle],texto,dibujo,j,pieza
  const {ancho,trazos}=palabra(texto,grueso,cae),util=L-.36-(con?lado+.16:0),H=min(h*(suelta?.6:.5),util/ancho*1.25);if(H<.09)return
  // P crece hacia la izquierda de quien mira el frente: el dibujo va del lado de s1.
  const k=min(H*(.98+.22*(floor(j*71)%2)),util/ancho),total=ancho*k+(con?lado+.16:0),izq=(s0+s1)/2+total/2,m=izq-(con?lado+.16:0)-ancho*k/2,y0=y+h*(j>=.24&&j<.5?.52:.47)-H/2,z=o+D+(suelta?.05:.012)
- for(const q of trazos)b.face('solid',q.map(([a,e])=>P(m-a*k,y0+e*H,z)),tinta[1])
+ for(const q of trazos)encendida(b,q.map(([a,e])=>P(m-a*k,y0+e*H,z)),tinta[1])
  if(con)for(const [q,t,i] of dibujos[dibujo])b.face('solid',q.map(([a,e])=>P(izq-a*lado,y+(h-lado)/2+e*lado,z+i*.003)),tinta[t])
 }
 // Lona inclinada con su faldón, por debajo del tablero; en la Carrera 87 va de lado a lado.
@@ -146,21 +148,10 @@ for(const k of ['zapato','lentes','billete','gota','flor','muela','hueso'])dibuj
 
 // ---------- Vitrinas que no trae la lámina ----------
 // Un dibujante por local: a crece hacia la derecha de quien mira y h hacia arriba, en metros desde el centro del vano.
-const pintor=(b,P,s,y,o)=>{const q=(l,c,d=0)=>b.face('solid',l.map(([a,h])=>P(s-a,y+h,o+d)),c),r=(a,h,w,k,c,d)=>q([[a,h],[a+w,h],[a+w,h+k],[a,h+k]],c,d);return {q,r,o:(x,h,R,c,d,n=10)=>{for(let i=1;i<n-1;i+=2){const p=k=>[x+R*cos(k/n*2*PI),h+R*sin(k/n*2*PI)];q([p(0),p(i),p(i+1),p(min(i+2,n-1))],c,d)}}}}
+export const pintor=(b,P,s,y,o)=>{const q=(l,c,d=0)=>b.face('solid',l.map(([a,h])=>P(s-a,y+h,o+d)),c),r=(a,h,w,k,c,d)=>q([[a,h],[a+w,h],[a+w,h+k],[a,h+k]],c,d);return {q,r,o:(x,h,R,c,d,n=10)=>{for(let i=1;i<n-1;i+=2){const p=k=>[x+R*cos(k/n*2*PI),h+R*sin(k/n*2*PI)];q([p(0),p(i),p(i+1),p(min(i+2,n-1))],c,d)}}}}
 const interior=(k,w,h,c,d=.45)=>{const m=f=>[16,8,0].reduce((s,e)=>s|round((c>>e&255)*f)<<e,0);k.q([[-w/2,0],[w/2,0],[w/2,h],[-w/2,h]],[m(.74),m(.74),m(d*.74),m(d*.74)],0);k.r(-w/2,0,w,.09,m(.6),.004)}
-const TELAS=[0xc4454f,0x2f4f7f,0xe6e2d8,0x3f7a5c,0xd9a441,0x7f5a9a,0x2b2d32,0xd98aa0,0x6fa3c4,0x8a5a3c],CUERO=[0x26282c,0x8a4a2c,0xc4454f,0xe9e6dc,0x2f4f7f,0xb98a5a]
-const zapato=({q},a,h,e,c)=>{q([[a-.13*e,h],[a+.13*e,h],[a+.12*e,h+.06*e],[a-.02*e,h+.11*e]],c,.014);q([[a-.13*e,h],[a-.02*e,h+.11*e],[a-.04*e,h+.17*e],[a-.13*e,h+.17*e]],c,.014);q([[a-.13*e,h],[a+.13*e,h],[a+.13*e,h+.025*e],[a-.13*e,h+.025*e]],0xe9e6dc,.016)}
+const TELAS=[0xc4454f,0x2f4f7f,0xe6e2d8,0x3f7a5c,0xd9a441,0x7f5a9a,0x2b2d32,0xd98aa0,0x6fa3c4,0x8a5a3c]
 const vitrinas={
- calzado(k,w,h,z){
-  interior(k,w,h,0xd9d2c2,.62);const n=max(3,floor(w/.38)),g=(w-.24)/n
-  for(let f=0;f<4;f++){const y=.42+f*.42;k.r(-w/2+.08,y-.035,w-.16,.035,0x8a6a48,.01);for(let i=0;i<n;i++)if((i*7+f*3+floor(z*11))%9)zapato(k,-w/2+.12+(i+.5)*g,y,1.02,CUERO[(i*2+f*3+floor(z*13))%6])}
-  k.r(-w/2+.3,.09,.62,.24,0x9c3a34,.02)
- },
- optica(k,w,h,z){
-  interior(k,w,h,0xe6ebec,.76);const n=max(3,floor(w/.4)),g=(w-.3)/n
-  for(let f=0;f<4;f++){k.r(-w/2+.1,.86+f*.3,w-.2,.02,0x9fb4bc,.01);for(let i=0;i<n;i++){const a=-w/2+.15+(i+.5)*g,c=[0x26282c,0x7a3f2c,0x2f4f7f][(i+f)%3];k.r(a-.11,.91+f*.3,.09,.07,c,.014);k.r(a+.02,.91+f*.3,.09,.07,c,.014);k.r(a-.02,.95+f*.3,.04,.014,c,.015)}}
-  k.r(-w/2+.06,.08,w-.12,.66,0x4f8fa0,.02)
- },
  banco(k,w,h,z){
   interior(k,w,h,0xc9d2d6,.7);const c=[0xb2322c,0x27508c,0x2f7a4a,0xd8a12c][floor(z*4)],n=w>2.2?2:1
   k.r(-w/2,1.86,w,.3,c,.012);k.r(-w/2+.1,1.96,w-.2,.09,0xf1efe8,.016)
@@ -181,7 +172,6 @@ const vitrinas={
 }
 export const vitrinasFontibon=vitrinas
 // ---------- Ganchos de la receta ----------
-const azar=(a,k)=>{const h=Math.imul(a^k*7919,0x9e3779b1)>>>0;return ((Math.imul(h^h>>>15,0x85ebca6b)^h>>>13)>>>0)/4294967296}
 const toma=(r,l)=>l[floor(r()*l.length)]
 const receta={...popular,frente:frenteFontibon,vestir:null,casa:null,grafiti:.08,volado:{parte:.5,min:.3,max:.5}},pasos=new Set(['terraza','eternit','zinc','teja']),PASO=3.3
 // Se pinta de nuevo entera, con acabados comunes a todos los barrios: así da igual la receta de la celda.
@@ -203,7 +193,7 @@ function oficioDe(calle,metros,lado){
  const l=calles[calle].rubros.split(' '),t=floor(metros/PASO)+lado*3;return [l[(t*3+lado*2+floor(t/l.length))%l.length]]
 }
 /** Suma a una receta los frentes de estas calles. Lejos de ellas, la receta queda igual. */
-export const conFontibon=B=>({...B,familia:[B.familia??'','-vitrinas'].flat(),
+export const conFontibon=B=>({...B,
  vestir(q,a){B.vestir?.(q,a);vestirFontibon(q,a)},
  andenFijo:(x,z)=>{const c=sitioEn(x,z);return c?calles[c[0]].anden:B.andenFijo?.(x,z)}})
 /** Las celdas por donde pasan estas calles usan su receta de siempre con los frentes sumados; las demás no cargan la lámina de vitrinas. */
@@ -250,15 +240,16 @@ export function frenteFontibon(c){
  const largo=pisos>1?.78:.64,Y=pisos>1?y1-.14:2.62,O=(pisos>1?vuelo:0)+.05
  for(let j=0;j<m;j++){
   const s0=(izq?puerta:0)+j*g,s=s0+g/2,[,metros,lado]=sitioEn(x+u*s,z+v*s)??[0,j*g,0],t=floor(metros/PASO)+lado*3,uno=m===1,[oficio,nombre]=uno?[q.oficio_fontibon,q.nombre_fontibon]:oficioDe(q.calle_fontibon,metros,lado),e=oficios[oficio],y=ANDEN+andenEn(s),W=min(g-.34,3.3),h=2.26,z0=azar(id,17+j),cerrado=!nombre&&!uno&&z0<.07
-  poner(cerrado?(z0<.04?'c0':'c2'):e[0]||'t1',s,y,lejos,W,h)
-  if(!cerrado&&vitrinas[oficio]){const k=pintor(b,P,s,y,lejos+.02);if(n===2)vitrinas[oficio](k,W,h,azar(id,29+j));else if(n)interior(k,W,h,{calzado:0x9a8a74,banco:0xa9b2b6,optica:0xd0dadc,lavanderia:0xc6d2d6,flores:0x8a9a6a,odontologia:0xd9e0e0}[oficio])}
+  const textos=e.slice(3),texto=nombre??textos[(floor(t/3)+j+(id&3))%textos.length],pieza=vitrinaPara(texto,id+j,e[0]||null)
+  poner(cerrado?(z0<.04?'c0':'c2'):n?pieza??'t1':'t0',s,y,lejos,W,h,pieza&&luzDe(pieza,id+j)||undefined)
+  if(!cerrado&&!pieza&&vitrinas[oficio]){const k=pintor(b,P,s,y,lejos+.02);if(n===2)vitrinas[oficio](k,W,h,azar(id,29+j));else if(n)interior(k,W,h,{banco:0xa9b2b6,lavanderia:0xc6d2d6,flores:0x8a9a6a,odontologia:0xd9e0e0}[oficio])}
   if(n===2){const J=col(q.recerco??'#5c6064');for(const f of [s-W/2-.06,s+W/2])cara('solid',J,f,f+.06,y,y+h,lejos+.05);cara('solid',J,s-W/2-.06,s+W/2+.06,y+h,y+h+.07,lejos+.05)
    if(!cerrado)losa(s-W/2,s+W/2,y+h+.07,.2,.16,col('#a9adb0'))} // cortina recogida
   if(!n)continue
   // El aviso común queda detrás del tablero: por él sabe casasCalle.js qué mercancía sale al andén.
   const comun=porNegocio[e[1]]?.[0];if(n===2&&comun&&!j)poner(comun,s,Y+.1,O+.02,1.2,.3)
-  const par=C.tableros[(t+j)%C.tableros.length],textos=e.slice(3),a=s0+(uno&&L<7?-(izq?puerta:0):0)+.08,f=uno&&L<7?L-.08:s0+g-.08
-  tablero(c,a,f,Y,largo,O,par,nombre??textos[(floor(t/3)+j+(id&3))%textos.length],e[2],azar(id,61+j))
+  const par=C.tableros[(t+j)%C.tableros.length],a=s0+(uno&&L<7?-(izq?puerta:0):0)+.08,f=uno&&L<7?L-.08:s0+g-.08
+  tablero(c,a,f,Y,largo,O,par,texto,e[2],azar(id,61+j))
   if(n===2&&azar(id,51+j)<C.toldo){const T=col(toma(r,popular.toldos)),a=s0+.12,f=s0+g-.12,h1=Y-.02,h0=Y-.38,o1=O+.95,p=[P(a,h1,O),P(a,h0,o1),P(f,h0,o1),P(f,h1,O)];b.face('solid',[p[1],p[0],p[3],p[2]],T);b.face('solid',p,T.clone().multiplyScalar(.55));cara('solid',T.clone().multiplyScalar(.85),a,f,h0-.16,h0,o1)}
  }
  // Lona grande en el segundo piso, de los negocios que ocupan la casa entera.

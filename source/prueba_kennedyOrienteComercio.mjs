@@ -29,7 +29,7 @@ try{
  const col=c=>({c,multiplyScalar(){return this},clone(){return this},multiply(){return this}}),dibujado=o=>{const l=[];C.vitrina({n:2,cara:(m,c,a,e,y,h,d)=>l.push(['cara',c.c,a,e,y,h,d]),poner:(p,s,y,d,w,h)=>l.push(['pieza',p,s-w/2,s+w/2,y,y+h,d]),col,lejos:.03},o,0,3,0,77);return l}
  const area=q=>q.reduce((s,[a,b],i)=>{const [c,e]=q[(i+1)%q.length];return s+a*e-b*c},0),firmas=new Map()
  for(const k in C.calles)for(const o of new Set(C.calles[k].rubros.split(' '))){
-  assert.ok(C.oficios[o],'oficio sin ficha: '+o);const l=dibujado(o);assert.ok(l.length>=1&&(l.length>=8||l.some(q=>/^b?ca_/.test(q[1]))),'vitrina vacía: '+o)
+  assert.ok(C.oficios[o],'oficio sin ficha: '+o);const l=dibujado(o);assert.ok(l.length>=1&&(l.length>=8||l.some(q=>/^(b?ca_|t\d|gr_)/.test(q[1]))),'vitrina vacía: '+o)
   for(const [,q,a,e,y,h] of l)assert.ok(a>-1.62&&e<1.62&&y>-.01&&h<2.36,`la vitrina de ${o} se sale: ${q} ${[a,e,y,h]}`)
   firmas.set(o,JSON.stringify(l.map(q=>q.slice(0,2))))
   for(const w of C.oficios[o].slice(2))for(const c of w.normalize('NFD'))if(c!==' ')assert.ok(C.palabra('I'+(c==='\u0301'||c==='\u0303'?'A':'')+c).trazos.length>1+(c==='\u0301'||c==='\u0303'?3:0),'letra sin trazo: '+c+' en '+w)

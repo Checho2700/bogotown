@@ -3,8 +3,8 @@
 // igual. Las vitrinas, los letreros en trazos y los oficios son los de bosaOccidenteComercio.js: lo que se ve por la puerta es lo que
 // dice el tablero, y ninguno es un negocio de verdad. Trazo de las calles y gente: source/rafaelUribe/comercio.mjs.
 import {porNegocio} from './casasBase.js'
-import {piezas} from './casasPiezas.js'
-import {oficiosComercio as oficios,tablero} from './bosaOccidenteComercio.js'
+import {oficiosComercio as oficios,palabra} from './bosaOccidenteComercio.js'
+import {primerPiso,anotarCalles,azar,avisosPropios} from './narinoVitrinas.js'
 import {ejes,celdasCalles} from './rafaelUribeCalles.js'
 import {bloques} from './rafaelUribeConjuntosDatos.js'
 const {min,max,floor,round,hypot,abs,sqrt,ceil}=Math,N='#f1efe8'
@@ -46,13 +46,13 @@ function sitioEn(x,z,lejos=FRENTE){
  for(const n of malla.get(floor(x/M)+'_'+floor(z/M))??[]){const [k,a,b,c,d,s]=tramos[n],u=c-a,v=d-b,t=max(0,min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1))),h=hypot(x-a-u*t,z-b-v*t);if(h<m){m=h;cual=[k,s+t*hypot(u,v),u*(z-b)-v*(x-a)>0?1:0,h]}}
  return cual
 }
+anotarCalles(tramos)
 export const calleUribe=(x,z,lejos)=>sitioEn(x,z,lejos)?.[0]??null
-const azar=(a,k)=>{const h=Math.imul(a^k*7919,0x9e3779b1)>>>0;return ((Math.imul(h^h>>>15,0x85ebca6b)^h>>>13)>>>0)/4294967296}
 const variantes=new Map(),conPiel=['tolete','tableta','laja','quemado','juntaBlanca']
 // La receta del negocio: sus vitrinas y sus avisos, para lo que todavía arma casasPopulares.js.
 function variante(B,oficio){
  let m=variantes.get(B);if(!m)variantes.set(B,m=new Map())
- if(!m.has(oficio))m.set(oficio,{...B,locales:[[oficios[oficio][0],5],['c0',1]],avisos:porNegocio[oficios[oficio][1]]??B.avisos})
+ if(!m.has(oficio))m.set(oficio,{...B,locales:[[oficios[oficio][0],5],['c0',1]],suyos:avisosPropios(oficios[oficio][1]),avisos:porNegocio[oficios[oficio][1]]??B.avisos})
  return m.get(oficio)
 }
 const oficioDe=(l,turno,lado,i=0)=>l[((turno+i)*3+lado*2+floor(turno/l.length))%l.length]
@@ -75,46 +75,13 @@ export function vestirCalle(q,{r,predio}){
  }
 }
 export const andenUribe=(x,z)=>{const c=calleUribe(x,z);return c?calles[c].anden:undefined}
-// Lona inclinada con su faldón, por debajo del tablero.
-function lona(c,s0,s1,y,o,color){
- const {b,P,cara,col,n}=c,f=o+.95,q=[P(s0,y,o),P(s0,y-.34,f),P(s1,y-.34,f),P(s1,y,o)];b.face('solid',[q[1],q[0],q[3],q[2]],col(color));cara('solid',col(color).multiplyScalar(.86),s0,s1,y-.55,y-.34,f)
- if(n===2)b.face('solid',q,col(color).multiplyScalar(.55))
-}
-// Aviso de lado, perpendicular a la fachada, con sus dos caras.
-function bandera({b,P,vuelo,col},pieza,s,y){
- const [a,g,e,k,,,fam='']=piezas[pieza],i=vuelo+.1,f=i+.55;for(const [A,E,d] of [[i,f,-.012],[f,i,.012]])b.face('carpinteria'+fam,[P(s+d,y,A),P(s+d,y+1.7,A),P(s+d,y+1.7,E),P(s+d,y,E)],col('#ffffff'),[e,1-g,e,1-k,a,1-k,a,1-g])
-}
-const banderas={panaderia:'n0',papeleria:'n1',comida:'n3'}
-/** Primer piso de una casa con comercio: una puerta a los pisos de arriba y, bajo cada tablero, la vitrina de lo que ese tablero dice. */
 export function frenteCalle(c){
- const {q,n,L,vuelo,principal,pisos,x,z,u,v,id,poner,lejos,andenEn,altura,piso}=c
+ const {q,L,principal,id}=c
  if(!q.calle_quiroga||L<2.4)return
- const C=calles[q.calle_quiroga],l=C.rubros.split(' '),grande=q.tipo==='bloque'||q.tipo==='bodega',lado=q.puesto_quiroga[1],cual=i=>i?oficioDe(l,q.turno_quiroga,lado,i):q.oficio_quiroga
- if(!grande)c.bajo=true
- if(!n){if(!grande)poner(oficios[q.oficio_quiroga][0],L/2,.16+andenEn(L/2),lejos,min(L*.7,4.5),2.1);return}
- const sube=max(0,altura(x,z)-piso,altura(x+u*L,z+v*L)-piso)*.6,m=grande?max(1,round(L/6)):L<8?1:round(L/5.4)
- const puerta=!grande&&principal&&L>3.9?1.25:0,alFinal=azar(id,3)<.5,a0=puerta&&!alFinal?puerta:0,w=(L-puerta)/m
- const y=(grande?2.72:vuelo?2.5:2.36)+sube,h=grande?.95:pisos>1?.84:.7,o=vuelo+.05,alto=min(2.3,y-.2-sube)
- const ponga=(k,s,ancho,H=alto)=>poner(k,s,.16+andenEn(s),lejos,ancho,H)
- if(puerta){const s=alFinal?L-.66:.66;ponga(q.puerta,s,.95,2.15);if(n===2)poner('m0',s+(alFinal?-.72:.72),1.4,lejos,.4,.34)}
- for(let i=0;i<m;i++){
-  const b0=a0+i*w;let s0=(m===1&&L<8?0:b0)+.06,s1=(m===1&&L<8?L:b0+w)-.06,t=oficios[cual(i)],j=azar(id,17+i),par=C.tableros[(q.turno_quiroga+i)%C.tableros.length],comunes=porNegocio[t[1]]
-  if(grande){if(n===2)poner(j<.14?'c2':t[0],b0+w/2,.16+andenEn(b0+w/2),lejos+.03,min(3.4,w-.5),2.3)}
-  else{
-   // Una vitrina de hasta 3,2 m; lo que sobra es media cortina, reja o el garaje de la casa.
-   const V=min(3.2,w-.3),sobra=w-.3-V-.2,izq=azar(id,23+i)<.5;let s=b0+.15+V/2
-   if(sobra>.9&&izq)s+=sobra+.2
-   if(j>.93&&m>1)ponga('c0',s,V);else ponga(t[0],s,V)
-   if(sobra>.9){const e=izq?b0+.15+sobra/2:b0+w-.15-sobra/2;if(sobra>2){ponga(azar(id,37+i)<.5?q.garaje:'c2',e,min(2.8,sobra),2.2);s0=max(s0,s-V/2-.25);s1=min(s1,s+V/2+.25)}
-    else poner(q.reja,e,.94+andenEn(e),lejos,min(1.7,sobra),1.38)}
-  }
-  // El aviso común queda detrás del tablero: por él sabe casasCalle.js qué mercancía sale al andén.
-  if(n===2&&comunes&&!i&&q.comercio)poner(comunes[0],(s0+s1)/2,y+.1,o+.02,1.2,.3)
-  tablero(c,s0,s1,y,h,o,par,t[3+(floor((q.turno_quiroga+i)/3)+(id&1))%(t.length-3)],t[2],j,comunes&&azar(id,29+i)<.2&&comunes[floor(azar(id,31+i)*comunes.length)])
-  if(azar(id,61+i)<C.toldo)lona(c,s0+.05,s1-.05,y-.03,vuelo+.03,q.toldo??C.toldos[0])
-  if(n===2&&!grande&&pisos>1&&banderas[cual(i)]&&azar(id,53+i)<.6)bandera(c,banderas[cual(i)],alFinal?s0+.3:s1-.3,3.5+sube)
- }
- if(!grande&&pisos>2&&L>4&&azar(id,41)<C.valla){const t=oficios[q.oficio_quiroga];tablero(c,.12,L-.12,3.62+sube,1.5,vuelo+.03,C.tableros[floor(azar(id,43)*C.tableros.length)],t[3],t[2],.1+azar(id,47)*.6)}
+ // Costado pegado a otra casa: muro liso.
+ const f=c.P(L/2,0,.4);if(!principal&&c.vecino?.(f[0],f[2],id))return
+ const C=calles[q.calle_quiroga],l=C.rubros.split(' ')
+ primerPiso(c,{C,turno:q.turno_quiroga,cual:i=>oficios[i?oficioDe(l,q.turno_quiroga,q.puesto_quiroga[1],i):q.oficio_quiroga],trazar:palabra})
 }
 // ---------- Quiroga: bóvedas de concreto ----------
 // El Instituto de Crédito Territorial levantó Quiroga en 1951 con cáscaras delgadas de concreto puestas con grúa sobre muros prefabricados:
@@ -270,7 +237,7 @@ function techoConjunto({b,n,T,q,ring,principal,techo,col,plano,H,id}){
 // ---------- La receta ----------
 const enCalle=new Set(celdasCalles.split(' ')),hechas=new Map()
 function conUribe(B,calle,boveda,conjunto){
- return {...B,familia:calle?[B.familia??'','-vitrinas'].flat():B.familia,
+ return {...B,
   vestir(q,c){B.vestir?.call(this,q,c);if(boveda)vestirBoveda(q,c);if(calle)vestirCalle(q,c);if(conjunto)vestirConjunto(q,c)},
   frente(c){if(c.q.conjunto)return frenteConjunto(c);if(c.q.boveda)return frenteBoveda(c);if(c.q.calle_quiroga){frenteCalle(c);return}return B.frente?.call(B,c)},
   casa(c){if(c.q.conjunto)return techoConjunto(c);if(c.q.boveda)return techoBoveda(c);if(c.q.calle_quiroga)return false;return B.casa?.call(B,c)},

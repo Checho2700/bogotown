@@ -25,7 +25,7 @@ try{
  for(const k in C.ejesSuba){assert.ok(cuenta[k],'sin casas en '+k);const n=Object.values(cuenta[k]).reduce((a,b)=>a+b,0);assert.ok(Object.keys(cuenta[k]).length>=4,'pocos oficios en '+k);assert.ok(n>15,'pocas casas en '+k)}
  fila.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]);const iguales=fila.filter((f,i)=>i&&f[0]===fila[i-1][0]&&f[2]===fila[i-1][2]).length;assert.ok(iguales<fila.length*.15,'vecinos con el mismo oficio: '+iguales+' de '+fila.length)
  // El frente, probado solo: vitrina y tablero en su sitio, para todos los oficios.
- for(const k in C.oficiosSuba){const o=C.oficiosSuba[k];assert.ok(C.vitrinasSuba[k]||/^(ca_|t0)/.test(o[0]),'sin vitrina '+k);for(const t of o.slice(2))assert.ok(C.palabra(t).ancho>1,'sin letras '+t)}
+ for(const k in C.oficiosSuba){const o=C.oficiosSuba[k];assert.ok(C.vitrinasSuba[k]||/^(ca_|t\d|gr_)/.test(o[0]),'sin vitrina '+k);for(const t of o.slice(2))assert.ok(C.palabra(t).ancho>1,'sin letras '+t)}
  for(const k in C.vitrinasSuba)for(const w of [1.6,2.6,4.4]){const visto=[],q=(l,co,d=0)=>visto.push(...l),r=(a,h,W,K)=>q([[a,h],[a+W,h],[a+W,h+K],[a,h+K]]);C.vitrinasSuba[k]({q,r},w,2.26,.37,{poner(){}},0,0,0);assert.ok(visto.length>20&&visto.every(([a,h])=>Math.abs(a)<w/2+.12&&h>-.01&&h<2.3),'vitrina de '+k+' fuera del vano de '+w)}
  for(const w of ['PANADERÍA','PIÑATERÍA','UÑAS Y CEJAS'])for(const q of C.palabra(w).trazos)assert.ok(q.reduce((s,[a,b],i)=>{const [c,e]=q[(i+1)%4];return s+a*e-b*c},0)>0,'trazo al revés en '+w)
  const dentro=(r,x,z)=>{let s=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[c,e]=r[j];if((b>z)!==(e>z)&&x<(c-a)*(z-b)/(e-b)+a)s=!s}return s}

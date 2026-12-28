@@ -5,7 +5,8 @@
 //   Q desde el terreno; seto(puntos,uv,luz), si viene, viste las matas con la piel de seto. Lo usan cedritosComercio.js (casas y edificios de la receta) y cedritos.js (centros comerciales).
 import {letras,bajas,mover,marcas} from './calle63Marcas.js'
 import {caras} from './zonaTMarcas.js'
-const {min,max,floor,round,cos,sin,PI}=Math
+import './calle53Marcas.js' // suma sus marcas a las de la 63
+const {min,max,floor,round,cos,sin,PI,hypot}=Math
 export const azar=(a,k)=>{const h=Math.imul(a^k*7919,0x9e3779b1)>>>0;return ((Math.imul(h^h>>>15,0x85ebca6b)^h>>>13)>>>0)/4294967296}
 const N='#efece4',NEGRO='#1f2124'
 // ---------- Letras ----------
@@ -96,32 +97,45 @@ const V={
 }
 export const interiores=Object.keys(V)
 // ---------- Marcas y tableros ----------
-const M=(k,fondo,o={})=>({cintas:()=>marcas[k],fondo,...o})
+const M=(k,fondo)=>({fondo,caras:()=>marcas[k].flatMap((c,i)=>caras(c).map(q=>[...q,i*.25]))}) // cada trazo, un pelo delante del anterior
 const T=(t,fondo,letra,o={})=>({t,fondo,letra,...o})
-/** Cadenas con su letrero propio; las demás se nombran por su oficio. */
-export const cadenas={
- mcdonalds:M('mcdonalds','#b5201f'),oxxo:M('oxxo','#c8202c'),cruzverde:T('Cruz Verde','#12803c',N,{suave:true,g:.2,icono:'cruz'}),colsubsidio:M('colsubsidio63','#2b2f74'),
- bancolombia:T('Bancolombia','#26272a',N,{suave:true,g:.17,icono:'bancolombia'}),davivienda:T('DAVIVIENDA','#c4202a',N,{g:.2,icono:'davivienda'}),ara:M('ara','#e5702a'),dollarcity:M('dollarcity','#1f7a3f'),
- smartfit:M('smartfit63','#26272a'),bodytech:M('bodytech','#26272a'),steren:M('steren','#1f4f9a'),subway:T('SUBWAY','#0f7a3c','#f4c93a',{g:.26,ancho:1.1}),kfc:T('KFC','#b8202a',N,{g:.24,ancho:1.15,cursiva:.16}),
- oma:T('OMA','#8f1f24',N,{g:.17,ancho:1.2}),valdez:T('JUAN VALDEZ','#7a1c22',N,{g:.17}),tostao:T('Tostao','#f1d23a','#2a211c',{suave:true,g:.24}),farmatodo:T('FARMATODO','#2f6fc4',N,{g:.2,ancho:1.1}),
- crepes:T('CREPES & WAFFLES','#5a3a28','#e9e4da',{g:.1}),lilipink:T('Lili Pink','#f3eef0','#d0407a',{suave:true,g:.18}),cajasocial:T('Banco Caja Social','#f2f1ec','#1f4f9a',{suave:true,g:.16}),avvillas:T('AV Villas','#c4202a',N,{suave:true,g:.18}),
- olimpica:T('Olímpica','#c4202a',N,{suave:true,g:.24,cursiva:.12}),carulla:T('Carulla','#5f8f2f',N,{suave:true,g:.16}),locatel:T('locatel','#1f8a4c',N,{suave:true,g:.2}),servientrega:T('Servientrega','#1f8a4c',N,{suave:true,g:.18})
+// Los logos cuadrados de Banco de Bogotá y Caja Social, en fila para un tablero: el emblema a la izquierda y las dos líneas a su altura. La
+// primera cara es la placa, que aquí pone el tablero; [x,y], el centro del emblema.
+const enFila=(l,[x,y])=>{
+ const i=l.findIndex(([,p],j)=>j&&p.some(([u,v])=>hypot(u-x,v-y)>.75)),caja=q=>{const X=q.flatMap(([,p])=>p.map(a=>a[0])),Y=q.flatMap(([,p])=>p.map(a=>a[1]));return [min(...X),min(...Y),max(...X),max(...Y)]}
+ const e=l.slice(1,i),t=l.slice(i),[,b,c,d]=caja(e),[A,B,,D]=caja(t),k=(d-b)/(D-B);return [...e,...t.map(([o,p,z])=>[o,p.map(([u,v])=>[c+.35+(u-A)*k,b+(v-B)*k]),z])]
 }
-const cruz=[[[-.17,0],[.17,0],[.17,1],[-.17,1]],[[-.5,.33],[-.17,.33],[-.17,.67],[-.5,.67]],[[.17,.33],[.5,.33],[.5,.67],[.17,.67]]]
+/** Cadenas que el juego ya tiene dibujadas en vector: su aviso es el logo, {fondo, caras()}. */
+export const cadenas={
+ mcdonalds:M('mcdonalds','#b5201f'),oxxo:M('oxxo','#c8202c'),cruzverde:M('cruzverde','#f2f1ec'),colsubsidio:M('colsubsidio63','#2b2f74'),bancolombia:M('bancolombia','#26272a'),davivienda:M('davivienda53','#f1efe8'),avvillas:M('avvillas','#c4202a'),bbva:M('bbva','#0a2f6b'),
+ ara:M('ara','#e5702a'),dollarcity:M('dollarcity','#1f7a3f'),smartfit:M('smartfit63','#26272a'),bodytech:M('bodytech','#26272a'),steren:M('steren','#1f4f9a'),panamericana:M('panamericana','#e8e8e6'),claro:M('claro','#c8202c'),romulo:M('romulo','#26282b'),calimio:M('calimio','#e8622c')
+}
+/** Tres logos más viven con los centros comerciales, que arrastran medio juego: llegan con la primera cuadra que los lleva y no al abrir. */
+export const prepararLogos=()=>cadenas.olimpica?null:Promise.all([import('./centrosNorteLogos.js'),import('./centrosRestantesLogos.js')]).then(([{piezasLogo},{logoCajaSocial,logoBancoBogota}])=>{Object.assign(cadenas,{
+ olimpica:{fondo:'#c4202a',caras:()=>piezasLogo('olimpica',4,2).piezas.map(p=>[p.c,p.q])},cajasocial:{fondo:'#1d5fae',caras:()=>enFila(logoCajaSocial(2),[-.8,1.55])},bancobogota:{fondo:'#1f3f94',caras:()=>enFila(logoBancoBogota(2),[0,1.95])}})}).catch(e=>console.warn('Sin logos',e))
+// Los datos salen del mapa abierto con el nombre del negocio. La cadena que no tiene logo en vector dice su oficio, como los demás: ninguna
+// marca se escribe en letra corriente.
+const enMapa={Panamericana:'panamericana',Claro:'claro','Calzado Romulo':'romulo','Banco de Bogotá':'bancobogota'}
+const sinLogo={olimpica:'MERCADO',cajasocial:'BANCO',bancobogota:'BANCO',oma:'CAFÉ',valdez:'Café',tostao:'Café y pan',crepes:'RESTAURANTE',lilipink:'LENCERÍA',carulla:'MERCADO',farmatodo:'Farmacia',locatel:'Farmacia',servientrega:'Envíos',subway:'Sánduches',kfc:'Pollo frito',Frisby:'POLLO','Cali Vea':'Pollo asado','El Corral':'HAMBURGUESAS','Sierra Nevada':'HAMBURGUESAS','Don Jacobo':'Postres',
+ 'LA REBAJA':'DROGUERÍA','LA REBAJA PLUS':'DROGUERÍA','Justo y Bueno':'MERCADO','Metro Express':'MERCADO',Tigo:'CELULARES','Books & Books':'LIBROS',Federópticos:'ÓPTICA','Banco ProCredit':'BANCO','Banco Corpbanca':'BANCO','Banco Popular':'BANCO','Banco Pichincha':'BANCO','Baincode Bogota':'BANCO',
+ Lafayette:'CAMISAS','Nike Outlet':'DEPORTES',Stop:'JEANS',"Women'secret":'LENCERÍA',Bosi:'ROPA',Fiorenzi:'CALZADO','Pat Primo':'ROPA','Seven seven':'JEANS',Facol:'CAMISAS','Wise Up':'JUGUETERÍA'}
+/** Lo que un aviso termina diciendo en letras; nada, si es un logo. */
+export const seEscribe=aviso=>cadenas[enMapa[aviso]??aviso]?'':sinLogo[aviso]??aviso
+/** Logo de una cadena, centrado en el origen y sin pasar de W por H. P([x,y],z) ubica cada punto y pon(cara,color) la dibuja. */
+export function logo({caras},W,H,P,pon){
+ const l=caras();let a=1e9,d=-1e9,e=1e9,f=-1e9;for(const [,p] of l)for(const [x,z] of p){a=min(a,x);d=max(d,x);e=min(e,z);f=max(f,z)}
+ const k=min(W/(d-a),H/(f-e));for(const [col,p,z=0] of l)pon(girar(p).map(([u,v])=>P([(u-(a+d)/2)*k,(v-(e+f)/2)*k],z*.004)),col)
+}
 /** Letrero de un local de s0 a s1. Devuelve lo que mide la palabra. aviso: clave de cadena o texto. */
 export function tablero(k,s0,s1,y,h,o,aviso,[fondo,letra],estilo=0){
- const c=cadenas[aviso]??T(aviso,fondo,letra,[{g:.17},{g:.15,suave:true},{g:.13,ancho:1.08,aire:.3},{g:.21},{g:.17,suave:true}][estilo%5]),D=.12,t=taller(k,o),B=c.fondo,{b,P}=k
+ const c=cadenas[enMapa[aviso]??aviso]??T(seEscribe(aviso),fondo,letra,[{g:.17},{g:.15,suave:true},{g:.13,ancho:1.08,aire:.3},{g:.21},{g:.17,suave:true}][estilo%5]),D=.12,t=taller(k,o),B=c.fondo,{b,P}=k
  t.r(s0,s1,y,y+h,B,D);if(k.n<2)return
  b.face('solid',[P(s0,y+h,o+D),P(s0,y+h,o),P(s1,y+h,o),P(s1,y+h,o+D)],B);b.face('solid',[P(s0,y,o),P(s0,y,o+D),P(s1,y,o+D),P(s1,y,o)],'#2a2b2c')
  b.face('solid',[P(s0,y,o),P(s0,y+h,o),P(s0,y+h,o+D),P(s0,y,o+D)],B);b.face('solid',[P(s1,y,o+D),P(s1,y+h,o+D),P(s1,y+h,o),P(s1,y,o)],B)
  const m=(s0+s1)/2,W=s1-s0-.3,pon=(q,e,x,y0,col,cu=0)=>{for(const p of q)b.face('solid',p.map(([u,v])=>P(m-(u+v*cu)*e-x,y0+v*e,o+D+.012)),col)}
- if(c.cintas){
-  const l=c.cintas();let a=1e9,d=-1e9,e=1e9,f=-1e9;for(const [g,,p] of l)for(const [x,z] of p){a=min(a,x-g/2);d=max(d,x+g/2);e=min(e,z-g/2);f=max(f,z+g/2)}
-  const esc=min(W/(d-a),h*.74/(f-e)),y0=y+h/2-(e+f)/2*esc;for(const w of l)for(const [col,p] of caras(w))pon([girar(p)],esc,-(a+d)/2*esc,y0,col);return
- }
- const w=trazar(c.t,c),icono=c.icono?1.35:0,esc=min(W/(w.ancho+icono),h*(c.suave?.5:.46)),y0=y+(h-esc)/2+(c.suave?esc*.06:0),x0=-(w.ancho+icono)*esc/2
- if(c.icono==='cruz')pon(cruz,esc*1.05,x0+esc*.52,y0,c.letra);else if(c.icono)for(const w of marcas[c.icono])for(const [col,p] of caras(w))pon([girar(p)],esc*.95,x0+esc*.6,y0,col)
- pon(w.q,esc,x0+icono*esc,y0,c.letra,c.cursiva??0)
+ if(c.caras)return logo(c,W,h*.74,([u,v],z)=>P(m-u,y+h/2+v,o+D+.012+z),(p,col)=>b.face('solid',p,col))
+ const w=trazar(c.t,c),esc=min(W/w.ancho,h*(c.suave?.5:.46)),y0=y+(h-esc)/2+(c.suave?esc*.06:0),x0=-w.ancho*esc/2
+ pon(w.q,esc,x0,y0,c.letra,c.cursiva??0)
 }
 /** Un local completo de s0 a s1: zócalo, vidriera con su puerta y tablero. y: su piso; o: plano del muro; tope: hasta dónde sube. */
 export function local(k,{s0,s1,y,o,oficio,aviso,par,semilla,alto=2.3,tab=.6,marco='#2c2e30'}){

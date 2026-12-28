@@ -4,7 +4,7 @@
 // cedritosLocales.js.
 import {locales,ejes} from './colinaCedritosDatos.js'
 import {piezas} from './casasPiezas.js'
-import {local,terraza,toldo,azar,matera} from './cedritosLocales.js'
+import {local,terraza,toldo,azar,matera,prepararLogos} from './cedritosLocales.js'
 const {min,max,floor,hypot}=Math,N='#efece4'
 // Fondo y letra de los tableros de cada calle, piso de la franja del frente y acabado del segundo piso.
 export const calles={
@@ -76,4 +76,4 @@ function arriba({n,L,pisos,poner,lejos,cara,col}){
  return true
 }
 /** La misma receta con estas dos avenidas. */
-export const conDiecinueve=B=>({...B,vestir(q,o){B.vestir?.call(this,q,o);vestir(q,o)},frente:c=>frente(B,c),andenFijo:(x,z)=>calleEn(x,z,9.5)?'anden':B.andenFijo?.(x,z)})
+export const conDiecinueve=B=>({...B,preparar:prepararLogos,vestir(q,o){B.vestir?.call(this,q,o);vestir(q,o)},frente:c=>frente(B,c),andenFijo:(x,z)=>calleEn(x,z,9.5)?'anden':B.andenFijo?.(x,z)})

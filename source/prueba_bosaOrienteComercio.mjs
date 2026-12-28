@@ -25,14 +25,14 @@ try{
  fila.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]);const iguales=fila.filter((f,i)=>i&&f[2]!=='casa'&&f[0]===fila[i-1][0]&&f[2]===fila[i-1][2]).length
  assert.ok(iguales<fila.length*.15,'vecinos con el mismo oficio: '+iguales+' de '+fila.length)
  // Cada oficio, solo: tablero en su sitio y, en la misma casa, la vitrina de ese oficio delante del local común.
- const espera={tienda:'ca_estantes',ferreteria:'ca_ferreteria',taller:'ca_taller',asadero:'ca_asadero',variedades:'ca_colgados',carnes:'ca_carnes',moda:'t1',calzado:'ca_zapatos',celulares:'ca_colgados'}
+ const espera={tienda:'ca_estantes',ferreteria:'ca_ferreteria',taller:'ca_taller',asadero:'ca_asadero',variedades:'t8',carnes:'ca_carnes',moda:'t1',calzado:'gr_calzado',celulares:'t6',panaderia:'t2',drogueria:'t3',peluqueria:'t4',papeleria:'t5',fruver:'t7',restaurante:'t9'}
  for(const k in C.callesComercio){const [a,b]=C.ejesComercio[k][0],l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=(b[0]-a[0])/l,v=(b[1]-a[1])/l
-  for(const [id,oficio] of C.callesComercio[k].rubros.split(' ').entries()){const visto=[],local=[],lote={face:(m,p,c,uv)=>(m==='solid'&&!local.abre?visto.push(...p):local.push([m,p,uv]))},x=a[0]+u*(l/2-3),z=a[1]+v*(l/2-3)
+  for(const [id,oficio] of C.callesComercio[k].rubros.split(' ').entries()){const visto=[],local=[],lote={face:(m,p,c,uv)=>(!local.abre?visto.push(...p):local.push([m,p,uv]))},x=a[0]+u*(l/2-3),z=a[1]+v*(l/2-3)
    const c={q:{calle_estancia:k,oficio_estancia:oficio,turno_estancia:id*3,comercio:1,tipo:'panete',B:{}},n:2,L:6,vuelo:.5,principal:true,pisos:3,x,z,u,v,id:id+1,piso:0,altura:plano,poner(){},lejos:.02,andenEn:plano,col:c=>({c,multiplyScalar(){return this}}),b:lote,P:(s,y,o=0)=>[s,y,o],cara:(m,c,a,e,y,h,o=0)=>visto.push([a,y,o],[e,h,o])}
    C.frenteComercio(c);assert.ok(visto.every(([s,y,o])=>s>-.01&&s<6.01&&y<5.7&&(o<1?y>1.8:y>1.85&&o<1.6)),'tablero fuera de su sitio en '+k+' '+oficio)
    C.instalar(c);local.abre=true;const [ua,ug,ue,uk]=piezas['or_'+oficio],Q=(s,y)=>[x+u*s,y,z+v*s];lote.face('carpinteria',[Q(1,.16),Q(1,2.4),Q(3.7,2.4),Q(3.7,.16)],0xffffff,[ue,1-ug,ue,1-uk,ua,1-uk,ua,1-ug])
-   assert.ok(local.length>1,'sin vitrina: '+oficio);const pieza=espera[oficio]
-   if(pieza){const [pa,pg]=piezas[pieza];assert.ok(local.some(([m,,q])=>q&&Math.abs(q[4]-pa)<1e-6&&Math.abs(q[7]-1+pg)<1e-6),'la vitrina de '+oficio+' no es '+pieza)}else assert.ok(local.length>14,'vitrina vacía: '+oficio)
+   assert.ok(local.length,'sin vitrina: '+oficio);const pieza=espera[oficio]
+   if(pieza){const de=piezas[pieza]?[piezas[pieza]]:[piezas[pieza+'0'],piezas[pieza+'1']];assert.ok(local.some(([m,,q])=>q&&de.some(([pa,pg])=>Math.abs(q[4]-pa)<1e-6&&Math.abs(q[7]-1+pg)<1e-6)),'la vitrina de '+oficio+' no es '+pieza)}else assert.ok(local.length>14,'vitrina vacía: '+oficio)
    for(const [,p] of local)for(const q of p){const s=(q[0]-x)*u+(q[2]-z)*v,o=(q[0]-x)*v-(q[2]-z)*u;assert.ok(s>.95&&s<3.75&&q[1]>.15&&q[1]<2.45&&o>-.01&&o<.2,'vitrina fuera del local: '+oficio)}}}
  const area=q=>q.reduce((s,[a,b],i)=>{const [c,e]=q[(i+1)%q.length];return s+a*e-b*c},0)
  for(const o of Object.values(C.oficios))for(const w of o.t)for(const q of C.palabra(w).trazos)assert.ok(area(q)>0,'trazo al revés en '+w)

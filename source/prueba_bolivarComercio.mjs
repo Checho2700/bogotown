@@ -8,7 +8,7 @@ globalThis.createImageBitmap??=async()=>({width:2048,height:2048,close(){}})
 globalThis.OffscreenCanvas??=class{getContext(){return {drawImage(){},getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)})}}}
 const {preparar}=await import('./prueba_carga.mjs'),{cargar,limpiar}=await preparar(false)
 try{
- const [T,casas,barrios,{piezas},C,K,G,R]=await Promise.all(['three.module.min','casasPopulares','casasBarrios','casasPiezas','bolivarComercio','bosaOccidenteComercio','bolivarCalles','relieve'].map(cargar))
+ const [T,casas,barrios,{piezas},C,K,G,R,{celdasComercio}]=await Promise.all(['three.module.min','casasPopulares','casasBarrios','casasPiezas','bolivarComercio','bosaOccidenteComercio','bolivarCalles','relieve','narinoVitrinas'].map(cargar))
  const base=new URL('../dist/',import.meta.url),de=(x,z)=>Math.floor((x+128)/256)+'_'+Math.floor((z+243)/256),datos={}
  const abrir=async id=>{
   if(id in datos)return datos[id]
@@ -19,7 +19,7 @@ try{
  const cuenta={},fila=[],bajos=[];let casasN=0,tableros=0
  for(const id of G.celdasCalle){
   const d=await abrir(id);await casas.prepararCelda(id);const [i,j]=id.split('_').map(Number);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)await R.cargarPagina(i*256+a*150,j*256-115+b*150)
-  assert.ok([barrios.barrioDe(id).familia].flat().includes('-vitrinas'),id+' no carga las vitrinas')
+  assert.ok(celdasComercio.has(id),id+' no carga las vitrinas')
   const caras=[[],[]]
   for(const [k,n] of [2,1].entries())for(const _ of casas.dibujar({face(m,p,c,uv){assert.ok(p.flat().every(Number.isFinite),'punto roto en '+id);caras[k].push(m)},box(){},rod(){}},{id},n,{1:d[1],0:d[0],3:[]},R.altura,T,{carpinteria:{},'carpinteria-vitrinas':{},'carpinteria-ladera':{},pielPopular:{},'pielPopular-ladera':{}}));
   const dan=d[1].filter(p=>p[4]?.length&&p[3].some(([x,z])=>C.calleEn(x,z,9))).length;assert.ok(dan<12||caras[0].includes('carpinteria-vitrinas'),`sin vitrinas de cerca en ${id}, con ${dan} predios sobre la calle`);assert.ok(caras[1].length<caras[0].length*.7,'la versión de lejos de '+id+' pesa casi lo mismo')

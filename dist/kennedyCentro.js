@@ -1,8 +1,9 @@
 // Kennedy Central: Alcaldía Local, parroquia Santa Marta, SENA, Bodytech, Bomberos, Estación de Policía, los multifamiliares
 // de techo rojo de la Carrera 78K, la iglesia de La Macarena, la parroquia del Santísimo y la Clínica del Occidente.
 // Huellas de Catastro y la aérea; fachadas, de fotos de calle. Las piezas son las de clinicasPiezas.js y hospitalesNorte.js.
-import {planta,rect,cara,tapa,dentroDe,ventanal,escribe,arco,semilla,lad,con,sol,vid} from './clinicasPiezas.js'
+import {planta,rect,cara,tapa,dentroDe,ventanal,escribe,trazo,arco,semilla,lad,con,sol,vid} from './clinicasPiezas.js'
 import {masa,llena,letras,conjunto} from './hospitalesNorte.js'
+import {marcas,caja} from './chapineroTreceMarcas.js'
 const {min,max,round,hypot,PI,cos,sin}=Math
 const abc={...letras,K:[.68,[[.08,0],[.08,1]],[[.62,1],[.1,.42]],[[.26,.58],[.66,0]]],J:[.52,[[.42,1],[.42,.26],...arco(.23,.24,.19,.24,0,-170,6)]]}
 const rotulo=(k,t,x,y,w,h,g,c,d)=>escribe(k,t,x,y,w,h,g,c,d,abc)
@@ -93,7 +94,8 @@ function* bodytech(C0){
  const {n,altura}=C0,C={...C0,base:altura(-7564,11198)},H=13.6
  masa(C,plantaBo,-.4,H,[sol,0xc9ccca],0xdedfda,'cccFcc',k=>{
   k.pa(con,0xb1b3b0,0,0,k.L,H,.03);k.cu(sol,0x25272a,0,H-1.9,k.L,2.1,0,.3)
-  rotulo(k,'BODYTECH',2.6,H-1.45,k.L-5.2,1.15,.3,0xf4f4f2,.34)
+  // El logo en vector del juego, a lo ancho del frente.
+  {const [x0,y0,x1,y1]=caja('bodytech'),e=min((k.L-1)/(x1-x0),1.4/(y1-y0));for(const [g,,p] of marcas.bodytech)trazo(k,p.map(([u,v])=>[k.L/2+(u-(x0+x1)/2)*e,H-.85+(v-(y0+y1)/2)*e]),g*e,0xf4f4f2,.34)}
   const T=[0x9a6a45,0x7c4f35,0xb08158,0x8b5b3c,0x6c4432];for(let i=0,x=.7;x<13;i++,x+=.62)k.cu(sol,T[(i*7+3)%5],x,4.5,.46,5,.05,.3)
   for(const y of [4.9,7,9.3])k.pa(vid,0x3d4a52,14.6,y,1.7,1.5,.06)
   k.pa(sol,0x5b4438,.6,0,k.L-1.2,3.7,.05);ventanal(k,1.2,.2,4.4,3,.08,0x35424a,1.1,3,0x2c2f31);k.pa(sol,0x1d1f21,6.8,0,5,3.2,.08);k.pa(vid,0x55656d,7.3,0,4,2.8,.12);ventanal(k,12.7,.2,3.6,3,.08,0x35424a,1.2,3,0x2c2f31)

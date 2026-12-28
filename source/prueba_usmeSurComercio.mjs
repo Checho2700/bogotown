@@ -17,7 +17,7 @@ try{
   const d=JSON.parse(gunzipSync(f));for(const p of [...d[0],...d[1]])p[3]=p[3].map(q=>[q[0]/10,q[1]/10]);return datos[id]=d
  }
  for(const w of ['PANADERÍA','PIÑATERÍA','UÑAS Y CEJAS'])for(const [g,cae] of [[.19,0],[.28,.2]])for(const q of C.palabra(w,g,cae).trazos)assert.ok(q.reduce((s,[a,b],i)=>{const [c,e]=q[(i+1)%4];return s+a*e-b*c},0)>0,'trazo al revés en '+w)
- for(const o in C.oficiosComercio){const [v,,d,...t]=C.oficiosComercio[o];assert.ok(piezas[v],'sin vitrina para '+o);assert.ok(C.dibujos[d],'sin dibujo para '+o);for(const w of t)assert.ok(/^[A-ZÁÉÍÓÚÑ ]+$/.test(w)&&!/[KW]/.test(w),'letra sin trazo en '+w)}
+ for(const o in C.oficiosComercio){const [v,,d,...t]=C.oficiosComercio[o];assert.ok(piezas[v]||piezas[v+'0'],'sin vitrina para '+o);assert.ok(piezas['gi_'+d],'sin dibujo para '+o);for(const w of t)assert.ok(/^[A-ZÁÉÍÓÚÑ ]+$/.test(w)&&!/[KW]/.test(w),'letra sin trazo en '+w)}
  // Pan con pan y droguería con droguería.
  for(const [w,v] of [['PANADERÍA','t2'],['DROGUERÍA','t3'],['PELUQUERÍA','t4'],['PAPELERÍA','t5'],['CELULARES','t6'],['FRUVER','t7'],['VARIEDADES','t8'],['RESTAURANTE','t9'],['ROPA','t1'],['CARNES','ca_carnes'],['FERRETERÍA','ca_ferreteria']])assert.equal(Object.values(C.oficiosComercio).find(o=>o.includes(w))?.[0],v,'la vitrina no va con el letrero '+w)
  // Casas de verdad: qué hay en cada frente y cuánto pesa de lejos.
@@ -41,7 +41,7 @@ try{
  for(const id of [7,8,9,10,11,12]){
   const visto=[],P=(s,y,o=0)=>[s,y,o]
   C.frenteComercio({q:{calle_usmesur:'k6e',puesto_usmesur:[20,0],oficio_usmesur:'moda',turno_usmesur:4,comercio:1,tipo:'panete',toldo:'#a8483e'},n:2,L:6,vuelo:.5,principal:true,pisos:3,x:C.ejesComercio.k6e[0][0][0],z:C.ejesComercio.k6e[0][0][1],u:0,v:0,id,poner(){},lejos:.02,andenEn:()=>0,altura:()=>0,piso:0,col:c=>new T.Color(c),b:{face:(m,p)=>visto.push(...p)},P,cara:(m,c,a,e,l,h,o=0)=>visto.push(P(a,l,o),P(e,h,o))})
-  assert.ok(visto.length>15&&visto.every(([s,y,o])=>s>-.01&&s<6.01&&y>1.9&&y<5.6&&o<1.6),'tablero fuera de su sitio '+visto.length+' '+visto.filter(([s,y,o])=>!(s>-.01&&s<6.01&&y>1.9&&y<5.6&&o<1.6)).slice(0,3).map(p=>p.map(v=>v.toFixed(2))).join(' | '))
+  assert.ok(visto.length>9&&visto.every(([s,y,o])=>s>-.01&&s<6.01&&y>1.9&&y<5.6&&o<1.6),'tablero fuera de su sitio '+visto.length+' '+visto.filter(([s,y,o])=>!(s>-.01&&s<6.01&&y>1.9&&y<5.6&&o<1.6)).slice(0,3).map(p=>p.map(v=>v.toFixed(2))).join(' | '))
  }
  if(process.env.VER)console.log(cuenta)
  console.log(`Comercio del sur de Usme: ${casasN} predios en ${Object.keys(cuenta).length} calles, ${vitrinas} vitrinas distintas por cuadra`)

@@ -1,4 +1,4 @@
-// Pasa a caras planas las vitrinas de vitrinas.mjs, las palabras de los tableros de dist/narinoComercio.js y los dibujos de oficio, para
+// Pasa a caras planas las vitrinas de vitrinas.mjs, las palabras de los tableros de dist/narinoComercio.js, las más comunes del resto de la ciudad y los dibujos de oficio, para
 // que lamina.py los pinte en una sola lámina.   node source/narino/gremios/dibujar.mjs <salida.json>
 import {writeFileSync} from 'node:fs'
 import {palabra,dibujos} from './trazos.mjs'
@@ -11,6 +11,8 @@ for(const o in propias)if(o!=='lanas')for(const [v,g] of [1,8].entries()){
  propias[o]({b,P:(s,y,z)=>[s,y,z],n:2,col:c=>c,poner(){}},W/2,0,0,W,H,conG(g))
  vitrinas.push([o+v,caras.map((q,i)=>[...q,i]).sort((a,b)=>a[0]-b[0]||a[3]-b[3]).map(([,c,p])=>[c,p])])
 }
-const palabras=[...new Set(Object.values(oficiosComercio).flatMap(o=>o.slice(3)))].map((t,i)=>{const {ancho,trazos}=palabra(t,[.2,.25,.3,.22][i%4],i%5===2?.2:0);return [t,ancho,trazos]})
+// Las que más se repiten en los tableros del resto de la ciudad: así allá tampoco se dibujan trazo por trazo.
+const deLaCiudad=['MODA','ASADERO','TECNOLOGÍA','UÑAS Y CEJAS','TODO HOGAR','MINIMERCADO','DESAYUNOS','BICICLETAS','ÚTILES','COMIDAS RÁPIDAS','TORNILLOS','POLLO ASADO','LUBRICANTES','PAN Y CAFÉ','MASCOTAS','LICORES','LA ESQUINA','LAVASECO','VIDRIOS','TORTAS','UÑAS']
+const palabras=[...new Set([...Object.values(oficiosComercio).flatMap(o=>o.slice(3)),...deLaCiudad])].map((t,i)=>{const {ancho,trazos}=palabra(t,[.2,.25,.3,.22][i%4],i%5===2?.2:0);return [t,ancho,trazos]})
 const iconos=[...new Set(Object.values(oficiosComercio).map(o=>o[2]))].map(k=>[k,dibujos[k].map(([p,t])=>[t,p])])
 writeFileSync(process.argv[2],JSON.stringify({W,H,vitrinas,palabras,iconos}));console.log(vitrinas.length,'vitrinas',palabras.length,'palabras',iconos.length,'dibujos')

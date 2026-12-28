@@ -2,8 +2,9 @@
 // Suba Rincón, la Carrera 102A en Aures, la Carrera 114 en Las Flores y la Calle 143A en Bilbao. casasPopulares.js arma el cuerpo de las casas; aquí van los frentes que dan a estas
 // calles: puerta, locales con una vitrina que corresponde al aviso, tableros con letras en trazos, pisos de arriba y andén.
 // Los tableros dicen el oficio, no negocios de verdad. Ejes: OpenStreetMap (ODbL). Colores y oficios, mirando cada calle.
+import {vitrinaPara,luzDe,encendida,anotarCalles,azar} from './narinoVitrinas.js'
 import {porNegocio,popular} from './casasBase.js'
-const {min,max,floor,round,hypot,abs,sin,cos}=Math
+const {min,max,floor,round,hypot,abs}=Math
 const ejes={"cr126":[[[-8865.4,-3877.9],[-8836.8,-3613]]],"cl139":[[[-8935.5,-3882.9],[-8958,-3879.7],[-9008.8,-3868.3]],[[-8692.1,-3906.5],[-8747.4,-3902.5],[-8854.9,-3890.5],[-8935.5,-3882.9]]],"cr93":[[[-6198.7,-2825],[-6201.9,-2708.5],[-6192.3,-2615.8],[-6197.7,-2569.1],[-6217.2,-2429.9],[-6226.3,-2379.8],[-6236,-2337.6],[-6245.5,-2301.7]],[[-6227.1,-3077.8],[-6228,-3069.1],[-6215.5,-2953.7],[-6209.4,-2824.4]]],"cr91":[[[-6123.5,-3271.8],[-6122.2,-3322.3],[-6110.8,-3431.4],[-6105.1,-3535.6],[-6109.2,-3635],[-6119.3,-3731.2]],[[-6110.8,-3431.4],[-6134.2,-3384.6],[-6141,-3373.1],[-6134.4,-3349.4],[-6133.5,-3340.4],[-6134.3,-3271.4]]],"cr102":[[[-7379,-3666],[-7356.9,-3383.5],[-7334.7,-3121],[-7327.4,-3052.4],[-7305.5,-2810.6]]],"cr114":[[[-8620.8,-4802.5],[-8620.8,-4827.5],[-8590.4,-5091.8],[-8578.9,-5207.9],[-8572.1,-5316.9],[-8561.9,-5432.5],[-8547.9,-5616.7]]],"cl143":[[[-9701.3,-4176.9],[-9723.9,-4165.3],[-9750.4,-4153.9],[-10296.2,-4006.6]]]}
 
 // ancho: del eje a la fachada; alto: acabado y color de los pisos de arriba; tableros: fondo y letra; vidriera: parte de las casas
@@ -34,11 +35,11 @@ const calles={
 }
 // Oficio: pieza de fondo que reconoce casasCalle.js, negocio con que saca mercancía al andén, y lo que dice el tablero.
 const oficios={
- moda:['t1','moda','ROPA','MODA','JEANS','BOUTIQUE','UNIFORMES','PIJAMAS','ROPA INFANTIL'],calzado:['t1','moda','CALZADO','ZAPATERÍA','TENIS','BOTAS'],celulares:['t1','celulares','CELULARES','ACCESORIOS','TECNOLOGÍA'],
- optica:['t1','celulares','ÓPTICA'],drogueria:['ca_estantes','drogueria','DROGUERÍA','DROGAS'],papeleria:['ca_estantes','papeleria','PAPELERÍA','FOTOCOPIAS','ÚTILES'],peluqueria:['c0','peluqueria','PELUQUERÍA','BARBERÍA','UÑAS Y CEJAS'],
- panaderia:['t0','panaderia','PANADERÍA','PAN CALIENTE','PASTELERÍA'],fruver:['t0','fruver','FRUVER','FRUTAS Y VERDURAS'],tienda:['t0','tienda','SUPERMERCADO','VÍVERES','AUTOSERVICIO','MINIMERCADO'],
- comida:['t0','comida','RESTAURANTE','ALMUERZOS','COMIDAS RÁPIDAS','CAFETERÍA'],asadero:['ca_asadero','comida','ASADERO','POLLO ASADO'],carnes:['ca_carnes','carnes','CARNES','FAMA','POLLO Y CARNES'],ferreteria:['ca_ferreteria','ferreteria','FERRETERÍA','ELÉCTRICOS','CERRAJERÍA'],
- variedades:['ca_estantes','miscelanea','VARIEDADES','REMATES','TODO HOGAR','PIÑATERÍA']
+ moda:['t1','moda','ROPA','MODA','JEANS','BOUTIQUE','UNIFORMES','PIJAMAS','ROPA INFANTIL'],calzado:['gr_calzado','moda','CALZADO','ZAPATERÍA','TENIS','BOTAS'],celulares:['t6','celulares','CELULARES','ACCESORIOS','TECNOLOGÍA'],
+ optica:['gr_optica','celulares','ÓPTICA'],drogueria:['t3','drogueria','DROGUERÍA','DROGAS'],papeleria:['t5','papeleria','PAPELERÍA','FOTOCOPIAS','ÚTILES'],peluqueria:['t4','peluqueria','PELUQUERÍA','BARBERÍA','UÑAS Y CEJAS'],
+ panaderia:['t2','panaderia','PANADERÍA','PAN CALIENTE','PASTELERÍA'],fruver:['t7','fruver','FRUVER','FRUTAS Y VERDURAS'],tienda:['t0','tienda','SUPERMERCADO','VÍVERES','AUTOSERVICIO','MINIMERCADO'],
+ comida:['t9','comida','RESTAURANTE','ALMUERZOS','COMIDAS RÁPIDAS','CAFETERÍA'],asadero:['ca_asadero','comida','ASADERO','POLLO ASADO'],carnes:['ca_carnes','carnes','CARNES','FAMA','POLLO Y CARNES'],ferreteria:['ca_ferreteria','ferreteria','FERRETERÍA','ELÉCTRICOS','CERRAJERÍA'],
+ variedades:['t8','miscelanea','VARIEDADES','REMATES','TODO HOGAR','PIÑATERÍA']
 }
 export const ejesSuba=ejes,callesSuba=calles,oficiosSuba=oficios
 // ---------- ¿A qué calle da? ----------
@@ -47,6 +48,7 @@ for(const k in ejes)for(const p of ejes[k])for(let i=1,largo=0;i<p.length;i++){
  const t=[k,...p[i-1],...p[i],largo],n=tramos.push(t)-1;largo+=hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])
  for(let a=floor((min(t[1],t[3])-14)/M);a<=floor((max(t[1],t[3])+14)/M);a++)for(let b=floor((min(t[2],t[4])-14)/M);b<=floor((max(t[2],t[4])+14)/M);b++){const c=a+'_'+b;(malla.get(c)??malla.set(c,[]).get(c)).push(n)}
 }
+anotarCalles(tramos)
 // Calle, metros recorridos y lado de un punto; con (du,dv), sólo si el frente corre a lo largo de la calle.
 function sitioEn(x,z,du,dv){
  const l=malla.get(floor(x/M)+'_'+floor(z/M));if(!l)return null
@@ -83,7 +85,6 @@ export function palabra(t,g=.17){
 }
 
 // ---------- Ganchos de la receta ----------
-const azar=(a,k)=>{const h=Math.imul(a^k*7919,0x9e3779b1)>>>0;return ((Math.imul(h^h>>>15,0x85ebca6b)^h>>>13)>>>0)/4294967296}
 const toma=(r,l)=>l[floor(r()*l.length)],tono=c=>typeof c==='number'?c:parseInt(c.slice(1),16)
 const receta={...popular,frente:frenteSuba,vestir:null,casa:null,grafiti:.1,volado:{parte:.5,min:.3,max:.5}}
 const pasos=new Set(['terraza','eternit','zinc','teja'])
@@ -121,7 +122,6 @@ const maniqui=(k,a,z)=>{const p=PIEL[floor(z*3)],c=TELAS[floor(z*97)%10],e=TELAS
 const zapato=({q},a,h,e,c)=>{q([[a-.13*e,h],[a+.13*e,h],[a+.12*e,h+.06*e],[a-.13*e,h+.12*e]],c,.014);q([[a-.13*e,h],[a+.13*e,h],[a+.13*e,h+.025*e],[a-.13*e,h+.025*e]],0xe9e6dc,.016)}
 const cruzVerde=({r},a,h,e)=>{r(a-.05*e,h-.15*e,.1*e,.3*e,0x2f8f55,.02);r(a-.15*e,h-.05*e,.3*e,.1*e,0x2f8f55,.021)}
 const pan=({q},a,h,w,c)=>q([[a-w/2,h],[a+w/2,h],[a+w*.36,h+w*.42],[a-w*.36,h+w*.42]],c,.016)
-const PANES=[0xc98a45,0xb87434,0xdaa861,0xa8642c]
 // Interior: fondo que se oscurece hacia arriba, piso y dos bombillos. Lo que llena cada oficio va delante.
 const interior=(k,w,h,c,d=.4)=>{const m=f=>[16,8,0].reduce((s,e)=>s|round((c>>e&255)*f)<<e,0);k.q([[-w/2,0],[w/2,0],[w/2,h],[-w/2,h]],[m(.72),m(.72),m(d*.72),m(d*.72)],0);k.r(-w/2,0,w,.09,m(.6),.004)}
 const vitrinas={
@@ -131,61 +131,6 @@ const vitrinas={
   for(let i=1;i<n-1;i++)if((i+floor(z*9))%3)pantalon(k,-w/2+.35+i*(w-.7)/(n-1),.62,[0x3a5478,0x26344c,0x5b7a9c,0x2b2d32][(i+floor(z*5))%4])
   k.r(-w/2+.55,.1,w-1.1,.42,0xb59a76,.012);maniqui(k,-w/2+.28,z);maniqui(k,w/2-.28,(z*7)%1)
  },
- calzado(k,w,h,z){
-  interior(k,w,h,0xd9d2c2,.6);const n=max(3,floor(w/.36))
-  for(let f=0;f<4;f++){const y=.32+f*.42;k.r(-w/2+.08,y-.04,w-.16,.04,0x8a6a48,.01);for(let i=0;i<n;i++){if((i*7+f*3+floor(z*11))%9===0)continue;zapato(k,-w/2+.24+i*(w-.48)/(n-1),y,1.05,[0x26282c,0x8a4a2c,0xc4454f,0xe9e6dc,0x2f4f7f,0xb98a5a][(i*2+f*3+floor(z*13))%6])}}
- },
- celulares(k,w,h,z){
-  interior(k,w,h,0xc4d2dc,.62);const n=max(4,floor(w/.3))
-  for(let f=0;f<3;f++)for(let i=0;i<n;i++){const a=-w/2+.2+i*(w-.4)/(n-1);k.r(a-.055,1.12+f*.3,.11,.2,f===2?TELAS[(i*3+floor(z*7))%10]:0x1f2226,.012)}
-  k.r(-w/2+.06,.08,w-.12,.74,0x2b4a7c,.02);k.r(-w/2+.1,.5,w-.2,.3,0xa9c4d4,.026);for(let i=0;i<n;i++)k.r(-w/2+.2+i*(w-.4)/(n-1)-.05,.56,.1,.17,0x1f2226,.03)
- },
- optica(k,w,h,z){
-  interior(k,w,h,0xe6ebec,.75);const n=max(3,floor(w/.38))
-  for(let f=0;f<4;f++){k.r(-w/2+.1,.86+f*.3,w-.2,.02,0x9fb4bc,.01);for(let i=0;i<n;i++){const a=-w/2+.28+i*(w-.56)/(n-1),c=[0x26282c,0x7a3f2c,0x2f4f7f][(i+f)%3];k.r(a-.11,.91+f*.3,.09,.07,c,.014);k.r(a+.02,.91+f*.3,.09,.07,c,.014);k.r(a-.02,.95+f*.3,.04,.014,c,.015)}}
-  k.r(-w/2+.06,.08,w-.12,.66,0x4f8fa0,.02)
- },
- drogueria(k,w,h,z){
-  interior(k,w,h,0xe9ebe6,.72);const cajas=[0xffffff,0x7fb0cf,0x5fa585,0xe6c860,0xd77f7a,0xb8c9d8]
-  for(let f=0;f<4;f++){k.r(-w/2+.08,.94+f*.29,w-.16,.025,0xc2c8c4,.01);let a=-w/2+.13;for(let i=0;a<w/2-.25;i++){const v=azar(floor(z*9999)+i,f+3),l=.09+v*.13;k.r(a,.965+f*.29,l,.12+.11*((v*17)%1),cajas[floor(v*37)%6],.013);a+=l+.025}}
-  k.r(-w/2+.06,.08,w-.12,.76,0xf0f1ec,.022);k.r(-w/2+.06,.76,w-.12,.08,0x2f8f55,.026);cruzVerde(k,0,.42,1.3)
- },
- papeleria(k,w,h,z){
-  interior(k,w,h,0xcfc6b2,.55)
-  for(let f=0;f<3;f++){k.r(-w/2+.08,.92+f*.42,w-.16,.03,0x9a7a54,.01);let a=-w/2+.13;for(let i=0;a<w/2-.18;i++){const v=azar(floor(z*9999)+i,f+11),l=.05+v*.08;k.r(a,.95+f*.42,l,.22+.11*((v*23)%1),TELAS[floor(v*83)%10],.013);a+=l+.02}}
-  k.r(-w/2+.06,.08,w*.55,.72,0x8a6a48,.02);k.r(w/2-.85,.08,.72,.85,0xd8d9d4,.024);k.r(w/2-.8,.72,.62,.12,0x3a3d42,.028);k.r(-w/2+.2,.8,.32,.05,0xffffff,.024)
- },
- peluqueria(k,w,h,z){
-  interior(k,w,h,0xcfc3b4,.55);const n=w>2.5?3:2,c=[0x2b2d32,0x8f2f35][floor(z*2)];k.r(-w/2,.09,w,.72,0x7d5f4a,.006);k.r(-w/2+.08,2.02,w-.16,.05,0xf3efdf,.01)
-  for(let i=0;i<n;i++){
-   const a=-w/2+(i+.5)*w/n;k.r(a-.33,1,.66,.95,0x4a3b30,.01);k.r(a-.28,1.05,.56,.85,0x9fb4bd,.013);k.q([[a-.28,1.4],[a+.1,1.9],[a-.08,1.9],[a-.28,1.64]],0xc9d8de,.015)
-   k.r(a-.38,.92,.76,.05,0xe6e2d8,.02);for(let e=0;e<4;e++)k.r(a-.32+e*.075,.97,.045,.1+.05*((z*(e+3)*7)%1),TELAS[(e*3+i+floor(z*9))%10],.022)
-   // Silla: espaldar, cojín, brazos, columna y base.
-   k.q([[a-.2,.5],[a+.2,.5],[a+.16,1.12],[a-.16,1.12]],c,.03);k.r(a-.09,1.12,.18,.12,c,.031);k.r(a-.24,.44,.48,.12,c,.034);for(const e of [-.29,.23])k.r(a+e,.5,.06,.2,0x9a9da0,.036);k.r(a-.035,.16,.07,.28,0xa9acae,.032);k.q([[a-.2,.09],[a+.2,.09],[a+.09,.17],[a-.09,.17]],0x8a8d90,.033)
-  }
- },
- panaderia(k,w,h,z){
-  interior(k,w,h,0xe2c795,.6);const n=max(4,floor(w/.27))
-  for(let f=0;f<2;f++){k.r(-w/2+.1,1.18+f*.4,w-.2,.035,0x8a5f38,.01);for(let i=0;i<n;i++)pan(k,-w/2+.25+i*(w-.5)/(n-1),1.215+f*.4,.24,PANES[(i+f*2+floor(z*7))%4])}
-  k.r(-w/2+.06,.08,w-.12,.3,0x8f3f2c,.02);k.r(-w/2+.06,.38,w-.12,.58,0xf2e6c8,.021);k.r(-w/2+.04,.95,w-.08,.05,0xb9bcbe,.03)
-  for(let f=0;f<2;f++)for(let i=0;i<n;i++)pan(k,-w/2+.25+i*(w-.5)/(n-1)+f*.06,.42+f*.26,.2,PANES[(i*3+f+floor(z*5))%4])
- },
- comida(k,w,h,z){
-  interior(k,w,h,0xc99d6c,.5);const n=w>2.3?2:1;k.r(-w/2,.09,w,.8,0x8a5236,.006)
-  k.r(-w/2+.22,1.2,min(1.1,w*.4),.78,0x4a3426,.012);k.r(-w/2+.26,1.24,min(1.02,w*.4-.08),.7,0x25332d,.014);for(let i=0;i<5;i++)k.r(-w/2+.34,1.82-i*.13,min(.9,w*.32)*(.6+.4*((z*(i+3)*7)%1)),.035,0xe9e4d2,.016)
-  // Vitrina caliente con su mostrador.
-  k.r(w/2-1.2,.09,1.02,.82,0xa9adb0,.016);k.r(w/2-1.16,.95,.94,.5,0xf2dca8,.018);k.r(w/2-1.2,1.45,1.02,.06,0xb0332c,.024);for(let i=0;i<4;i++){pan(k,w/2-1.02+i*.22,1,.17,PANES[(i+floor(z*5))%4]);pan(k,w/2-1.02+i*.22,1.22,.17,PANES[(i+2)%4])}
-  for(let i=0;i<n;i++){
-   const a=-w/2+.62+i*.98;if(a>w/2-1.3)break
-   k.q([[a-.34,.56],[a+.34,.56],[a+.3,.72],[a-.3,.72]],0xb0332c,.034);k.r(a-.035,.12,.07,.46,0x4a4d50,.03);k.r(a-.18,.09,.36,.04,0x4a4d50,.03);k.r(a-.06,.72,.05,.14,0xd9b24a,.036);k.r(a+.03,.72,.05,.12,0xc4454f,.036)
-   for(const e of [-1,1]){k.r(a+e*.42-.1,.4,.2,.05,0x5b4030,.032);k.r(a+e*.5-.02,.1,.04,.86,0x5b4030,.031);k.r(a+e*.34-.02,.1,.04,.3,0x5b4030,.031)}
-  }
- },
- fruver(k,w,h,z,c,s,y,o){
-  interior(k,w,h,0x7f9a6a,.45);const F=['ca_naranja','ca_tomate','ca_banano','ca_verdura','ca_papa','ca_mango','ca_aguacate'],n=max(2,round(w/.75)),g=(w-.16)/n
-  for(let f=0;f<3;f++)for(let i=0;i<n;i++){const a=-w/2+.08+(i+.5)*g;c.poner(F[(i*3+f*2+floor(z*7))%7],s-a,y+.24+f*.5,o+.016-.002*f,g-.05,.32);k.r(a-g/2+.02,.1+f*.5,g-.04,.15,0x9a7348,.02)}
-  k.r(-w/2+.08,1.72,w-.16,.05,0xe9e4d2,.01)
- }
 }
 export const vitrinasSuba=vitrinas
 // ---------- Tableros ----------
@@ -202,7 +147,7 @@ function tablero(c,s0,s1,y,h,o,[fondo,letra],texto,estilo,oficio){
  if(estilo===3)k.r(-W/2,0,W,h*.17,L,.006)
  const sena=W>2.7&&senales[oficio],hueco=sena?.62:0,pie=estilo===1?.2:estilo===3?.17:0
  const {ancho,trazos}=palabra(texto,[.18,.24,.2,.27][estilo]),util=W-.36-hueco,H=min(h*(estilo===1?.46:.56),util/ancho*1.15),e=min(H*[1,.92,1.04,1.1][estilo],util/ancho),mx=hueco/2,y0=h*(.5+pie/2)-H/2
- if(H>.09)for(const q of trazos)k.q(q.map(([a,g])=>[mx+a*e+(estilo===2?g*H*.18-H*.09:0),y0+g*H]),L,.012)
+ if(H>.09)for(const q of trazos)encendida(b,q.map(([a,g])=>P(m-(mx+a*e+(estilo===2?g*H*.18-H*.09:0)),y+y0+g*H,o+D+.012)),L)
  // Renglón pequeño: dos trazos, como teléfono o dirección que de lejos no se lee.
  if(estilo===1)for(const [a,w] of [[-.55,.6],[.12,.42]])k.r(mx+a*min(1,util/1.6),h*.1,w*min(1,util/1.6),h*.07,L,.01)
  if(sena)sena(k,-W/2+.42,h*(.5+pie/2),min(.9,h*.95),L)
@@ -240,20 +185,20 @@ export function frenteSuba(c){
  if(puerta){const s=izq?.62:L-.62,y=ANDEN+andenEn(s);poner(q.puerta,s,y,lejos,.95,2.2);if(n===2)losa(s-.55,s+.55,y-.02,.1,.24,col('#ffffff'),'cemento')}
  const largo=pisos>1?.74:.62,Y=pisos>1?y1-.12:2.62,O=(pisos>1?vuelo:0)+.05
  for(let j=0;j<m;j++){
-  const s0=(izq?puerta:0)+j*g,s=s0+g/2,[,metros,lado]=sitioEn(x+u*s,z+v*s)??[0,j*g,0],t=floor(metros/PASO)+lado*3,oficio=oficioDe(l,t,lado),e=oficios[oficio],y=ANDEN+andenEn(s),W=min(g-.34,3.9),h=2.26,z0=azar(id,17+j),cerrado=z0<.1
+  const s0=(izq?puerta:0)+j*g,s=s0+g/2,[,metros,lado]=sitioEn(x+u*s,z+v*s)??[0,j*g,0],t=floor(metros/PASO)+lado*3,oficio=oficioDe(l,t,lado),e=oficios[oficio],y=ANDEN+andenEn(s),W=min(g-.34,3.9),h=2.26,z0=azar(id,17+j),cerrado=z0<.1,textos=e.slice(2),texto=textos[(floor(t/3)+(id&3))%textos.length],pieza=oficio==='moda'?'t1':vitrinaPara(texto,id+j,e[0])
   // La pieza de fondo le dice a casasCalle.js que hay un local abierto; la vitrina la cubre.
-  poner(cerrado?(z0<.05?'c0':'c2'):e[0],s,y,lejos,W,h)
+  poner(cerrado?(z0<.05?'c0':'c2'):n?pieza:'t0',s,y,lejos,W,h,luzDe(pieza,id+j))
   if(!cerrado&&vitrinas[oficio]){
    const k=pintor(b,P,s,y,lejos+.02)
-   if(n===2)vitrinas[oficio](k,W,h,azar(id,29+j),c,s,y,lejos+.02);else if(n)interior(k,W,h,{moda:0x7f7068,calzado:0x9a8a74,drogueria:0xd9dcd6,panaderia:0xc9a468,celulares:0x9fb0bc,optica:0xd0dadc,papeleria:0x9a8f84,peluqueria:0xb3a8ae,comida:0xb08a64,fruver:0x9a8a4a}[oficio])
+   if(n===2)vitrinas[oficio](k,W,h,azar(id,29+j));else if(n)interior(k,W,h,0x7f7068)
   }
   if(n===2){const M=col(q.recerco??'#5c6064');for(const e of [s-W/2-.06,s+W/2])cara('solid',M,e,e+.06,y,y+h,lejos+.05);cara('solid',M,s-W/2-.06,s+W/2+.06,y+h,y+h+.07,lejos+.05)
    // Cortina recogida.
    if(!cerrado)losa(s-W/2,s+W/2,y+h+.07,.2,.16,col('#a9adb0'))}
   if(!n)continue
   const comun=porNegocio[e[1]]?.[0];if(n===2&&comun&&!j)poner(comun,s,Y+.1,O+.02,1.2,.3)
-  const par=C.tableros[t%C.tableros.length],textos=e.slice(2)
-  tablero(c,s0+.08,s0+g-.08,Y,largo,O,par,textos[(floor(t/3)+(id&3))%textos.length],(q.letra+j)%4,oficio)
+  const par=C.tableros[t%C.tableros.length]
+  tablero(c,s0+.08,s0+g-.08,Y,largo,O,par,texto,(q.letra+j)%4,oficio)
   // Toldo sobre la entrada, por debajo del tablero.
   if(n===2&&azar(id,51+j)<.3){const T=col(toma(r,popular.toldos)),a=s0+.12,e=s0+g-.12,h1=Y-.02,h0=Y-.38,o1=O+.95,p=[P(a,h1,O),P(a,h0,o1),P(e,h0,o1),P(e,h1,O)];b.face('solid',[p[1],p[0],p[3],p[2]],T);b.face('solid',p,T.clone().multiplyScalar(.55));cara('solid',T.clone().multiplyScalar(.85),a,e,h0-.16,h0,o1)}
  }

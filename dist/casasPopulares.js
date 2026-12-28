@@ -8,6 +8,7 @@ import {piezas} from './casasPiezas.js'
 import {pieles} from './casasPieles.js'
 import {celdasCasas,bloqueDe} from './casasIndice.js'
 import {porNegocio} from './casasBase.js'
+import {celdasComercio} from './narinoVitrinas.js'
 import {barrioDe,sortear,calzadaDe,andenDe,franjasEn} from './casasBarrios.js'
 import {conjuntoDe} from './sedes.js'
 import {telefono as movil} from './telefono.js'
@@ -44,6 +45,11 @@ async function leerLamina(fam){
  const r=await fetch(CASAS+'carpinteria'+fam+'.webp?v='+celdasCasas.get(clave));if(!r.ok)throw Error('Carpintería '+r.status)
  return createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'})
 }
+// Las láminas de comercio se encienden de noche como el difusor de las estaciones (render.js): alumbran sus propios colores, sin luces ni
+// caras de más. En la de gremios van de arriba abajo las vitrinas, los dibujos y las palabras; la fila de los bares alumbra más. En las
+// comunes sólo alumbra lo que narinoVitrinas.js pone con su tono de prendido (luzDe): el resto de la ciudad queda igual.
+const PRENDE='outgoingLight+=timeOfDay*diffuseColor.rgb*vec3(1.,.87,.68)*',COMUN=PRENDE+'step(.985,vColor.r)*step(vColor.r,.996)*.5;'
+const LUZ={'':COMUN,'-calle':COMUN,'-vitrinas':PRENDE+'step(.96,vColor.r)*.42;','-gremios':PRENDE+'(vMapUv.y>.7045?1.35:step(.96,vColor.r)*(vMapUv.x<.3325&&vMapUv.y>.3535&&vMapUv.y<.529?1.4:.42));'}
 const listas={},paquetes=new Map()
 // Se piden al preparar la primera celda: quien sólo consulta predios no carga el motor gráfico.
 let addMat,calle
@@ -56,8 +62,8 @@ export const materialesFamilia=(T,mats)=>material(T,mats)
 export async function cargarPiel(fam){await motor();const capas=await una(texturas,fam,leerPieles);listas[fam]??={capas}}
 export const ponerPiel=(fam,T,mats)=>{if(listas[fam])materialDe(fam,T,mats)}
 export function prepararCelda(id){
- const fam=[barrioDe(id)?.familia??''].flat()
- if(!pedidas.has(id))pedidas.set(id,Promise.all([una(paquetes,bloqueDe(id),k=>fetch('ciudad/casas/'+k+'.json?v='+celdasCasas.get(id)[0]).then(r=>{if(!r.ok)throw Error('Casas '+k);return r.json()})),motor(),...[...new Set(['','-calle',...fam])].map(leerFamilia)])
+ const fam=[barrioDe(id)?.familia??'',...celdasComercio.has(id)?['-vitrinas','-gremios']:[]].flat()
+ if(!pedidas.has(id))pedidas.set(id,Promise.all([una(paquetes,bloqueDe(id),k=>fetch('ciudad/casas/'+k+'.json?v='+celdasCasas.get(id)[0]).then(r=>{if(!r.ok)throw Error('Casas '+k);return r.json()})),motor(),barrioDe(id)?.preparar?.(),...[...new Set(['','-calle',...fam])].map(leerFamilia)])
   .then(([f])=>{fichas[id]=f[id]}).catch(e=>{pedidas.delete(id);console.warn(e)}))
  return pedidas.get(id)
 }
@@ -98,7 +104,7 @@ function materialDe(fam,T,mats){
  const soltar=()=>{t.onUpdate=null;t.image?.close?.()}
  t.onUpdate=soltar
  subidas.push({t,async leer(){t.image=await leerLamina(fam);t.onUpdate=soltar}})
- addMat(LAMINA+fam,null,{map:t,alphaTest:.45,side:T.DoubleSide,specular:0x2a2c2e,shininess:42})
+ addMat(LAMINA+fam,null,{map:t,alphaTest:.45,side:T.DoubleSide,specular:0x2a2c2e,shininess:42},LUZ[fam])
  }
  if(!capas||mats[PIEL+fam])return
  const {n,lado}=capas,p=new T.DataArrayTexture(capas.datos,lado,lado,n),hondos=new Float32Array(32)
@@ -371,9 +377,8 @@ function casa(b,n,[id,pisos0,,ring,frentes0],q,altura,T,vecino,ventas){
   // La receta puede dibujar el frente entero (devuelve true), agregar piezas encima del común o hacerse cargo del primer piso (local.bajo).
   if(q.B.frente?.(local)===true)continue
   if(grande){nave(q,r,n,L,pisos,i===principal,techo,poner,losa,cara,lejos,col,andenEn);continue}
-  if(!local.bajo)// La receta puede armar sólo el primer piso (devuelve true) y dejar aquí lo de arriba.
-  if(q.B.local?.(local)!==true)if(!local.bajo)if(!local.bajo)if(!local.bajo)if(!local.bajo)if(!local.bajo)// La receta puede armar sólo el primer piso (devuelve true) y dejar aquí lo de arriba.
-  if(q.B.local?.(local)!==true)if(!local.bajo)if(!local.bajo)if(!local.bajo)if(!local.bajo)if(!local.bajo)primero(q,r,n,L,i===principal,poner,losa,lejos,col,andenEn,(s,y,o,uv)=>b.face(LAMINA,[P(s-.3,y,o+.22),P(s-.3,y,o-.22),P(s+.3,y,o-.22),P(s+.3,y,o+.22)],col('#ffffff'),uv),
+  // La receta puede armar sólo el primer piso (devuelve true) y dejar aquí lo de arriba.
+  if(!local.bajo&&q.B.local?.(local)!==true)primero(q,r,n,L,i===principal,poner,losa,lejos,col,andenEn,(s,y,o,uv)=>b.face(LAMINA,[P(s-.3,y,o+.22),P(s-.3,y,o-.22),P(s+.3,y,o-.22),P(s+.3,y,o+.22)],col('#ffffff'),uv),
    (l,y,c)=>{const a=.15,e=l-.15,o=1.05,p=[P(a,y+2.34,.03),P(a,y+2.02,o),P(e,y+2.02,o),P(e,y+2.34,.03)];b.face('solid',[p[1],p[0],p[3],p[2]],col(c),L4);b.face('solid',p,col(c).multiplyScalar(.55),L4);cara('solid',col(c).multiplyScalar(.85),a,e,y+1.84,y+2.02,o)},
    (m,s,y)=>{const [a,g,e,k]=piezas[m],i=vuelo+.1,f=i+.55;if(pisos<2)return;for(const [A,E,d] of [[i,f,-.012],[f,i,.012]])b.face(LAMINA,[P(s+d,y,A),P(s+d,y+1.7,A),P(s+d,y+1.7,E),P(s+d,y,E)],new T.Color('#ffffff'),[e,1-g,e,1-k,a,1-k,a,1-g])},
    // Según el sitio y no al azar: así dos locales vecinos nunca repiten aviso.
@@ -455,11 +460,12 @@ function primero(q,r,n,L,principal,poner,losa,lejos,col,andenEn,tapaDe,toldo,ban
   s+=w+aire
  }
  if(locales&&n){
-  // El aviso corresponde a lo que se ve en la vitrina; con la cortina abajo puede ser cualquiera.
-  const van=lista.some(e=>e[0]==='t1')?dePuerta:lista.some(e=>e[0]==='t0')?deTienda:q.B.avisos?.length&&turno%5<2?q.B.avisos:cualquiera,e=van[floor(turno*.618034%1*van.length)],m=typeof e==='number'?'a'+e:e,W=min(L-.3,2.8*(L>5?1.25:1));if(q.vuelo)poner(m,L/2,ANDEN+PISO1-.3,q.vuelo+.09,W,.6);else poner(m,L/2,ANDEN+2.24,o+.06,W,.46)
+  // El aviso corresponde a lo que se ve en la vitrina; con la cortina abajo puede ser cualquiera. En una calle de comercio, los del oficio
+  // de la casa (suyos): si ese oficio no tiene avisos pintados, ninguno.
+  const van=q.B.suyos??(lista.some(e=>e[0]==='t1')?dePuerta:lista.some(e=>e[0]==='t0')?deTienda:q.B.avisos?.length&&turno%5<2?q.B.avisos:cualquiera);if(van.length){const e=van[floor(turno*.618034%1*van.length)],m=typeof e==='number'?'a'+e:e,W=min(L-.3,2.8*(L>5?1.25:1));if(q.vuelo)poner(m,L/2,ANDEN+PISO1-.3,q.vuelo+.09,W,.6);else poner(m,L/2,ANDEN+2.24,o+.06,W,.46)}
   if(n===2){
    if(r()<.5)toldo(L,ANDEN+andenEn(L/2),q.toldo)
-   if(r()<.45)bandera('n'+turno%4,r()<.5?.35:L-.35,ANDEN+2.9)
+   if(r()<.45&&!q.B.suyos)bandera('n'+turno%4,r()<.5?.35:L-.35,ANDEN+2.9)
   }
  }else if(n===2&&r()<.02)poner('a13',L/2,ANDEN+PISO1+.75,(q.vuelo||0)+.04,1.5,.36)
 }

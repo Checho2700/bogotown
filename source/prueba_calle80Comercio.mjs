@@ -39,7 +39,7 @@ if(process.env.VER)console.log([...pisa]);
  for(const k in C.ejesComercio){const o=cuenta[k];assert.ok(o,'sin casas en '+k);const n=Object.values(o.oficios).reduce((a,b)=>a+b,0);assert.ok(n>20,'pocos locales en '+k+': '+n);assert.ok(Object.keys(o.oficios).length>=5,'pocos oficios en '+k);assert.ok(o.casas<n*.4,'casi todo es casa en '+k)}
  fila.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]);const iguales=fila.filter((f,i)=>i&&f[0]===fila[i-1][0]&&f[2]===fila[i-1][2]).length;assert.ok(iguales<fila.length*.2,'vecinos con el mismo oficio: '+iguales+' de '+fila.length)
  for(const [,,t,e] of C.nombresComercio){assert.ok(C.oficiosComercio[e],'oficio sin definir '+e);for(const r of C.palabra(t).trazos)assert.ok(r.reduce((s,[a,b],i)=>{const [c,g]=r[(i+1)%r.length];return s+a*g-b*c},0)>0,'trazo al revés en '+t);assert.ok(C.palabra(t).trazos.length>=t.replace(/ /g,'').length,'letras sin dibujar en '+t)}
- for(const k in C.oficiosComercio)assert.ok(C.oficiosComercio[k][0][0]==='_'||piezas[C.oficiosComercio[k][0]],'vitrina de '+k)
+ for(const k in C.oficiosComercio)assert.ok(C.oficiosComercio[k][0][0]==='_'||piezas[C.oficiosComercio[k][0]]||piezas[C.oficiosComercio[k][0]+'0'],'vitrina de '+k)
  // El peso real de una celda con comercio: a media distancia, bastante menos que de cerca.
  for(const id of [...celdas].filter(c=>/^-35_-1$|^-22_7$/.test(c))){await casas.prepararCelda(id);const n=[0,0,0];for(const l of [0,1,2])for(const _ of casas.dibujar({face(){n[l]++},box(){},rod(){}},{id},l,{1:datos[id][1],0:datos[id][0],3:[]},()=>0,T,{carpinteria:{},pielPopular:{}}));assert.ok(n[1]<n[2]*.6&&n[2]<60000,id+' '+n)}
  if(process.env.VER)console.log(JSON.stringify(cuenta,null,1))

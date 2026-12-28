@@ -30,7 +30,7 @@ try{
  for(const k in cuenta){const n=Object.values(cuenta[k]).reduce((a,b)=>a+b,0);assert.ok(Object.keys(cuenta[k]).length>=7,'pocos oficios en '+k);assert.ok(n>25,'pocas casas en '+k)}
  fila.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]);const iguales=fila.filter((f,i)=>i&&f[0]===fila[i-1][0]&&f[2]===fila[i-1][2]).length;assert.ok(iguales<fila.length*.15,'vecinos con el mismo oficio: '+iguales+' de '+fila.length)
  // --- Vitrina y tablero: cada oficio arma su local, con su pieza propia, y nada baja de la cabeza ni sale de la casa.
- const propias={panaderia:'ca_empanadas',reposteria:'ca_empanadas',ropa:'bca_ropa',jeans:'bca_jeans',calzado:'ca_zapatos',carnes:'ca_carnes',asadero:'ca_asadero',ferreteria:'ca_ferreteria',motos:'ca_taller',restaurante:'ca_menu',comidas:'ca_menu',celulares:'ca_colgados',granos:'ca_costal',fruver:'ca_costal',drogueria:'ca_estantes'}
+ const propias={panaderia:'t2',reposteria:'t2',ropa:'t1',jeans:'t1',calzado:'gr_calzado',carnes:'ca_carnes',asadero:'ca_asadero',ferreteria:'ca_ferreteria',motos:'ca_taller',restaurante:'t9',comidas:'t9',celulares:'t6',granos:'ca_costal',fruver:'t7',drogueria:'t3',peluqueria:'t4',unas:'t4',papeleria:'t5',miscelanea:'t8',optica:'gr_optica',muebles:'gr_muebles',colchones:'gr_colchones',telas:'gr_telas'}
  const usados=new Set(Object.values(C.calles).flatMap(c=>c.rubros.split(' '))),palabras=new Set()
  for(const e of usados){
   assert.ok(C.oficios[e]?.length>2,'oficio sin tablero: '+e);for(const w of C.oficios[e].slice(2)){assert.ok(!palabras.has(w),'dos oficios con el mismo tablero: '+w);palabras.add(w);for(const q of C.palabra(w).trazos)assert.ok(q.reduce((s,[a,b],i)=>{const [c,d]=q[(i+1)%4];return s+a*d-b*c},0)>0,'trazo al revés en '+w)}
@@ -45,7 +45,7 @@ try{
     if(piezas.some(p=>/^c\\d$/.test(p[0])))continue
     for(const p of caras)for(const [s,y,o] of p)assert.ok(s>-.3&&s<L+.3&&y>-.1&&y<5.6&&o<1.3,'pieza fuera de su sitio en '+e+': '+[s,y,o].map(v=>v.toFixed(2)))
     for(const p of caras)for(const q of p)assert.ok(q[2]<.6||q[1]>1.85,'tablero o toldo por debajo de la cabeza')
-    if(n===1||piezas.some(p=>p[0]===propias[e])||!propias[e]){hecho=true;break}
+    if(n===1||piezas.some(p=>p[0].startsWith(propias[e]))||!propias[e]){hecho=true;break}
    }
    assert.ok(hecho,'el local de '+e+' nunca muestra '+propias[e]+' en el nivel '+n)
   }

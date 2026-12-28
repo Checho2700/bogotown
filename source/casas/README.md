@@ -21,6 +21,14 @@ Cada casa sale de su huella y de su ficha de Catastro; la receta del barrio dice
 - Muros de lindero de los barrios de casa con jardín: `source/predios/muros_jardin.py` y después `source/predios/cerramientos.mjs`. El pasto de esos lotes lo pone `source/vacios/pintar.mjs`.
 - Patio de Corabastos (asfalto, camiones, bahías y arrumes): `patio_mercado.py`, que escribe `dist/patioMercadoDatos.js`.
 
+## Calles de comercio
+
+- Las vitrinas, los tableros y la noche son de toda la ciudad y viven en `dist/narinoVitrinas.js`. Un módulo de barrio sólo dice sus calles, colores y oficios, y llama a `primerPiso`.
+- Manda la palabra del tablero: `vitrinaPara` escoge lo que se ve por la puerta. Si la receta del barrio trae sus propios locales, va con `sinBajo` para que no salgan dos en un vano.
+- `anotarCalles(tramos)` marca las celdas que piden las láminas de comercio.
+- Cadenas: logo en vector si el juego ya lo tiene (`*Marcas.js`, `*Logos.js`); si no, el oficio. Nunca el nombre en letra corriente. `source/prueba_vitrinas.mjs` revisa las cuatro cosas.
+- Palabras y vitrinas nuevas van en la misma lámina: `source/narino/gremios/`.
+
 ## Cuidados
 
 - `b.face` recibe la altura sobre el terreno, no la cota absoluta.

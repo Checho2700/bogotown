@@ -41,15 +41,17 @@ for i,(n,caras) in enumerate(D['iconos']):
     im=Image.new('RGBA',(T*S,T*S),(0,0,0,0));d=ImageDraw.Draw(im);d.rounded_rectangle((0,0,T*S-1,T*S-1),T*S*.2,fill=(38,40,44,255));C=[(232,194,74),(244,241,232),(38,40,44),(239,228,207),(184,67,60)]
     for t,p in caras:d.polygon([((.14+.72*x)*T*S,(.86-.72*y)*T*S) for x,y in p],fill=C[t]+(255,))
     x=2+i*(T+4);assert x+T<ANCHO;a=im.getchannel('A');hoja.paste(im.resize((T,T),Image.LANCZOS),(x,y0));piezas['gi_'+n]=[*uv(x,y0,T,T),.6,.6,'-gremios']
+# Un cuadro blanco: con él se pintan las letras que no están aquí, trazo por trazo, y alumbran de noche igual que las demás.
+x+=T+4;hoja.paste((255,255,255,255),(x,y0,x+16,y0+16));blanco=[round((x+8)/ANCHO,6),round((y0+8)/ALTO,6)]
 # Palabras: blancas, el color lo pone el tablero. Una unidad es el alto de la letra; abajo sobran .12 y arriba cabe la tilde.
-U=20;ALT=1.52;hp=round(U*ALT);x,y=2,y0+T+4
+U=20;ALT=1.52;hp=round(U*ALT);filas=[[x+20,y0],*([2,y] for y in range(y0+T+4,ALTO-hp,hp+3))]
 for n,ancho,trazos in sorted(D['palabras'],key=lambda q:-q[1]):
     wp=round((ancho+.3)*U)
-    if x+wp+2>ANCHO:x=2;y+=hp+3
-    assert y+hp<ALTO,'no caben las palabras'
+    fila=next((q for q in filas if q[0]+wp+2<=ANCHO),None);assert fila,'no cabe la palabra '+n
+    x,y=fila;fila[0]+=wp+3
     m=Image.new('L',(wp*S*2,hp*S*2));d=ImageDraw.Draw(m);q=U*S*2
     for t in trazos:d.polygon([((a+ancho/2+.15)*q,(ALT-.12-b)*q) for a,b in t],fill=255)
-    im=Image.new('RGBA',(wp,hp),(255,255,255,0));im.putalpha(m.resize((wp,hp),Image.LANCZOS));hoja.paste(im,(x,y));palabras[n]=[*uv(x,y,wp,hp),round(ancho+.3,3)];x+=wp+3
+    im=Image.new('RGBA',(wp,hp),(255,255,255,0));im.putalpha(m.resize((wp,hp),Image.LANCZOS));hoja.paste(im,(x,y));palabras[n]=[*uv(x,y,wp,hp),round(ancho+.3,3)]
 # Lo transparente en gris claro: si queda negro, ensucia el borde de las letras.
 a=hoja.getchannel('A');fondo=Image.new('RGB',hoja.size,(255,255,255));fondo.paste(hoja.convert('RGB'),mask=a);fondo.putalpha(a)
 f=R/'dist/casas/carpinteria-gremios.webp';fondo.save(f,quality=84,alpha_quality=100,method=4,exact=True)
@@ -59,7 +61,9 @@ J=lambda o:'{\n'+',\n'.join(f' {json.dumps(k,ensure_ascii=False)}:{json.dumps(v,
 // y de cada palabra de tablero [u0, v0, u1, v1, ancho en altos de letra].
 export const laminaNarino={J(piezas)}
 export const palabras={J(palabras)}
+// Un punto todo blanco de la lámina [u, v], ya en coordenadas de cara.
+export const blanco={json.dumps(blanco)}
 """)
-print('usa',y+hp,'de',ALTO,f.stat().st_size//1024,'KB',(R/'dist/casas/telefono/carpinteria-gremios.webp').stat().st_size//1024,'KB en celular')
+print('usa',max(q[1] for q in filas if q[0]>2)+hp,'de',ALTO,f.stat().st_size//1024,'KB',(R/'dist/casas/telefono/carpinteria-gremios.webp').stat().st_size//1024,'KB en celular')
 v=Image.new('RGB',hoja.size,(120,60,60));v.paste(fondo,mask=a)
 if len(sys.argv)>1:v.save(sys.argv[1],quality=88)
