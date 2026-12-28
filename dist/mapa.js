@@ -478,6 +478,8 @@ export function mapa(p,cambiar,viajar,paradas=[],extras=()=>[],sectores=()=>[],e
  function refrescar(){if(!pendiente)pendiente=requestAnimationFrame(dibujar)}
  function alternar(){
   const abrir=modal.hidden
+  // Viajar antes de haber entrado la primera vez dejaba la ciudad a medio armar: el juego nunca avisaba que ya estaba listo.
+  if(abrir&&$('#loading')?.classList?.contains('visto')===false)return
   modal.hidden=!abrir;cambiar(abrir);sitio=null
   if(abrir){
    panel.scrollTop=0;arrastre=null;ventana=sectores();zoom=40;cx=p.x;cz=p.z;centrarVista();tooltip.hidden=true

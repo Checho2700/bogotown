@@ -41,7 +41,7 @@ function abrir({encargo=true,conMando=false}={}){
   },
   tecla:(code,mas)=>tecla({code,key:code,target:{},preventDefault:nada,stopImmediatePropagation:nada,...mas}),
   mando:c=>api.mando(.1,{lx:0,ly:0,rx:0,ry:0,zoom:0,dx:0,dy:0,escribir:nada,...c})}
- $('#mini').onclick();m.suelto('Foto de Chicó').onclick();m.elegir(0)
+ $('#loading').classList.add('visto');$('#mini').onclick();m.suelto('Foto de Chicó').onclick();m.elegir(0)
  assert.equal(m.titulo(),'Esquina de la 93')
  return m
 }
@@ -51,6 +51,12 @@ for(const conMando of [false,true]){
  const m=abrir({encargo:false,conMando})
  if(conMando){m.mando({});m.mando({y:1})}else m.viajar()
  assert.equal(m.viajes.length,1);assert.equal(m.viajes[0][4],'Esquina de la 93');assert.equal(m.abierto(),false);assert.equal(m.pregunta(),false)
+}
+// Hasta que se entra la primera vez el mapa no abre: viajar en plena carga dejaba la ciudad sin terminar.
+{
+ const m=abrir({encargo:false}),carga=m.$('#loading');m.$('#mini').onclick();assert.equal(m.abierto(),false)
+ carga.classList.contains=()=>false;m.$('#help').hidden=true;m.$('#mini').onclick();assert.equal(m.abierto(),false,'cargando');m.tecla('KeyG');assert.equal(m.abierto(),false,'cargando')
+ carga.classList.contains=c=>c==='visto';m.tecla('KeyG');assert.equal(m.abierto(),true)
 }
 {const m=abrir({encargo:false});m.suelto('Volver al inicio').onclick();assert.equal(m.viajes[0][4],'Balcony 93')}
 

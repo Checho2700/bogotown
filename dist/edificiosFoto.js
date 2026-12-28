@@ -4,7 +4,7 @@
 // el sector conserva el edificio de catastro.
 import {reemplazosSur} from './surVirrey.js' // floristerías del Virrey, hechas a mano encima de su modelo de fotos
 import {telefono} from './telefono.js'
-import {conPlazo} from './turnos.js'
+import {conPlazo,turnos} from './turnos.js'
 import {yaEntro,alEntrar} from './entrada.js'
 import {T,mats,addMat,scene} from './render.js'
 // Predios con modelo a mano encima del de fotos: las floristerías, la Gobernación (salitreA.js) y la Clínica Colombia
@@ -232,6 +232,9 @@ export function verDesdeArriba(si){
  desdeArriba=si
  for(const k in mats)if(k.startsWith('letreros_')&&mats[k].userData.cercanosFoto)mats[k].userData.actualizarFoto()
 }
+// Al quitar la pantalla de carga despiertan todos los letreros que esperaban. En computador pasan de a dos, hasta quedar en la GPU: juntos
+// abrían hasta 150 MB de imágenes en el mismo momento.
+const filaEntrada=turnos(2)
 // El nivel medio y el cercano comparten una descarga y un material por sector.
 // Mantener el dibujo anterior hasta tener lista la nueva resolución.
 function letreros({id},g,avisar,cerca){
@@ -251,32 +254,38 @@ function letreros({id},g,avisar,cerca){
   }
   // Una lámina completa son hasta 15 MB y subirla de una vez detenía el cuadro 70 ms: sube aparte, por franjas, y releva a la que
   // se está viendo cuando ya está entera.
-  function relevar(imagen,chica){
+  function relevar(imagen,chica,listo){
    const nueva=lamina(imagen)
    if(!scene.userData.subirImagen?.(nueva,bien=>{
-    enCamino=null
+    enCamino=null;listo?.()
     t.onUpdate?.();t.dispose()
     t=m.map=nueva;reducida=chica
     if(bien)soltar();else t.onUpdate=soltar
    }))return false
-   enCamino={nueva,chica}
+   enCamino={nueva,chica,listo}
    return true
   }
   function detener(){
    if(!enCamino)return
-   enCamino.nueva.dispose();enCamino.nueva.image.close();enCamino=null
+   enCamino.nueva.dispose();enCamino.nueva.image.close();enCamino.listo?.();enCamino=null
   }
   estado.detenerFoto=detener
-  async function pintar(){
+  async function pintar(enFila){
    const turno=++generacion
+   let listo
    // Mientras carga, sólo los avisos de las cuadras cercanas: los demás no se alcanzan a leer desde la entrada y pesan varios megas.
    if(!yaEntro()&&distancia.get(id)?.()>LEGIBLE){
     await alEntrar()
     if(turno!==generacion||mats[clave]!==m)return
+    enFila=true
    }
    // Y esos entran con la lámina del celular, que pesa la mitad. La completa la releva ya jugando.
    const previa=!telefono&&!yaEntro()&&typeof createImageBitmap==='function'
    try{
+    if(enFila===true&&!telefono){
+     listo=await filaEntrada()
+     if(turno!==generacion||mats[clave]!==m)return
+    }
     // En computador se piden varias a la vez: con mala red ninguna alcanzaba en 20 s, y repetir con el mismo plazo sería perder lo bajado.
     const plazo=telefono?undefined:Math.min(60000,20000*(fallas+1))
     const atlas=typeof createImageBitmap==='function'?await (previa?descargarAtlas(id,true,plazo):archivo??=descargarAtlas(id,undefined,plazo)):null
@@ -288,8 +297,8 @@ function letreros({id},g,avisar,cerca){
     const imagen=atlas?await decodificar(atlas.blob,tamano):await abrirImagen(laminaFoto(id))
     if(mats[clave]!==m||turno!==generacion){imagen.close?.();return}
     fallas=0
-    if(previa)alEntrar().then(()=>{if(mats[clave]===m&&turno===generacion)pintar()})
-    if(relevar(imagen,previa?null:chica))return
+    if(previa)alEntrar().then(()=>{if(mats[clave]===m&&turno===generacion)pintar(true)})
+    if(relevar(imagen,previa?null:chica,listo)){listo=null;return}
     // Three necesita almacenamiento nuevo al cambiar las dimensiones.
     if(t.image){t.onUpdate?.();t.dispose()}
     reducida=previa?null:chica
@@ -302,7 +311,7 @@ function letreros({id},g,avisar,cerca){
      // La señal va y viene: volver a intentar mientras la cuadra siga ahí.
      setTimeout(()=>{if(mats[clave]===m&&turno===generacion)pintar()},espera(fallas++))
     }
-   }
+   }finally{listo?.()}
   }
   estado.actualizarFoto=pintar
   estado.repintarFoto=()=>{
