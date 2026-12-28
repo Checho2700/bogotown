@@ -1,7 +1,8 @@
 // Universidades del norte (El Bosque con la clínica, San Buenaventura, La Salle Norte, Pedagógica en Valmaría, Uniagraria,
 // ECCI, Luis Amigó y Militar) y del occidente y el sur (universidadesOccidenteDatos.js). Edificios, canchas, pistas, plazoletas, parqueaderos, árboles, porterías y letreros.
 // El trazado sale de source/universidades/trazo.py y trazoOccidente.py; las rejas las dibuja cerramientos.js.
-import {borde,centro,desde,herramientas,horario,tocadas} from './nacional.js'
+import {borde,centro,desde,herramientas,horario} from './nacional.js'
+import {tocadas} from './celdasDeLote.js'
 import {cancha,explanada} from './predioPolicia.js'
 import {tools} from './parquesSalitre.js'
 import {cupo} from './cupos.js'

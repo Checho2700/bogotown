@@ -2,7 +2,8 @@
 // Las Esclavas, Calasanz y Villa Guadalupe. Calles 127 a 153: los de source/colegios/calle127.py. Suba: los de source/colegios/suba.py. Occidente y sur: los de source/colegios/occidenteSur.py. Chapinero y el centro:
 // los de chapinero.py, con sus fachadas en colegiosChapinero.js. Edificios, canchas, pistas, patios de rutas, árboles, porterías y letreros.
 // El trazado sale de source/colegios/trazo.py; las rejas las dibuja cerramientos.js.
-import {borde,centro,desde,entre,herramientas,horario,tocadas} from './nacional.js'
+import {borde,centro,desde,entre,herramientas,horario} from './nacional.js'
+import {tocadas} from './celdasDeLote.js'
 import {cancha,explanada} from './predioPolicia.js'
 import {tools} from './parquesSalitre.js'
 import {cupo} from './cupos.js'
