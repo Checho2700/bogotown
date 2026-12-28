@@ -160,7 +160,7 @@ const conjuntos=[
  [enCeldas('-2_21 -2_22 -2_23 -3_20 -3_21 -3_22 -3_23 -3_24 -3_27 -4_20 -4_21 -4_22 -4_23 -4_24 -4_26 -4_27 -5_20 -5_21 -5_22 -5_23 -5_24 -5_27 -6_19 -6_20 -6_21 -6_22 -6_23 -6_24 -7_22 -7_23 -7_24 -8_22'),()=>import('./campusNacional.js'),'dibujar'],
  // Parque El Tunal: senderos, canchas, pista, templete, coliseo y Centro de Felicidad (source/parqueTunal).
  [enCeldas('-9_55 -9_56 -9_57 -10_55 -10_56 -10_57 -10_58 -11_56 -11_57 -11_58 -11_59 -12_57 -12_58 -12_59 -13_57 -13_58'),()=>import('./parqueTunal.js'),'dibujar'],
- [enCeldas('-10_66 -12_59 -12_60 -12_61 -12_62 -12_63 -12_64 -12_65 -12_66 -12_67 -13_66 -13_67 -13_68 -13_69 -14_69 -14_70 -15_70 -16_70'),()=>import('./tunal.js'),'dibujar'],
+ [enCeldas('-10_66 -12_59 -12_60 -12_61 -12_62 -12_63 -12_64 -12_65 -12_66 -13_66 -13_67 -13_68 -13_69 -14_69 -14_70 -15_70 -16_70'),()=>import('./tunal.js'),'dibujar'],
  // Colegios distritales de El Tunal, El Carmen, San Benito y Tunjuelito (source/parqueTunal/colegios.mjs).
  [enCeldas('-13_56 -12_55 -11_54 -11_55 -10_53 -11_60 -10_60 -5_60'),()=>import('./tunjuelitoColegios.js'),'dibujar'],
  // Patios del Portal Tunal: buses parqueados y carpa del taller.
