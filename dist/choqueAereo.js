@@ -5,7 +5,7 @@
 import {techos} from './soltar.js'
 import {telefono} from './telefono.js'
 const LADO=2,MARGEN=16,N=(256+2*MARGEN)/LADO
-const BLANDOS=['follaje','ash','oak','trunk','briznas','grass','road','paint','paving','old','pavers','hilo']
+const BLANDOS=['follaje','ash','oak','trunk','briznas','grass','road','paint','paving','old','pavers','hilo','raya']
 export function* mapaAlturas(mallas,x0,z0,h=new Float32Array(N*N).fill(-1e9)){
  const poner=(i,j,y)=>{if(i>=0&&j>=0&&i<N&&j<N&&y>h[j*N+i])h[j*N+i]=y}
  const {floor,ceil,min,max,abs,hypot}=Math

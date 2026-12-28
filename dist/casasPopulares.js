@@ -262,6 +262,8 @@ export function* dibujar(b,t,n,d,altura,T,mats){
  }
  const vecino=(x,z,id)=>{for(const p of rejilla.get(floor(x/G)+'_'+floor(z/G))??[])if(p[0]!==id&&dentro(p[3],x,z))return p}
  const vestidos=vestirCelda(t.id,d[1],vecino);yield
+ // Un sitio hecho a mano que no llena su lote no tapa la medianera de al lado: ahí el muro baja hasta el suelo.
+ const noTapa=new Set(otros.flatMap(g=>[...g.mod.noTapa??[]]))
  const ventas=n===2?[]:null,lisa=barrioDe(t.id)?.mediaLisa
  // ¿Cae en una calzada de la cuadra? Los cercos de conjunto se miden desde el edificio y a veces daban en la vía.
  const enVia=(x,z)=>(d[0]??[]).some(([cm,,,r])=>{for(let i=1;i<r.length;i++){const [a,c]=r[i-1],u=r[i][0]-a,v=r[i][1]-c,t=max(0,min(1,((x-a)*u+(z-c)*v)/(u*u+v*v||1)));if(hypot(x-a-t*u,z-c-t*v)<cm*.01+.2)return true}return false})
@@ -269,7 +271,7 @@ export function* dibujar(b,t,n,d,altura,T,mats){
  const solidos=[]
  for(const p of d[1]){
   if(!f[p[0]]||ajeno(p[0]))continue
-  const q=vestidos.get(p[0]);casa(lote,lisa&&n===1?0:n,p,{...q,solidos,enVia,r:azarDe(q.semilla^0x2f6e2b1)},altura,T,vecino,ventas)
+  const q=vestidos.get(p[0]);casa(lote,lisa&&n===1?0:n,p,{...q,solidos,enVia,noTapa,r:azarDe(q.semilla^0x2f6e2b1)},altura,T,vecino,ventas)
   if(++k%4===0)yield
  }
  cercos.set(t.id,solidos)
@@ -328,7 +330,7 @@ function casa(b,n,[id,pisos0,,ring,frentes0],q,altura,T,vecino,ventas){
   const losa=(a,e,y,h,o,c,m='solid')=>{cara(m,c,a,e,y,y+h,o);if(n<2)return;const t=[P(a,y+h,o),P(a,y+h,0),P(e,y+h,0),P(e,y+h,o)],d=[P(a,y,0),P(a,y,o),P(e,y,o),P(e,y,0)],uv=[a,0,a,o,e,o,e,0];if(m==='solid'){b.face(m,t,c,L4);b.face(m,d,c,L4)}else{plano(m,t,c,uv);plano(m,d,c,uv)}}
   const suelo=hondo-piso-.4
   if(!esFrente(i)){
-   const w=vecino(x+u*L/2+v*.35,z+v*L/2-u*.35,id),y=w?min(techo,alero(w[1])-.4+caida(w[3])):suelo
+   const w=vecino(x+u*L/2+v*.35,z+v*L/2-u*.35,id),y=w&&!q.noTapa?.has(w[0])?min(techo,alero(w[1])-.4+caida(w[3])):suelo
    if(y<techo-.05)cara(muro[0],muro[1],0,L,y,techo+antepecho)
    // Costado de esquina que da a la calle: ventanas arriba y alguna abajo, no un muro ciego de media cuadra.
    // Con su propia semilla, para no mover el sorteo del resto de la casa.
@@ -347,7 +349,8 @@ function casa(b,n,[id,pisos0,,ring,frentes0],q,altura,T,vecino,ventas){
    if(n===2&&!w&&!abierto&&L>4.2&&!vecino(x+u*L/2+v*2.6,z+v*L/2-u*2.6,id)&&r()<(q.B.grafiti??.34)){const s=2+r()*(L-4);poner(pintas[floor(r()*pintas.length)],s,.45+min(.2,max(-1.5,altura(x+u*s,z+v*s)-piso)),.02,min(3.4,L-.6))}
    continue
   }
-  const vuelo=q.vuelo&&L>2?q.vuelo:0,y1=ANDEN+PISO1
+  // Donde la calle pasa pegada a la fachada, el segundo piso no sale: quedaba atravesado sobre los carros.
+  const sobreVia=f=>[.12,.5,.88].some(t=>q.enVia?.(x+u*L*t+v*f,z+v*L*t-u*f)),vuelo=!q.vuelo||L<=2||sobreVia(q.vuelo*.4)?0:sobreVia(q.vuelo)?q.vuelo*.4:q.vuelo,y1=ANDEN+PISO1
   // Los dos lados de una esquina se prolongan para cerrar el volado.
   const giro=j=>{const [a,c]=ring[(j+N)%N],[e,g]=ring[(j+1+N)%N];return (e-a)*v-(g-c)*u}
   const A=vuelo&&esFrente(i-1)&&giro(i-1)>.3?-vuelo:0,E=vuelo&&esFrente(i+1)&&giro(i+1)<-.3?L+vuelo:L
@@ -500,7 +503,7 @@ function costados({q,ring,frentes,techo,plano,col,vecino,id,H,caida,cotas:{ANDEN
  const N=ring.length,tope=techo+(q.techo==='terraza'?.24:q.alerito?0:.32)
  for(let i=0;i<N;i++){
   const [x,z]=ring[i],[X,Z]=ring[(i+1)%N],L=hypot(X-x,Z-z);if(L<2.5||frentes.includes(i))continue
-  const u=(X-x)/L,v=(Z-z)/L,en=s=>vecino(x+u*s+v*.35,z+v*s-u*.35,id),alto=w=>w?min(techo,ANDEN+PISO1+max(0,round(w[1])-1)*PISO-.4+caida(w[3])):-1.2,m=en(L/2);if(!m)continue
+  const u=(X-x)/L,v=(Z-z)/L,en=s=>vecino(x+u*s+v*.35,z+v*s-u*.35,id),alto=w=>w&&!q.noTapa?.has(w[0])?min(techo,ANDEN+PISO1+max(0,round(w[1])-1)*PISO-.4+caida(w[3])):-1.2,m=en(L/2);if(!m)continue
   const y0=alto(m),y1=y0>=techo-.05?tope:y0+.1,K=max(3,round(L/2)),h=[];for(let k=0;k<K;k++)h.push(alto(en((k+.5)*L/K)))
   for(let k=0;k<K;){
    let e=k;while(e<K&&h[e]===h[k])e++

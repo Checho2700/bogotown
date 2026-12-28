@@ -314,6 +314,8 @@ function juegos([x,z],g,c=['#d8453a','#e0b030','#3a78b8']){
   for(const s of [2.4,5])for(const d of [-1,1])k.rod(P(s,d),P(s,0),y(s,d),y(s,0)+2.3,.05,c[0]);k.rod(P(2.4,0),P(5,0),y(2.4,0)+2.3,y(5,0)+2.3,.05,c[0]);for(const s of [3.2,4.2]){for(const d of [-.18,.18])k.rod(P(s+d,0),P(s+d,0),y(s,0)+.5,y(s,0)+2.28,.014,'#6d7275');k.b.box('solid','#2f3436',...[P(s,0)].flatMap(([u,v])=>[u,.68,v]),.42,.05,.2,g)}
  })
  const p=mover([x,z],g,-3);choca(...p,1.8,2.2,g)
+ // El rodadero hasta donde baja de la rodilla, y las dos patas del columpio: entre ellas se pasa.
+ choca(...mover([x,z],g,-.85),2.6,.94,g);for(const s of [2.4,5])choca(...mover([x,z],g,s),.14,2.1,g)
 }
 // Polideportivo La Estancia: mallas verdes, patinódromo, kiosco redondo y juegos.
 {

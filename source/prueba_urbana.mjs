@@ -24,8 +24,8 @@ for(let i=-70;i<=40;i++)for(let j=-70;j<=110;j++){
 // 2 de la ladera de Chapinero (delicias/celda.mjs), 22 de Monserrate (monserrate/celdas.mjs), 4 de Guadalupe (guadalupe/celdas.mjs),
 // 30 de la vía a La Calera (laCalera/celdas.py), 4 de Jardines de Paz (norteOriental/celda.mjs), 8 de Guaymaral (guaymaralZona/celdas.py),
 // 13 de Parques de Bogotá (bosaOccidente/celdas.py), 1 de Ciudad Bolívar (ciudadBolivar/celda.mjs)
-// y 3 junto a la Calle 194 (guaymaralNorte/huecos.py).
-assert.equal(nuevas,6245)
+// 3 junto a la Calle 194 (guaymaralNorte/huecos.py) y 4 de los cerros de Usme (usmeSur/celdasCerros.mjs).
+assert.equal(nuevas,6249)
 const [vias,zonas,barrios]=await datos('urbana/atlas')
 assert.ok(vias.length>81000&&zonas.length>15000&&barrios.length>850)
 for(const [nombre,,x,z] of barrios)assert.ok(interiorMapa(x,z,9),nombre)

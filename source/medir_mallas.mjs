@@ -75,6 +75,7 @@ async function preparar(){
  const render=`
  import * as T from './three.module.min.js'
  import {reflejar} from './metal.js'
+import {materialRaya} from './rayas.js'
  ${original.includes('./brillo.js')?"import {brillo,darBrillo,corregirAlbedo,hojaClara,destelloGLSL} from './brillo.js'":''}
  export {T}
  export const scene=new T.Scene(),mobile=false,renderer={shadowMap:{}}

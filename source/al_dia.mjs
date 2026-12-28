@@ -23,7 +23,7 @@ const centro=()=>carpeta('dist/ciudad',CELDA),norte=()=>carpeta('dist/ciudad/nor
 const celdas=()=>[...centro(),...norte(),...urbanas()]
 const GEO='shapely,numpy,scipy',py=(...a)=>['uv','run','-q','--with',GEO,'python',...a]
 // Quienes dibujan torres y edificios con volumen propio.
-const MODELOS=['edificios','torres','autoNorte','autoSur','autoCentro','noroccidente','clinicaCountry','obraQuince','frentes85','andino','unilago','santafe','hacienda','bonnaventto'].map(n=>'dist/'+n+'.js')
+const MODELOS=['edificios','torres','autoNorte','autoSur','autoCentro','noroccidente','clinicaCountry','obraQuince','frentes85','andino','unilago','santafe','hacienda','bonnaventto','alrededorPortal','campinBarrio','fontibonSitios'].map(n=>'dist/'+n+'.js')
 // El orden importa: cada paso puede leer lo que dejó el anterior.
 const PASOS=[
  {id:'pasto',que:'Pasto y tierra pintados',corre:[['node','source/vacios/pintar.mjs']],

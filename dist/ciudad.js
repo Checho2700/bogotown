@@ -82,6 +82,8 @@ function abrir(d,id){
   if(zonaTM)Object.assign(d[0],{zonaTM,bajoTablero})
  }
  d[4]=bordillosEnSuperficie(d[4],id,d[8])
+ // Con la red y no con la lista: varios módulos rehacen los bordillos de su cuadra.
+ if(d[4].retirados)d[0].retirados=d[4].retirados
  for(const via of d[0]){
   metros(via[3])
   if(via[2]==='Calle 90'&&via[0]===518&&via[3].every(([x,z])=>Math.abs(x)<=128&&Math.abs(z-289)<1))via[0]=368
@@ -131,6 +133,7 @@ function abrir(d,id){
    }
  }
  for(const p of d[4])metros(p)
+ for(const p of d[0].retirados??[])metros(p)
  for(let i=6;i<=7;i++)for(const p of d[i]||[]){p[0]/=10;p[1]/=10;p[2]/=1000;p[3]/=i===6?10:100}
  for(const p of d[5]){p[1]/=10;p[2]/=10}
  despejarTM(id,d)
@@ -543,15 +546,17 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
     }
    }
    const cruce=calle&&abs(u*(B[2]-A[2])-v*(B[0]-A[0]))>.58*hypot(B[0]-A[0],B[2]-A[2])
-   const marca=calle?.014:.023
+   // Sobre la vía de losas del barrio, que va 6 o 13 mm más alta que el asfalto (barrio.cota), la ciclorruta sube a
+   // 17: cuatro por encima de la losa y todavía debajo de las cebras. A un milímetro parpadeaba.
+   const sobre=calle&&barrio?.calzada?.017:.007,marca=calle?sobre+.005:.023
    const pieza=q=>{
     for(const m of r.marcas)if(min(q[0][0],q[1][0],q[2][0])<=m.s+.95&&max(q[0][0],q[1][0],q[2][0])>=m.s-.95){
-     m.capas.push([q[0],q[1],q[2],calle?.016:.025])
+     m.capas.push([q[0],q[1],q[2],calle?sobre+.007:.025])
     }
     q=recorte(recorte(q,1,-a,0),-1,-d,l)
     q=recorte(recorte(q,0,1,1.18),0,-1,1.18)
     if(q.length<3)return
-    if(calle)emitir(q,'road',asfaltoCiclo,.007,6.3)
+    if(calle)emitir(q,'road',asfaltoCiclo,sobre,6.3)
     else emitir(q,'old',concretoCiclo,.016,3.2)
     if(nivel<2)return
     if(calle)for(const signo of [-1,1])emitir(recorte(q,0,signo,cruce?-1.07:-1.111),'paint',0xc9c5b5,marca,1)
@@ -598,7 +603,9 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
    fase+=l
   })
  }
- function* poligono(r,m,c,h,rep){
+ // `orilla`: tono del prado de alrededor. El borde del polígono nace en él y llega al suyo en catorce metros: sin eso, dos verdes
+ // se tocaban en línea recta. Va en el color de los vértices, no pide otra textura.
+ function* poligono(r,m,c,h,rep,orilla=null){
   // Los puntos de trabajo guardan el índice de dibujo. Las copias de
   // las esquinas originales no modifican las zonas usadas en colisiones.
   // Las dos caras de una arista deben seguir la misma pendiente. En
@@ -606,6 +613,16 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
   const corredor=j===2&&i>=-2&&i<=2&&r.some(([x,z])=>z>=425&&z<=525&&x>=-525)
   const unir=(fina||corredor)&&nivel===2&&m==='grass',medios=unir?new Map():null,caras=[]
   const puntos=r.map(([x,z],i)=>[x,z,undefined,i])
+  const lados=orilla
+  const tenir=(p,q)=>{
+   let m=196,t
+   for(const [a,b1,tono] of lados){
+    const u=b1[0]-a[0],v=b1[1]-a[1],k=min(1,max(0,((p[0]-a[0])*u+(p[1]-a[1])*v)/(u*u+v*v||1))),d=(p[0]-a[0]-k*u)**2+(p[1]-a[1]-k*v)**2
+    if(d<m){m=d;t=tono}
+   }
+   if(!t)return
+   const i=3*q,k=Math.sqrt(m)/14;lote.c[i]=t.r+(color.r-t.r)*k;lote.c[i+1]=t.g+(color.g-t.g)*k;lote.c[i+2]=t.b+(color.b-t.b)*k
+  }
   let siguiente=r.length,turno=1
   const llave=(a,b)=>a[3]<b[3]?a[3]*2097152+b[3]:b[3]*2097152+a[3]
   let lote,color
@@ -614,6 +631,7 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
    const i=lote.pos.length/3
    lote.pos.push(p[0],h,p[1]);lote.n.push(0,1,0)
    lote.c.push(color.r,color.g,color.b);if(lote.u)lote.u.push(p[0]/rep,p[1]/rep+corrido)
+   if(lados)tenir(p,i)
    return p[2]=i
   }
   const l=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2
@@ -667,6 +685,7 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
      color=new T.Color(c)
      const i=lote.pos.length/3
      a[2]=i-3;b1[2]=i-2;d[2]=i-1
+     if(lados)for(const p of [a,b1,d])tenir(p,p[2])
     }
    }else lote.i.push(vertice(a),vertice(b1),vertice(d))
   }
@@ -717,6 +736,38 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
    yield
   }
  }
+ // Lados en los que un prado se junta con lo de alrededor, [desde, hasta, tono]: el del piso base, o el punto medio con el prado
+ // de otro verde que tenga pegado. Los que corta el borde de la cuadra siguen en la vecina y no cuentan. Se juntan los de todos
+ // los prados de la cuadra, porque a veces vienen dos encimados y el de arriba tapaba el borde del otro.
+ let prados1,sueltos
+ const verdeDe=(t,malla)=>malla==='ladera'?0x54754f:t===2?0x68966c:0x99d49d
+ function reunir(){
+  sueltos=[]
+  prados1=zonas.filter(([t,q,malla])=>t<=2&&t>0&&q.length>2&&malla!=='mapa'&&malla!=='patio'&&!(verde&&t===2&&malla!=='ladera')).map(([t,q,malla])=>{let a=Infinity,c=Infinity,b=-Infinity,d=-Infinity;for(const [x,z] of q){a=min(a,x);b=max(b,x);c=min(c,z);d=max(d,z)}return {q,a,b,c,d,tono:verdeDe(t,malla)}})
+  const base=new T.Color(red.tonoPasto??0x719177)
+  for(const {q:r,tono} of prados1){
+   const giro=r.reduce((s,[x,z],i)=>{const [u,v]=r[(i+1)%r.length];return s+x*v-u*z},0)>0?1:-1,propio=new T.Color(tono)
+   r.forEach(([x,z],i)=>{
+    const [u,v]=r[(i+1)%r.length],l=hypot(u-x,v-z)
+    if(l<.05||[X,X+256].some(e=>abs(x-e)<.2&&abs(u-e)<.2)||[Z,Z+256].some(e=>abs(z-e)<.2&&abs(v-e)<.2))return
+    const px=(x+u)/2+(v-z)/l*giro*.7,pz=(z+v)/2-(u-x)/l*giro*.7
+    const otro=prados1.find(({q,a,b,c,d})=>{
+     if(q===r||px<a||px>b||pz<c||pz>d)return false
+     let s=false;for(let e=0,f=q.length-1;e<q.length;f=e++)if((q[e][1]>pz)!==(q[f][1]>pz)&&px<(q[f][0]-q[e][0])*(pz-q[e][1])/(q[f][1]-q[e][1])+q[e][0])s=!s
+     return s
+    })
+    if(otro?.tono!==tono)sueltos.push([r[i],r[(i+1)%r.length],otro?propio.clone().lerp(new T.Color(otro.tono),.5):base,tono])
+   })
+  }
+ }
+ const orillas=(r,c)=>{
+  if(!nivel||!(alta||verde||red.tonoPasto!==undefined))return null
+  if(!prados1)reunir()
+  let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity
+  for(const [x,z] of r){x0=min(x0,x);x1=max(x1,x);z0=min(z0,z);z1=max(z1,z)}
+  const l=sueltos.filter(([a,b,,t])=>t===c&&max(a[0],b[0])>x0-14&&min(a[0],b[0])<x1+14&&max(a[1],b[1])>z0-14&&min(a[1],b[1])<z1+14)
+  return l.length?l:null
+ }
  let piezas=0
  for(let [t,r,malla,desde] of zonas){
   // Retazos pequeños junto a una avenida: salen desde ese nivel de detalle (cali.js).
@@ -748,7 +799,9 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
    const m=t<=2?'grass':t===5?'pavers':'solid',c=sotobosque?0x54754f:[0,0x99d49d,0x68966c,0x56777f,,0xc4bdb4][t]
    // El prado de un predio va más abajo que su bosque y sus pisos para no asomar en la ladera.
    // Pasto y bosque suelen venir uno sobre otro: con 3 mm entre los dos se atravesaban.
-   yield* poligono(r,m,c,malla==='prado'?.122:[0,.141,.160,.147,.162,.164][t],t===5?5:6.3)
+   yield* poligono(r,m,c,malla==='prado'?.122:[0,.141,.160,.147,.162,.164][t],t===5?5:6.3,
+    // En ladera y en campo abierto lo de alrededor también es prado; en la ciudad plana lo de al lado es andén.
+    m==='grass'?orillas(r,c):null)
   }else{
    if(t===7){
     if(!cicloPropio?.ciclorutaOriginal(r))yield* cicloruta(r)
@@ -800,11 +853,13 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
    const cruce=obra94&&nivel===2&&x> -325&&x< -188&&z> -390&&z< -280
    const n=ceil(l/(cruce?1.6:alta?(nivel===2?1.75:3):nivel?5:9)),paso=l/n
    const filas=ceil(2*w/(cruce?1.5:alta?(nivel===2?1.9:3.6):5.7))
-   const propio=pisoVia?.(nombre,x+u*l*.5,z+v*l*.5),calzada=propio?reticula(propio[0],propio[1],.2,propio[2],n+1,filas+1):reticula('road',propia||0xbcbcbf,.185,6.3,n+1,filas+1,carpeta(x+u*l*.5,z+v*l*.5))
+   const propio=pisoVia?.(nombre,x+u*l*.5,z+v*l*.5)
    const pausa=max(1,floor((ciclos.length?32:96)/filas))
    let adoquin
    // asfalto: suelo que ya cubre un módulo. Ni pasto debajo, que asoma en el borde, ni vía de losas.
    const pisoLocal=centro||propio||propia||recien?.(x+u*l*.5,z+v*l*.5)||red.asfalto?.(x+u*l*.5,z+v*l*.5)?null:barrio?.calzada(nombre,clase) // una vía recién hecha no lleva el piso del barrio
+   // Debajo de las losas el asfalto va 8 mm más hondo: cada calle corta la ladera a su manera y en las esquinas asomaba.
+   const calzada=propio?reticula(propio[0],propio[1],.2,propio[2],n+1,filas+1):reticula('road',propia||0xbcbcbf,pisoLocal?.177:.185,6.3,n+1,filas+1,carpeta(x+u*l*.5,z+v*l*.5))
    if(pisoLocal){
     // Cortar donde la calle entra en otra más ancha: allí manda el pavimento de la avenida.
     const tapada=s=>{const X=x+s*u,Z=z+s*v;for(const [W,c,,q] of vias)if(c>clase||c===clase&&W>ancho)for(let h=1;h<q.length;h++){
@@ -910,7 +965,7 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
   trabajoAnden=0;return true
  }
  // Donde la calle termina contra un camino peatonal el andén baja hasta el piso en vez de cerrarla de lado a lado.
- const remates=rematesPeatonales(vias,zonas,X,Z),alFrente=enfrentados(bordes)
+ const remates=rematesPeatonales(vias,zonas,X,Z),alFrente=enfrentados(bordes,red.retirados)
  anotarRemates(i+'_'+j,remates)
  for(const r of bordes)yield* tramo(r,function*(l,P,banda,x,z,u,v,k){
   // El giro termina cerca de la esquina. Las juntas de vados y losas

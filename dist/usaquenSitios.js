@@ -175,6 +175,8 @@ const base=registro(sitios)
 export const corregidos={vivienda,bajar}
 export const celdasSitios='5_-15 -1_-10 0_-10 1_-10 1_-14 -6_-12 3_-13 3_-14 0_-8 1_-8 2_-11 2_-7 3_-6 3_-9 4_-6 -2_-12 5_-13 5_-14 -1_-14 -2_-14 -3_-13 -6_-13 1_-15 2_-12 4_-12 4_-16 5_-12 6_-12 6_-13 7_-12 7_-13 -5_-13 12_-5 14_-5 15_-3 16_-4'.split(' ')
 export const {sustituye,murosInstitucionales}=base
+// San Norberto ocupa medio lote: las casas de atrás muestran su culata completa.
+export const noTapa=[897802579]
 // El relieve vecino sólo hace falta donde hay algo que posar; en el borde del mapa faltan páginas.
 export const prepararCelda=id=>Promise.all([motor(),base.celdasHitos.includes(id)&&base.prepararCelda(id)])
 const pabellon=new Map(pabellones.map(([id,,r])=>[id,r]))

@@ -17,6 +17,7 @@ import {marcarActores} from './reconstruir.js'
 import {trazoReducido} from './trazoReducido.js'
 import {prepararLuz,atenuarRebote} from './iluminacion.js'
 import {resolucion,reduccionInicial} from './escala.js'
+import {materialRaya} from './rayas.js'
 import {vegetacion} from './vegetacion.js'
 import {variarSuelos} from './suelos.js'
 import {muros,murosGLSL,camposMuro,conPatina} from './patina.js'
@@ -387,6 +388,7 @@ export async function setup(){
  // Copia de `solid`: comparte su programa.
  const {onBeforeCompile,customProgramCacheKey}=mats.solid
  mats.hilo=Object.assign(mats.solid.clone(),{onBeforeCompile,customProgramCacheKey,userData:{...mats.solid.userData,sinSombra:true,sinReflejo:true}})
+ mats.raya=materialRaya(T,mats.solid)
  addMat('steel',null,{side:T.DoubleSide,envMap:mats.env,combine:T.MixOperation,reflectivity:.28,specular:0x7f7f7f,shininess:58})
  // Postes y piezas delgadas: trazan a resolución completa (ver cars.js).
  reflejar(mats.steel,mats.sonda,false,'postes')
@@ -617,7 +619,7 @@ function dibujarCuadro(medirFase,detalle,avioneta){
 // Indexed, spatially chunked geometry with shared materials
 export class Batch{
  // Desde el aire no miden ni un píxel a más de 450 m, y cada uno es otra llamada de dibujo (encuadre.js).
- static menudos=new Set(['paint','senalSitp','senalVia','escaparates','difusorVirrey','warm','vidrioSitp'])
+ static menudos=new Set(['paint','raya','senalSitp','senalVia','escaparates','difusorVirrey','warm','vidrioSitp'])
  // Materiales sin mapa ni lectura de UV: no se guarda ni se sube el atributo uv (8 bytes menos por vértice).
  static sinUV=new Set(['solid','paint','steel','warm','hilo','difusorVirrey'])
  // El vidrio saca de vColor.r la semilla de cada cuarto (81.3*room): redondear a 16 bits apaga o corre ventanas.
@@ -882,6 +884,7 @@ export class Batch{
   }
   o.i.push(a,a+1,a+2);if(p.length===4)o.i.push(a,a+2,a+3)
  }
+ raya(p,c,uv){this.face('raya',p,c,uv)}
  box(m,c,x,y,z,w,h,d,angle=0){
   this.apoyoSalto?.(m,x,y,z,w,h,d,angle)
   let u=Math.cos(angle),v=Math.sin(angle)
@@ -943,7 +946,7 @@ export class Batch{
  *terminar(){
   let usados=0
   for(const o of Object.values(this.chunks)){
-   const mat=(this.materiales??mats)[o.m]
+   const mat=(this.materiales??mats)[o.m]??(o.m==='raya'?mats.raya??mats.solid:null)
    if(!mat)throw Error(o.m)
    const dejaNormal=!this.compactar||o.m==='baldosaT'||Batch.suelosNormales.has(o.m)||!!mat.userData?.normalesSuelo
    // Los suelos no: sus normales se vuelven a calcular por vértice sobre el relieve.
@@ -1014,7 +1017,7 @@ export class Batch{
    // También los avisos propios de cada calle: un material para dos o tres rectángulos.
    mesh.userData.menudo=Batch.menudos.has(o.m)||!!this.materiales&&Object.hasOwn(this.materiales,o.m)&&(g.index?.count??Infinity)<=72
    mesh.receiveShadow=true
-   mesh.castShadow=this.split&&!['road','paint','paving','old','pavers','grass','hilo'].includes(o.m)
+   mesh.castShadow=this.split&&!['road','paint','paving','old','pavers','grass','hilo','raya'].includes(o.m)
    if(o.m==='grass')mats.grass.vegetacion?.registrar(mesh,this.g,o.macizos,o.inicioRaices)
    this.g.add(mesh)
    Batch.grupoDe.set(mesh,this.g)

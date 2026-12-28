@@ -95,6 +95,9 @@ function macolla(k,x,z,a,ancho,alto){
 }
 // Alturas por nivel: de lejos la malla del suelo es más gruesa y las capas van más separadas.
 const ALTO=[{lecho:.42,agua:.5,isla:.62,flota:.6,piso:.3},{lecho:.27,agua:.33,isla:.4,flota:.38,piso:.24},{lecho:.19,agua:.22,isla:.255,flota:.24,piso:.18}]
+// El juncal nace en el tono del pasto de base, igual que los prados de al lado (ciudad.js), y cambia hacia adentro: con un solo tono
+// el lindero se leía como una regla.
+const BASE=0x719177
 const tonoJuncal=(x,z)=>{const o=onda(x*.6,z*.6),c=mezcla(JUNCAL,OLIVA,min(1,max(0,onda(x*1.4,z*1.4)*.95-.18)));return o>.78?mezcla(c,ROJIZO,min(1,(o-.78)*5)):c}
 function* espejo(k,q,paso){
  const h=ALTO[k.n];yield* tender(k,q,paso,h.lecho,'solid',0x1f2b25)
@@ -134,7 +137,7 @@ function ave(k,x,z){
 function* lago(k,l,id){
  const n=k.n,h=ALTO[n],paso=[60,30,18][n]
  if(!enCelda(l.contorno,id))return
- for(const p of l.interior){const q=enCelda(p,id);if(q)yield* tender(k,q,[52,26,17][n],h.piso,'grass',tonoJuncal)}
+ for(const p of l.interior){const q=enCelda(p,id);if(q)yield* tender(k,q,[52,26,13][n],h.piso,'grass',(x,z)=>mezcla(BASE,tonoJuncal(x,z),min(1,aBorde(x,z,l.contorno)/(9+22*onda(x*1.7,z*1.7)))))}
  for(const e of l.espejos){const q=enCelda(e.p,id);if(!q)continue;k.fondo=e.f;yield* espejo(k,q,paso)
   // Manchas sueltas de buchón y aves en el agua baja.
   if(n){const [a,b,c,d]=cajaDe(q);let aves=0;for(let r=0;r<16;r++){const x=a+(b-a)*azar(a,c,r),z=c+(d-c)*azar(c,a,r+.5),R=1.1+3*azar(x,z)**2;if(mojado(x,z)!==2||aBorde(x,z,e.p)<R+.8)continue
