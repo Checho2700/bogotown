@@ -7,8 +7,10 @@
 //    vuelve a comparar los del programa con los de su VAO. Aquí la lista queda guardada con los atributos (`__ficha`): repasar es
 //    comparar versiones, y si el VAO ya se comprobó con esa misma ficha no hay nada que comparar. La ficha se bota al poner o
 //    quitar un atributo, y todas valen de nuevo sólo tras una vuelta completa si se borró algún búfer (`epoca`).
-// 2. Datos por propiedad. Three guarda lo suyo de cada material, textura y atributo en un WeakMap y lo busca varias veces por
-//    dibujo. Leer una propiedad del mismo objeto cuesta la quinta parte. `de` dice de quién es: un Object.create no la hereda.
+// 2. Atributos. Three guarda el búfer de cada uno en un WeakMap y lo busca varias veces por dibujo. Leer una propiedad del mismo
+//    objeto cuesta la quinta parte. `de` dice de quién es: un Object.create no la hereda. Sólo los atributos: lo de materiales,
+//    texturas y destinos sigue en el WeakMap de Three. Tras perder y recuperar los gráficos el renderizador viejo sigue escuchando
+//    cuándo se sueltan y pregunta por lo suyo; con una sola ficha por objeto borraba la del nuevo, y no se soltaba nada.
 // 3. Uniforms. La última matriz enviada se guarda como la recibe la tarjeta, en decimales de 32 bits: comparar y copiar es una sola
 //    vuelta y sale en la mitad. (En un arreglo corriente que nace vacío, esa misma vuelta tarda el doble que la de Three.) Los
 //    arreglos se comparan antes de enviarlos, como Three ya hace con los sueltos: la matriz del sol iba unas 57 veces por cuadro
@@ -52,9 +54,6 @@ export const cambios=[
  ['g=function(e,t,n,r){const i=a.attributes,o=t.attributes;let s=0;','g=function(e,t,n,r){const i=a.attributes,o=t.attributes,c=o.__ficha;if(void 0!==c&&null!==c&&a.ficha===c&&a.index===r&&!0!==e.isInstancedMesh)return!1;a.ficha=void 0===c||!0===e.isInstancedMesh?null:c;let s=0;'],
  ['releaseStatesOfGeometry:function(e){if(void 0===r[e.id])return;','releaseStatesOfGeometry:function(e){if(e.__vao=null,void 0===r[e.id])return;'],
  ['for(const e in i)l(i[e].object),delete i[e];delete n[e.id]}},initAttributes','for(const e in i)l(i[e].object),i[e].dueno=null,delete i[e];delete n[e.id]}},initAttributes'],
- // --- 2: materiales, texturas, fuentes y destinos
- ['function Vi(){let e=new WeakMap;return{has:function(t){return e.has(t)},get:function(t){let n=e.get(t);return void 0===n&&(n={},e.set(t,n)),n},remove:function(t){e.delete(t)},update:function(t,n,r){e.get(t)[n]=r},dispose:function(){e=new WeakMap}}}',
-  'function Vi(){let e={};return{has:function(t){const n=t.__propio;return void 0!==n&&null!==n&&n.__reg===e&&n.__de===t},get:function(t){let n=t.__propio;return void 0!==n&&null!==n&&n.__reg===e&&n.__de===t||(n={__reg:e,__de:t},t.__propio=n),n},remove:function(t){const n=t.__propio;n&&(n.__de=null),t.__propio=null},update:function(t,n,r){this.get(t)[n]=r},dispose:function(){e={}}}}'],
  // --- 3: uniforms
  ['function Mr(e,t,n){',vectores('__igual2',['x','y'])+vectores('__igual3',['x','y','z'])+vectores('__igual4',['x','y','z','w'])+
   'function __igualM(e,t){const n=e.size,r=16*n;let i=e.cache,a=!0;i.length!==r&&(i=e.cache=new Float32Array(r).fill(NaN));for(let e=0,r=0;e<n;e++){const n=t[e].elements;for(let e=0;e<16;e++,r++){const t=Math.fround(n[e]);i[r]!==t&&(i[r]=t,a=!1)}}return a}'+

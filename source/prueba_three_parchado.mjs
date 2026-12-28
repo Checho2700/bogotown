@@ -111,6 +111,22 @@ for(const [semilla,unidades] of [[3,96],[11,48],[29,32],[7,28]]){
  const [a,b]=[de,nuestro].map(T=>jugar(T,5,140,{perder:false}));assert.deepEqual(b.salida,a.salida)
  for(const k of ['createBuffer','deleteBuffer','createTexture','deleteTexture','createVertexArray','deleteVertexArray','createProgram','deleteProgram','texStorage2D','bufferData','bufferSubData','texSubImage2D'])assert.equal(b.cuenta[k],a.cuenta[k],k)
 }
+// Tras perder y recuperar los gráficos, el renderizador de antes sigue oyendo cuándo se suelta cada cosa. Lo del nuevo se borra igual
+// que en el paquete, y una textura que cambia de tamaño estrena memoria: con la vieja, más chica, la imagen no cabe.
+{
+ const tras=T=>{
+  const t=tarjeta(),r=new T.WebGLRenderer({canvas:t.lienzo,context:t.gl}),s=new T.Scene(),c=new T.PerspectiveCamera(),foto=n=>({data:new Uint8Array(n*n*4),width:n,height:n}),mapa=new T.DataTexture(foto(4).data,4,4),destino=new T.WebGLRenderTarget(8,8,{samples:2})
+  const m=new T.Mesh(new T.BoxGeometry(),new T.MeshBasicMaterial({map:mapa})),borrados=[],reservas=[];r.debug.checkShaderErrors=false;s.add(m);m.position.z=-5;mapa.needsUpdate=true
+  const pintar=()=>{r.setRenderTarget(destino);r.render(s,c);r.setRenderTarget(null);r.render(s,c)}
+  pintar();t.perder();t.volver();pintar()
+  const nuevo=t.gl.createBuffer().gen;for(const k of ['Texture','Buffer','VertexArray']){const de=t.gl['delete'+k];t.gl['delete'+k]=o=>{if(o?.gen===nuevo)borrados.push(k);return de(o)}}
+  const guardar=t.gl.texStorage2D;t.gl.texStorage2D=(...a)=>{reservas.push(a.slice(3));return guardar(...a)}
+  mapa.dispose();mapa.image=foto(9);mapa.needsUpdate=true;r.render(s,c);assert.deepEqual(borrados,['Texture'],'la textura chica se borra');assert.deepEqual(reservas,[[9,9]],'la grande reserva lo suyo')
+  destino.dispose();mapa.dispose();m.geometry.dispose();m.material.dispose()
+  return {borrados:borrados.sort(),reservas,memoria:{...r.info.memory}}
+ }
+ const a=tras(de);assert.ok(a.borrados.length>5);assert.deepEqual(tras(nuestro),a)
+}
 // Una malla con `tramosVista` (encuadre.js) dibuja sólo esos pedazos de su índice, en una llamada; sin él, entera.
 {
  const T=nuestro,t=tarjeta(),r=new T.WebGLRenderer({canvas:t.lienzo,context:t.gl}),s=new T.Scene(),c=new T.PerspectiveCamera(),m=new T.Mesh(new T.BoxGeometry(),new T.MeshBasicMaterial());r.debug.checkShaderErrors=false;s.add(m);m.position.z=-5
