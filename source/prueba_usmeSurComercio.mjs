@@ -31,7 +31,7 @@ try{
    for(const _ of casas.dibujar(b,{id},n,{1:d[1],0:d[0],3:[]},()=>0,T,{carpinteria:{},'carpinteria-vitrinas':{},pielPopular:{}}));
   }
   vitrinas+=visto.size
-  for(const p of d[1]){const q={B:{},comercio:1,r:Math.random};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle)continue;casasN++;assert.equal(q.B.locales[0][0],C.oficiosComercio[q.oficio][0],'la vitrina no va con el oficio');fila.push([q.calle+q.puesto[1],q.puesto[0],q.oficio]);const o=cuenta[q.calle]??={};o[q.oficio]=(o[q.oficio]??0)+1}
+  for(const p of d[1]){const q={B:{},comercio:1,r:Math.random};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle_usmesur)continue;casasN++;assert.equal(q.B.locales[0][0],C.oficiosComercio[q.oficio_usmesur][0],'la vitrina no va con el oficio');fila.push([q.calle_usmesur+q.puesto_usmesur[1],q.puesto_usmesur[0],q.oficio_usmesur]);const o=cuenta[q.calle_usmesur]??={};o[q.oficio_usmesur]=(o[q.oficio_usmesur]??0)+1}
   assert.ok(caras[1].length<caras[0].length*.6,'la versión de lejos de '+id+' pesa casi lo mismo')
  }
  assert.ok(vitrinas>celdas.size*2,'casi no salen vitrinas: '+vitrinas)
@@ -40,7 +40,7 @@ try{
  // El tablero, probado solo: base sobre 1,9 m con lona y a poco más de un metro de la pared.
  for(const id of [7,8,9,10,11,12]){
   const visto=[],P=(s,y,o=0)=>[s,y,o]
-  C.frenteComercio({q:{calle:'k6e',puesto:[20,0],oficio:'moda',turno:4,comercio:1,tipo:'panete',toldo:'#a8483e'},n:2,L:6,vuelo:.5,principal:true,pisos:3,x:C.ejesComercio.k6e[0][0][0],z:C.ejesComercio.k6e[0][0][1],u:0,v:0,id,poner(){},lejos:.02,andenEn:()=>0,altura:()=>0,piso:0,col:c=>new T.Color(c),b:{face:(m,p)=>visto.push(...p)},P,cara:(m,c,a,e,l,h,o=0)=>visto.push(P(a,l,o),P(e,h,o))})
+  C.frenteComercio({q:{calle_usmesur:'k6e',puesto_usmesur:[20,0],oficio_usmesur:'moda',turno_usmesur:4,comercio:1,tipo:'panete',toldo:'#a8483e'},n:2,L:6,vuelo:.5,principal:true,pisos:3,x:C.ejesComercio.k6e[0][0][0],z:C.ejesComercio.k6e[0][0][1],u:0,v:0,id,poner(){},lejos:.02,andenEn:()=>0,altura:()=>0,piso:0,col:c=>new T.Color(c),b:{face:(m,p)=>visto.push(...p)},P,cara:(m,c,a,e,l,h,o=0)=>visto.push(P(a,l,o),P(e,h,o))})
   assert.ok(visto.length>15&&visto.every(([s,y,o])=>s>-.01&&s<6.01&&y>1.9&&y<5.6&&o<1.6),'tablero fuera de su sitio '+visto.length+' '+visto.filter(([s,y,o])=>!(s>-.01&&s<6.01&&y>1.9&&y<5.6&&o<1.6)).slice(0,3).map(p=>p.map(v=>v.toFixed(2))).join(' | '))
  }
  if(process.env.VER)console.log(cuenta)
