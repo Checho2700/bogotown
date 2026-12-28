@@ -3,7 +3,8 @@
 // cubiertas a dos aguas y el club. Fichas en source/colinaCentro/fichas.py, que `source/colina/datos.py colinaCentro`
 // convierte en colinaCentroDatos.js.
 import {torres,cierres,porterias,asfaltos,adoquines,parques,prados,cupos,arboles} from './colinaCentroDatos.js'
-import {tipos,estilosCierre,torre,cerca,porteria,juegos,alturaPiso,prepararCelda,chocarCierre} from './colina.js'
+import {tipos,estilosCierre,torre,cerca,porteria,juegos,alturaPiso,prepararCelda} from './colina.js'
+import {chocarCierre} from './colinaChoque.js'
 import {materialesFamilia,hayLamina} from './casasPopulares.js'
 import {pieles} from './casasPieles.js'
 import {cupo} from './cupos.js'
