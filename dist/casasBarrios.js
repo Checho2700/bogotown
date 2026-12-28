@@ -25,6 +25,7 @@ import {conComercio as conComercio_portal802} from './calle80Comercio.js'
 import {conComercio as conComercio_suba1} from './subaCalles.js'
 import {conComercio as conComercio_suba2} from './subaOrienteComercio.js'
 import {conVivienda} from './subaOrienteVivienda.js'
+import {conComercio as conComercio_sancristobal} from './sanCristobalComercio.js'
 export const barrios={bosa:{...popular,vestir:vestirComercio,frente:frenteComercio,andenFijo:andenComercio},porvenir,...plana,...ladera,...obrero,...media,...antiguas,...conjuntos,...norte,...occidente}
 // La Estancia, Perdomo, Olarte, Bosa La Estación y Santa Viviana suman sus calles comerciales (bosaOrienteComercio.js).
 for(const k of ['bosa','laderaSur','ladera'])barrios[k]=comercialOriente(barrios[k])
@@ -47,6 +48,8 @@ for(const k of ['planaSuba','obAntejardin','conjuntos'])barrios[k]=conComercio_s
 // Oriente de Suba: calles comerciales (subaOrienteComercio.js) y casas de conjunto (subaOrienteVivienda.js).
 for(const k of ['laderaNorte','conjuntos','conjuntosPopular'])barrios[k]=conComercio_suba2(barrios[k])
 for(const k of ['laderaNorte','conjuntos','conjuntosPopular','conjuntosBavaria','mediaAlta'])barrios[k]=conVivienda(barrios[k])
+// Las calles comerciales de San Cristóbal llevan además lo suyo (sanCristobalComercio.js). Sólo cambia lo que da a esas calles.
+for(const k of ['laderaSur','ladera','obTaller','planaTunjuelito'])barrios[k]=conComercio_sancristobal(barrios[k])
 export const barrioDe=celda=>barrios[celdasCasas.get(celda)?.[1]]
 const {floor,sin}=Math
 export const celdaDe=(x,z)=>floor((x+128)/256)+'_'+floor((z+243)/256)
