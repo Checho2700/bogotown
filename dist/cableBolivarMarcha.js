@@ -13,11 +13,14 @@ export function transmicable(T,scene,altura,{estatica=false}={}){
  if(!mats.calMonserrate)motor.calDeNoche?.() // lo que se ve por dentro: sin manchas de intemperie y con luz de noche
  let lotes=null,modelo=null,pedido=null,dentro=null,sala=null,obra=null,antes=0
  const M=new T.Matrix4(),nave=estaciones.map(()=>null)
+ // En un celular sin enlace en paralelo, un programa que nace al verse detiene el cuadro. Las cabinas lo piden desde que se arman, a
+ // 900 m, y lo de adentro espera este rato sin mostrarse, salvo que uno ya esté ahí.
+ const anticipar=scene.userData.anticiparPrograma,PREPARA=1200
  // Vidrio ahumado de las cabinas, la taquilla y el puesto de control: deja ver quién va adentro.
  const vidrio=()=>{if(!mats.vidrioCable)motor.addMat?.('vidrioCable',null,{transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide,envMap:mats.env,combine:T.MixOperation,reflectivity:.12,specular:0x5a5f63,shininess:70});return mats.vidrioCable?'vidrioCable':null}
  function malla(f,n,nombre,sombra=false){
   const g=new T.Group(),b=new Batch(g,false);f(b);b.finish()
-  const u=g.children[0],o=new T.InstancedMesh(u.geometry,u.material??mats.solid,n);o.name='TransMiCable · '+nombre;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;o.castShadow=sombra&&!mobile;o.receiveShadow=true;o.count=0;scene.add(o);return o
+  const u=g.children[0],o=new T.InstancedMesh(u.geometry,u.material??mats.solid,n);o.name='TransMiCable · '+nombre;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;o.castShadow=sombra&&!mobile;o.receiveShadow=true;o.count=0;scene.add(o);anticipar?.(o);return o
  }
  const poner=(o,c,x=0)=>{M.set(c.u,0,-c.v,c.x+c.u*x, 0,1,0,c.y, c.v,0,c.u,c.z+c.v*x, 0,0,0,1);o.setMatrixAt(o.count++,M)}
  function mover(p){
@@ -51,14 +54,16 @@ export function transmicable(T,scene,altura,{estatica=false}={}){
   const fin=performance.now()+ms,{k,g,b,paso}=obra
   while(performance.now()<fin)if(paso.next().done){
    b.finish();for(const o of g.children){o.castShadow=false;o.receiveShadow=true;o.matrixAutoUpdate=false}
-   scene.add(g);nave[k].lista=true;nave[k].gente=dentro.gente(k);obra=null;return
+   scene.add(g);nave[k].lista=true;nave[k].gente=dentro.gente(k);obra=null
+   if(anticipar){g.userData.anticiparMateriales=true;anticipar(g);g.visible=false;nave[k].desde=performance.now()+PREPARA}
+   return
   }
  }
  function interiores(p,dt){
   if(estatica)return
   for(const [k,e] of estaciones.entries()){
    const d=hypot(p.x-e.centro[0],p.z-e.centro[1])
-   if(nave[k]){if(d>SALE)soltar(k);continue}
+   if(nave[k]){const n=nave[k];if(d>SALE)soltar(k);else if(n.lista&&!n.g.visible&&(d<30||performance.now()>n.desde))n.g.visible=true;continue}
    if(d>ENTRA)continue
    if(!dentro){antes||=import('./cableBolivarInterior.js').then(m=>{dentro=m}).catch(e=>{console.warn('Interior del TransMiCable',e)});return}
    if(!obra)armar(k)
@@ -73,7 +78,8 @@ export function transmicable(T,scene,altura,{estatica=false}={}){
   const f=sala.f;if(!f)return
   f.pedir();if(!f.armada)return
   // De noche las figuras reciben la luz de las lámparas de la estación.
-  if(!sala.luz){sala.luz=[];f.raiz.traverse(o=>{const m=o.material;if(m?.isMeshStandardMaterial&&!sala.luz.includes(m)){m.emissiveMap=m.map;m.emissive.setRGB(1,.92,.78);m.needsUpdate=true;sala.luz.push(m)}})}
+  if(!sala.luz){sala.luz=[];f.raiz.traverse(o=>{const m=o.material;if(m?.isMeshStandardMaterial&&!sala.luz.includes(m)){m.emissiveMap=m.map;m.emissive.setRGB(1,.92,.78);m.needsUpdate=true;sala.luz.push(m)}});if(anticipar){anticipar(f.raiz);sala.desde=performance.now()+PREPARA}}
+  if(performance.now()<sala.desde){f.raiz.visible=false;return}
   for(const m of sala.luz)m.emissiveIntensity=.55*(mats.noche?.value??0)
   f.raiz.visible=true;f.empezar(p.x,p.y??altura(p.x,p.z),p.z);for(const o of q.gente){dentro.andar(o,dt);f.poner(o,dt,o.x,o.y,o.z,o.a,o.v)}f.terminar()
  }
