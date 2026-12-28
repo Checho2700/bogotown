@@ -189,7 +189,7 @@ function acabado(m,textura,peatonal,suelo){
 }
 export function infraestructura(T,scene,p,estatica,mats={}){
  const puentes=viaductos(T,scene,altura),peaton=pasarelas(T,scene,altura),paso=hundido(T,scene,altura,mats)
- const tuneles=desniveles(T,scene,altura),bavaria=cierreBavaria(T,scene,altura),cci=cierreCCI(T,scene,altura),subida=subidaMonserrate(T,scene,altura,{estatica,bloqueo}),cabinas=transmicable(T,scene,altura)
+ const tuneles=desniveles(T,scene,altura),bavaria=cierreBavaria(T,scene,altura),cci=cierreCCI(T,scene,altura),subida=subidaMonserrate(T,scene,altura,{estatica,bloqueo}),cabinas=transmicable(T,scene,altura,{estatica})
  acabado(puentes.material,mats.road?.map,false,mats.sombraSuelo)
  acabado(tuneles.material,mats.road?.map,false,mats.sombraSuelo)
  acabado(peaton.material,mats.paving?.map,true,mats.sombraSuelo)

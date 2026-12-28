@@ -2,6 +2,8 @@
 import {estaciones} from './cableBolivar.js'
 import {estacion,escalinata,linea as cable,celdasLinea,murosEstacion,murosPilonas,murosEscalinata,enPlanta,texto} from './cableBolivarEstaciones.js'
 import {cargarPagina} from './relieve.js'
+// Frente de la puerta, con su rampa.
+const enAcceso=(e,x,z)=>{const [s,d]=e.L.sd(x,z),t=e.t(s);return t<0&&t>-3-e.acceso&&Math.abs(d-e.puerta)<e.vano+3}
 const celda=(x,z)=>Math.round(x/256)+'_'+Math.round((z+115)/256)
 const {atan2,cos,sin, hypot,ceil,max,min}=Math
 const gris='#a4a6a3', acero='#585e62', oscuro='#353b40', vidrio='#40535b'
@@ -52,11 +54,12 @@ const entre=(a,b,t)=>a+(b-a)*t
 // Galería de transferencia sobre las dársenas del portal, desde la boca sur de la estación.
 function* galeria(k,n){
  const y=11.2,g=k.marco(-3096.7,15101.7,1.394)
- g.caja(oscuro,8.5,y+7.9,0,85,.29,17.45)
- g.caja(claro,8.5,y+3.95,0,85,.42,18.1)
- for(const s of [-1,1])g.caja(vidrio,8.5,y+4.34,s*8.53,84,3.53,.17)
+ // Empieza más allá del cercado de la estación: las cabinas pasan bajas por ahí.
+ g.caja(oscuro,13.5,y+7.9,0,75,.29,17.45)
+ g.caja(claro,13.5,y+3.95,0,75,.42,18.1)
+ for(const s of [-1,1])g.caja(vidrio,13.5,y+4.34,s*8.53,74,3.53,.17)
  yield
- if(n)for(let u=-31.4;u<=47;u+=7.8){
+ if(n)for(let u=-23.6;u<=47;u+=7.8){
   for(const s of [-1,1]){
    g.caja(gris,u,y-.3,s*6.9,.41,4.25,.46)
    g.caja(claro,u,y+4.4,s*8.65,.096,3.45,.16)
@@ -161,8 +164,12 @@ export function murosInstitucionales(id,rect){
 // Bajo las estaciones y la escalinata no quedan árboles, y los predios comprados para la obra ya no chocan.
 export function arboladoOnce(id,d){
  if(id!=='-10_66'&&reemplazos[id])d[1]=d[1].filter(p=>!reemplazos[id].has(p[0]))
- d[3]=d[3].filter(([x,z])=>!estaciones.some(e=>enPlanta(e,x,z,2.5))&&!(x> -4067&&x< -4036&&z>17883&&z<17901))}
-export async function prepararCelda(id){const [i,j]=id.split('_').map(Number);await Promise.all([-1,0,1].flatMap(a=>[-1,0,1].map(b=>cargarPagina(i*256+a*150,j*256-115+b*150).catch(()=>{}))))}
+ d[3]=d[3].filter(([x,z])=>!estaciones.some(e=>enPlanta(e,x,z,2.5)||e.acceso&&enAcceso(e,x,z))&&!(x> -4067&&x< -4036&&z>17883&&z<17901))}
+export async function prepararCelda(id){
+ // Lo que se ve por dentro de las estaciones brilla de noche: su material tiene que existir antes de armar la cuadra.
+ if(typeof document!=='undefined')await import('./render.js').then(r=>r.calDeNoche?.())
+ const [i,j]=id.split('_').map(Number);await Promise.all([-1,0,1].flatMap(a=>[-1,0,1].map(b=>cargarPagina(i*256+a*150,j*256-115+b*150).catch(()=>{}))))
+}
 export const sectoresTunal=new Set([...celdasLinea,...estaciones.map(e=>celda(...e.centro)),'-10_66','-16_70'])
 export function* dibujar(b,t,n,d,altura,T,mats){
  if(!sectoresTunal.has(t.id))return

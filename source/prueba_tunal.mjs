@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises'
 import {gunzipSync} from 'node:zlib'
 import {dibujar,linea,sectoresTunal,sustituye} from '../dist/tunal.js'
 import {pilonas} from '../dist/cableBolivarEstaciones.js'
+import {estaciones} from '../dist/cableBolivar.js'
 import {altura,cargarPagina} from '../dist/relieve.js'
 import * as T from '../dist/three.module.min.js'
 
@@ -13,7 +14,7 @@ const fetchAnterior=globalThis.fetch
 const totales=[0,0,0]
 const perfiles=[[],[],[]]
 const pilas=[new Set(),new Set(),new Set()]
-let minima=Infinity,largo=0,sectoresConDatos=0,predios=0,mayor=0,pico
+let minimaBoca=Infinity,minima=Infinity,largo=0,sectoresConDatos=0,predios=0,mayor=0,pico
 function destino([x,,z]){return Math.round(x/256)+'_'+Math.round((z+115)/256)}
 function validarPunto(p,id){
  assert(p.every(Number.isFinite),`Coordenada inválida en ${id}`)
@@ -40,7 +41,7 @@ try {
    let contador=0,lote=0,pausas=0
    const b={
     face(m,p,c,uv){
-     assert(['solid','paving','pavers','grass','estanque'].includes(m),m)
+     assert(['solid','paving','pavers','grass','estanque','calMonserrate'].includes(m),m)
      assert(/^#[0-9a-f]{6}$/.test(c),c)
      assert([3,4].includes(p.length)&&uv.length===p.length*2&&uv.every(Number.isFinite))
      for(const q of p)validarPunto(q,id)
@@ -60,7 +61,9 @@ try {
       perfiles[n].push([P,Q])
       for(const t of [0,.25,.5,.75,1]){
        const [x,y,z]=P.map((v,i)=>v+(Q[i]-v)*t)
-       minima=Math.min(minima,y-altura(x,z))
+       // En el Tunal y en el Mirador la cabina sale a la altura del andén: ahí el cable va bajo, y el cercado o la ladera apartan a la gente.
+       const baja=estaciones.some(e=>e.vuelta!==undefined&&Math.hypot(x-e.centro[0],z-e.centro[1])<48)
+       if(baja)minimaBoca=Math.min(minimaBoca,y-altura(x,z));else minima=Math.min(minima,y-altura(x,z))
       }
      }
      if(c==='#a4a6a3'&&r===.8)pilas[n].add(p[0]+','+p[2])
@@ -82,6 +85,7 @@ try {
  assert(totales[2]>totales[1]&&totales[1]>totales[0],'Los LOD deben reducir la geometría')
  assert(mayor<230,`Una pausa del generador excede el presupuesto (${mayor} en ${pico})`)
  assert(minima>6,`Cable a menos de seis metros del terreno (${minima.toFixed(2)})`)
+ assert(minimaBoca>3.75,`La cabina toca el suelo al salir de una terminal (${minimaBoca.toFixed(2)})`)
  for(let i=1;i<linea.length;i++)largo+=Math.hypot(linea[i][0]-linea[i-1][0],linea[i][1]-linea[i-1][1])
  assert(largo>3250&&largo<3450)
  for(const [n,tramos] of perfiles.entries()){

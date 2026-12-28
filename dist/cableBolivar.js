@@ -7,7 +7,7 @@ const {abs,atan2,ceil,cos,floor,hypot,max,min,round,sin,PI}=Math
 export const CARRIL=3.1,CUELGA=3.5                    // del eje a cada cable; del cable al piso de la cabina
 const RECTA=9,LENTO=.85,FRENO=30,ENTRE=6              // m/s en línea y en estación, metros de frenada, segundos entre cabinas
 export const LARGO=2.26,ANCHO=2.06
-const BORDE=CARRIL+ANCHO/2-.02                        // orilla del andén
+export const BORDE=CARRIL+ANCHO/2-.02                        // orilla del andén
 
 // ---------- Eje de cada estación ----------
 const recta=(x,z,u,v)=>{const l=hypot(u,v);u/=l;v/=l;return {xz:(s,d)=>[x+u*s-v*d,z+v*s+u*d],sd:(X,Z)=>[(X-x)*u+(Z-z)*v,(Z-z)*u-(X-x)*v],rumbo:()=>atan2(v,u)}}
@@ -24,35 +24,93 @@ function codo(a,b,c,e,R){
    const x=X-C[0],z=Z-C[1];let h=atan2(x*m,-z*m)-g0;h-=2*PI*round(h/2/PI);return [m*h*R-L/2,m*(R-hypot(x,z))]}}
 }
 const P=linea,sur=(a,b)=>[P[b][0]-P[a][0],P[b][1]-P[a][1]]
-// s0..s1: largo de la nave. entra: la punta por donde se entra (1, la del sur). piso: cota del vestíbulo; va: fondo del vestíbulo.
-// puerta y vano: centro y medio ancho de la entrada.
-// vuelta: s del centro de la media vuelta en las dos terminales. W: medio ancho.
+// En el Tunal y en el Mirador se entra a nivel del andén, como en las estaciones de verdad; en Juan Pablo II y Manitas el andén va
+// un piso arriba y cada puerta tiene su grada de frente.
+// s0..s1: largo de la nave. entra: la punta por donde se entra (1, la del sur). piso: cota del vestíbulo. W: medio ancho.
+// puertas: [centro, medio ancho] de cada entrada. filtro: t de los torniquetes. va: t donde arrancan las gradas y se cierra el vestíbulo.
+// vuelta: s del centro de la media vuelta en las dos terminales. rampa: metros de la subida desde la plaza hasta la puerta.
 export const estaciones=[
- {id:'tunal',nombre:'Portal Tunal',L:recta(P[0][0],P[0][1],...sur(0,1)),s0:-21.5,s1:21.5,W:13,entra:-1,va:7,cable:22.3,piso:10.85,vuelta:-8},
- {id:'juan',nombre:'Juan Pablo II',L:recta(P[12][0],P[12][1],...sur(11,13)),s0:-26,s1:12,W:12,entra:1,va:7,cable:125.7,piso:119.05},
- {id:'manitas',nombre:'Manitas',L:codo(P[16],P[17],P[18],P[19],16),s0:-26,s1:13,W:11.5,entra:1,va:7,cable:146.6,piso:140.4,puerta:-7,vano:2.4},
- {id:'paraiso',nombre:'Mirador del Paraíso',L:recta(-4027.6,17886.9,...sur(24,25)),s0:-19.5,s1:16.5,W:9.6,entra:1,va:7.4,cable:278.5,piso:272.55,vuelta:3}
+ {id:'tunal',nombre:'Portal Tunal',L:recta(P[0][0],P[0][1],...sur(0,1)),s0:-21.5,s1:21.5,W:13,entra:-1,filtro:3.4,cable:P[0][3],piso:11.45,vuelta:-8,puertas:[[0,4]],acceso:6},
+ {id:'juan',nombre:'Juan Pablo II',L:recta(P[12][0],P[12][1],...sur(11,13)),s0:-26,s1:12,W:12,entra:1,filtro:2.5,va:6.6,cable:P[12][3],piso:119.05,puertas:[[-7.6,2.8],[7.6,2.8]]},
+ {id:'manitas',nombre:'Manitas',L:codo(P[16],P[17],P[18],P[19],16),s0:-26,s1:13,W:11.5,entra:1,filtro:1.7,va:3.9,cable:P[17][3],piso:140.4,puertas:[[-7.6,2.8]],acceso:3},
+ {id:'paraiso',nombre:'Mirador del Paraíso',L:recta(-4027.6,17886.9,...sur(24,25)),s0:-19.5,s1:16.5,W:9.6,entra:1,filtro:3.4,cable:P[25][3],piso:272.55,vuelta:3,puertas:[[0,4]]}
 ]
+export const PARED=.35                                // de la cara de afuera a la de adentro
 for(const e of estaciones){
- e.puerta??=0;e.vano??=3.1
- e.anden=e.cable-CUELGA;e.sube=e.anden-e.piso;e.rampa=e.sube*1.76
+ ;[e.puerta,e.vano]=e.puertas[0]
+ e.anden=e.cable-CUELGA;e.sube=e.anden-e.piso;if(e.sube<.05)e.sube=0
  // t: metros hacia adentro desde la entrada.
  e.t=s=>e.entra>0?e.s1-s:s-e.s0;e.s=t=>e.entra>0?e.s1-t:e.s0+t;e.fondo=e.s1-e.s0
  e.centro=e.L.xz((e.s0+e.s1)/2,0)
+ if(e.vuelta!==undefined)e.eje=e.t(e.vuelta)          // t del centro de la media vuelta
 }
-// Gradas: a los dos lados, pegadas a los muros. Entre ellas y el carril sigue el andén.
-export const GRADA=e=>[e.W-3,e.W-.45]
+// Gradas de Juan Pablo II y Manitas, una por lado m: de la baranda del andén al muro, tan anchas como la puerta, y su largo en t.
+// Manitas dobla ahí: por dentro de la curva los metros de t se encogen, así que esa grada es más larga y más angosta, y la de afuera, más corta.
+const CURVA={1:[8.4,8.6],[-1]:[4.4]}
+export const GRADA=(e,m=1)=>[5.3,e.id==='manitas'&&CURVA[m][1]||e.W-PARED]
+export const LARGOGRADA=(e,m=1)=>e.id==='manitas'?CURVA[m][0]:e.sube*1.6
+for(const e of estaciones)e.rampa=e.sube?max(LARGOGRADA(e,1),LARGOGRADA(e,-1)):0
+// Orilla del andén: distancia al foso, positiva sobre el andén. En las terminales sigue la media vuelta de las cabinas.
+export const orilla=(e,t,d)=>(e.eje!==undefined&&t<e.eje?hypot(t-e.eje,d):abs(d))-BORDE
+// Cinta que bordea la media vuelta: por ahí no se sube ni se baja, y lleva a quien entra hacia los dos andenes.
+export const CINTA=.6,FINCINTA=1
+const encintado=(e,t,d)=>e.eje!==undefined&&t<e.eje+FINCINTA&&t>e.eje-9&&orilla(e,t,d)>=0&&orilla(e,t,d)<CINTA
 
-// ---------- Pisos: [t0,t1,d0,d1,cota en t0,cota en t1] ----------
+// ---------- Torniquetes ----------
+// Pasos de PASILLO metros de centro a centro frente a cada puerta; el resto del ancho lo cierra una baranda.
+export const PASILLO=1.35,POSTE=.11
+for(const e of estaciones)e.pasos=e.puertas.map(([d,v])=>{const n=floor((2*v+.4)/PASILLO);return {n,d0:d-n*PASILLO/2,d1:d+n*PASILLO/2}})
+// Lo de adentro que choca: [t0,t1,d0,d1,alto,base], con alto y base sobre el piso del vestíbulo. Lo dibuja cableBolivarInterior.js.
 for(const e of estaciones){
- const [g0,g1]=GRADA(e),V=e.va,F=e.fondo-.5,a=e.anden;e.losas=[[-1.1,V,-g1,g1,e.piso,e.piso],[V,F,-g0+.25,g0-.25,e.piso,e.piso],[V+e.rampa+.1,F,-g1,g1,e.piso,e.piso]] // el vestíbulo sigue bajo el andén
- for(const m of [-1,1]){
-  const r=(t0,t1,d0,d1,y0,y1)=>e.losas.push([t0,t1,m>0?d0:-d1,m>0?d1:-d0,y0,y1])
-  r(V,V+e.rampa,g0,g1,e.piso,a);r(V+.1,F,BORDE,g0-.25,a,a);r(V+e.rampa,F,BORDE,g1,a,a)
- }
- // En las terminales el andén da la vuelta por detrás de las cabinas.
- if(e.vuelta!==undefined)e.losas.push([V+.1,e.t(e.vuelta)-CARRIL-ANCHO/2+.02,-g0+.25,g0-.25,a,a])
+ const w=e.W-PARED,f=e.filtro,m=e.muebles=[],b=e.barandas=[]
+ // Frente: lo que queda entre las puertas.
+ let d=-w;for(const [c,v] of e.puertas){m.push([-.02,.3,d,c-v,9,-1]);d=c+v}m.push([-.02,.3,d,w,9,-1])
+ // Torniquetes, y baranda que cierra a los lados: en las terminales hasta los muros; donde hay grada, también de vuelta al frente.
+ for(const p of e.pasos)for(let i=0;i<=p.n;i++){const x=p.d0+i*PASILLO;m.push([f-.45,f+.45,x-POSTE,x+POSTE,2.3,-1])}
+ if(e.eje!==undefined){
+  b.push([f,f,-w,e.pasos[0].d0],[f,f,e.pasos[0].d1,w])
+  // Taquilla junto a la puerta, y puesto de control en el andén de llegada, junto a la media vuelta.
+  e.taquilla=[.3,f,w-3.4,w];e.control=[e.eje-1.6,e.eje+2.2,-w,-w+2.4]
+  m.push([...e.taquilla,2.7,-1],[...e.control,2.7,-1])
+ }else for(const p of e.pasos){const l=p.d0>0?1:-1,x=l>0?p.d0:-p.d1,y=l>0?p.d1:-p.d0;b.push(l>0?[f,f,y,w]:[f,f,-w,-y],[.3,f,l*x,l*x])}
+ for(const [p,q,r,t] of b)m.push([p-.08,q+.08,r-.06,t+.06,1.15,-1])
 }
+
+// Bancas [t,d0,d1,cota] y canecas [t,d,cota], contra los costados; gente quieta [t,d, hacia t,d, en el andén?, quién] y rutas de quien
+// camina de la puerta al andén. A nadie se le tapa el paso.
+for(const e of estaciones){
+ const w=e.W-PARED,A=e.anden,m=e.muebles,R=e.sube?e.va+e.rampa:e.eje,F=e.fondo;e.bancas=[];e.canecas=[]
+ for(const l of [-1,1])for(let t=(e.sube?e.va+LARGOGRADA(e,l)+5:R+8);t<F-6;t+=5.6)e.bancas.push([t,...(l>0?[w-.62,w-.1]:[-w+.1,-w+.62]),A])
+ e.canecas.push(e.sube?[R+2.4,w-.6,A]:[e.filtro+1.4,-w+.14,A])
+ const pasa=(q,i=0)=>{const p=e.pasos[q];return p.d0+((p.n>>1)-i+.5)*PASILLO},B=BORDE,q=e.quietos=[],r=e.rutas=[]
+ if(e.sube)for(const l of [-1,1]){
+  const c=l*(B+2.1),R=e.va+LARGOGRADA(e,l);q.push([R+7,c,R+7,0,1],[R+7.9,c+l*.5,R+7,c,1],[R+14,l*(B+1.7),R+14,0,1])
+  const k=e.puertas.findIndex(([d])=>d*l>0),i=max(0,k),g=l*(GRADA(e)[0]+(k<0?1.6:3.4));r.push([[-.9,pasa(i)],[e.filtro+1,pasa(i)],...(k<0?[[e.va-.8,pasa(i)+.6],[e.va-.8,g]]:[[e.va-.6,g]]),[R+.6,g],[R+10,l*(B+3.3)]])
+ }else{
+  const l=-e.entra,[a,b,c]=e.taquilla;q.push([e.eje+6,l*(B+1.9),e.eje+6,0],[e.eje+6.9,l*(B+2.4),e.eje+6,l*(B+1.9)],[e.eje+12.5,l*(B+1.8),e.eje+12.5,0],[e.eje+9,-l*(B+2.6),e.eje+4,-l*(B+2.4)],[(a+b)/2,c-.75,(a+b)/2,w])
+  q.push([e.filtro+1.5,-l*4.4,0,0,0,'obrero01'])
+  r.push([[-.9,pasa(0)],[e.filtro+1,pasa(0)],[e.eje-1,l*6],[e.eje+17,l*(B+3.1)]],[[-.9,pasa(0,1)],[e.filtro+1,pasa(0,1)],[e.eje-1,-l*5.9],[e.eje+15,-l*(B+1.5)]])
+ }
+ for(const [t,d,,,alto] of q){const y=alto?e.sube:0;m.push([t-.2,t+.2,d-.2,d+.2,y+1.75,y-1])}
+ for(const [t,a,b] of e.bancas)m.push([t,t+2.1,a,b,e.sube+.5,e.sube-1]);for(const [t,d] of e.canecas)m.push([t,t+1.56,d,d+.46,e.sube+.9,e.sube-1])
+ // Quien atiende, detrás del vidrio, y quien opera la máquina.
+ if(e.sube)q.push([e.va+1,.6,0,.6]);else q.push([(e.taquilla[0]+e.taquilla[1])/2,w-1.6,(e.taquilla[0]+e.taquilla[1])/2,0],[e.eje+.6,-w+.9,e.eje,0])
+}
+
+// ---------- Pisos ----------
+// Cotas que hay en el punto (t,d) de la estación e, con `r` por cada una.
+export function pisosEn(e,t,d,r){
+ const w=e.W-PARED,a=abs(d)
+ if(t<-1.1){if(e.acceso&&t>=-1.1-e.acceso&&abs(d-e.puerta)<=e.vano+1.4)r(rampaAcceso(e,t,d));return}
+ if(a>w||t>e.fondo-PARED)return
+ if(!e.sube){if(orilla(e,t,d)>=0)r(e.anden);return}
+ const m=d<0?-1:1,[g,h]=GRADA(e,m),V=e.va,L=LARGOGRADA(e,m),R=V+L
+ if(t<=V)r(e.piso)
+ if(a>=g&&a<=h&&t>=V&&t<=R)r(e.piso+e.sube*(t-V)/L)
+ if(t>=R&&a>=BORDE)r(e.anden)
+}
+// Subida suave de la plaza del Tunal a la puerta.
+export function rampaAcceso(e,t,d){const [x,z]=e.L.xz(e.s(-1.1-e.acceso),d),y=suelo(x,z)+.2;return y+(e.piso-y)*(t+1.1+e.acceso)/e.acceso}
 // Escalinata pintada del Mirador, de la Carrera 27A a la puerta: [x0,x1,z0,z1,cota abajo,cota arriba] y el rellano que sigue hasta x2.
 // Donde el terreno de la ladera sube más que la grada, la grada va sobre él.
 export const ESCALINATA=[-4066,-4050,17884.2,17900,269.6,272.55],RELLANO=-4036
@@ -135,7 +193,7 @@ function apoyo(e,x,z,y,tope=.45){
  const probar=(q,c)=>{const g=abs(q-y);if(g<m){m=g;h=q;pie.c=c}}
  if(bordo&&!abierta(bordo.c)){if(salon(bordo.c,x,z))probar(bordo.c.y,bordo.c);return h}
  for(const c of enNave[e.k])if(bordo?.c===c?salon(c,x,z)||umbral(c,x,z):!bordo&&abierta(c)&&umbral(c,x,z))probar(c.y,c)
- const [s,d]=e.L.sd(x,z),t=e.t(s);for(const [t0,t1,d0,d1,y0,y1] of e.losas)if(t>=t0&&t<=t1&&d>=d0&&d<=d1)probar(y0+(y1-y0)*max(0,min(1,(t-t0)/(t1-t0))),null)
+ const [s,d]=e.L.sd(x,z),t=e.t(s);pisosEn(e,t,d,q=>probar(q,null))
  if(e.id==='paraiso'&&t<.2){const g=cotaEscalinata(x,z,suelo,true);if(g!==null)probar(g,null)}
  return h
 }
@@ -143,34 +201,69 @@ estaciones.forEach((e,k)=>e.k=k)
 let suelo=()=>0,tr=t=>t // los pone preparar(): así las cuadras no cargan la interfaz
 const RUEDA=Array.from({length:8},(_,i)=>[cos(i*PI/4),sin(i*PI/4)]),ALTO=.25
 const adentro=(e,x,z,r=0)=>{const [s,d]=e.L.sd(x,z),t=e.t(s);return t>-r&&t<e.fondo+r&&abs(d)<e.W+r}
-// Muros de adentro: el frente con su puerta y el borde de las gradas contra el andén.
-function muro(e,x,z,r,y){
- const [s,d]=e.L.sd(x,z),t=e.t(s),a=abs(d),[g0]=GRADA(e)
- if(t>-.3-r&&t<.3+r&&abs(d-e.puerta)>e.vano-r)return true
- if(t>.3-r&&t<2+r&&a>g0-r)return true // taquillas
- return t>e.va-r&&t<e.va+e.rampa+r&&a>g0-.25-r&&a<g0+r
+const mueble=(e,t,d,y)=>e.muebles.some(q=>t>q[0]&&t<q[1]&&d>q[2]&&d<q[3]&&y<e.piso+q[4]&&y>e.piso+q[5])
+// Lo que no deja estar en (x,z) con los pies en h: un muro, un mueble o la falta de piso.
+function tapado(e,x,z,h){
+ const [s,d]=e.L.sd(x,z),t=e.t(s)
+ if(encintado(e,t,d)||!bordo&&mueble(e,t,d,h))return true
+ if(apoyo(e,x,z,h,.62)!==null)return false
+ // Afuera de la nave se puede salir a donde el terreno quede a un escalón.
+ return !(!bordo&&!adentro(e,x,z)&&abs(suelo(x,z)+ALTO-h)<.5)
 }
+// El cuerpo choca con un margen corto y soltar() lo aparta después: así se resbala por muros, barandas y orillas en cualquier rumbo
+// en vez de quedarse pegado cuando el muro va en diagonal a los ejes del mapa.
+const FIRME=.13,CUERPO=.27
+let jugador=null,ix=0,iz=0 // ix, iz: hacia dónde intentó andar en este cuadro
 function chocaEn(e,x,z,r,y){
+ if(jugador&&r>.25){if(abs(x-jugador.x)>1e-4)ix=x-jugador.x;if(abs(z-jugador.z)>1e-4)iz=z-jugador.z}
  const h=apoyo(e,x,z,y)
  if(h===null){
-  if(adentro(e,x,z,r))return true
+  if(adentro(e,x,z,min(r,.2)))return true
   if(e.id==='paraiso'){const g=cotaEscalinata(x,z,suelo,true);if(g!==null)return g-y>.45&&g-y<3}
   return false
  }
- if(!bordo&&muro(e,x,z,r,h))return true
- for(const [a,b] of RUEDA){
-  const u=x+a*r*.8,v=z+b*r*.8
-  if(apoyo(e,u,v,h,.62)!==null)continue
-  // Afuera de la nave se puede salir a donde el terreno quede a un escalón.
-  if(!bordo&&!adentro(e,u,v)&&abs(suelo(u,v)+ALTO-h)<.5)continue
-  return true
- }
+ const q=bordo?r*.8:min(r,FIRME)
+ for(const [a,b] of RUEDA)if(tapado(e,x+a*q,z+b*q,h))return true
  return false
 }
-const caja=e=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const s of [e.s0-2,-6,0,6,e.s1+2])for(const w of [-e.W-1,e.W+1]){const [x,z]=e.L.xz(max(e.s0-2,min(e.s1+2,s)),w);a=min(a,x);b=max(b,x);c=min(c,z);d=max(d,z)}if(e.id==='paraiso'){a=min(a,ESCALINATA[0]-1);c=min(c,ESCALINATA[2]-1);d=max(d,ESCALINATA[3]+1)}return {x0:a,x1:b,z0:c,z1:d}}
-const camaraEn=(x,z,r)=>bordo?!salon(bordo.c,x,z,min(r,.2)):false
+// Aparta al jugador de lo que tenga a menos de CUERPO y, si camina hacia un torniquete, lo encarrila en el paso más cercano.
+const CARRILES=1.15
+function soltar(e,p,dt,y){
+ let u=0,v=0,n=0
+ for(const [a,b] of RUEDA)if(tapado(e,p.x+a*CUERPO,p.z+b*CUERPO,y)){u-=a;v-=b;n++}
+ // Quien aparece ya metido contra un mueble sale por donde estorbe menos.
+ const l=hypot(u,v),roce=(x,z)=>RUEDA.reduce((n,[a,b])=>n+tapado(e,x+a*FIRME,z+b*FIRME,y),0),ya=roce(p.x,p.z),valido=(x,z)=>apoyo(e,x,z,y)!==null&&!tapado(e,x,z,y)&&roce(x,z)<=ya
+ const correr=(x,z)=>{for(const k of [1,.4])if(valido(p.x+x*k,p.z+z*k)){p.x+=x*k;p.z+=z*k;return}}
+ if(n&&l>.3){const k=min(.16,3.2*dt)/l;correr(u*k,v*k)}
+ if(ix||iz){
+  const [s,d]=e.L.sd(p.x,p.z),t=e.t(s),[S,D]=e.L.sd(p.x+ix,p.z+iz),va=e.t(S)-t,vd=D-d
+  const hacia=(c,sobra,k)=>{const g=c-d;if(abs(g)<=sobra+.03)return;const m=Math.sign(g)*min(abs(g)-sobra,k*dt),[a,b]=e.L.xz(s,d+m);correr(a-p.x,b-p.z)}
+  if(abs(va)>.35*hypot(ix,iz)){
+   const f=e.filtro-t
+   // El paso que va a cruzar según su rumbo.
+   if(abs(f)<CARRILES&&f*va>0)for(const q of e.pasos)if(d>q.d0-.5&&d<q.d1+.5){const x=d+max(-.8,min(.8,vd/va*f));hacia(q.d0+(max(0,min(q.n-1,floor((x-q.d0)/PASILLO)))+.5)*PASILLO,.15,4+abs(vd)/hypot(ix,iz)*5);break}
+   // Boca de la grada, abajo y arriba.
+   if(e.sube){const m=Math.sign(d)||1,[g,h]=GRADA(e,m),a=abs(d),V=e.va-t,R=t-e.va-LARGOGRADA(e,m);if(va>0&&V>0&&V<CARRILES||va<0&&R>0&&R<CARRILES){if(a<g+.3&&a>g-1.1)hacia(m*(g+.35),0,5);else if(a>h-.3&&a<h+1.1&&h<e.W-1)hacia(m*(h-.35),0,5)}}
+  }
+ }
+ ix=iz=0
+}
+const caja=e=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const t of [-2-(e.acceso??0),e.fondo/3,e.fondo/2,e.fondo*2/3,e.fondo+2])for(const w of [-e.W-1,e.W+1]){const [x,z]=e.L.xz(e.s(t),w);a=min(a,x);b=max(b,x);c=min(c,z);d=max(d,z)}if(e.id==='paraiso'){a=min(a,ESCALINATA[0]-1);c=min(c,ESCALINATA[2]-1);d=max(d,ESCALINATA[3]+1)}return {x0:a,x1:b,z0:c,z1:d}}
+// La cámara se queda dentro de la cabina o, si el jugador está bajo techo, dentro de la estación: ni muros, ni gradas, ni losas.
+let dentroDe=null
+function camaraEn(x,z,r,ojos){
+ if(bordo)return !salon(bordo.c,x,z,min(r,.2))
+ const e=dentroDe;if(!e)return false
+ const [s,d]=e.L.sd(x,z),t=e.t(s),w=e.W-PARED-r,y=ojos-e.piso
+ if(t<.3+r)return !e.puertas.some(([c,v])=>abs(d-c)<v-r)||y>2.5
+ if(abs(d)>w||t>e.fondo-PARED-r)return true
+ if(e.sube){const m=d<0?-1:1,[g,h]=GRADA(e,m),L=LARGOGRADA(e,m),R=e.va+L;if(t>e.va-r&&y<e.sube+.25&&(abs(d)<g+r||abs(d)>h-r||y<e.sube*min(1,(t-e.va)/L)+.25))return true;if(t<R&&t>e.va&&abs(d)<g+r&&y<e.sube+1.1)return true}
+ return e.muebles.some(q=>q[4]>2.5&&q[4]<9&&y<q[4]&&t>q[0]-r&&t<q[1]+r&&d>q[2]-r&&d<q[3]+r&&q[3]-q[2]>.5)
+}
 export const capas=estaciones.map(e=>({...caja(e),solo:true,e,
  piso:(x,z,y)=>apoyo(e,x,z,y),choca:(x,z,r,y)=>chocaEn(e,x,z,r,y),camara:camaraEn}))
+const bajo=e=>{const [s,d]=e.L.sd(jugador.x,jugador.z),t=e.t(s);return t>.3&&t<e.va&&abs(d)<BORDE+.6}
+const refugio=e=>e.id==='paraiso'?[ESCALINATA[0]-2.5,17891]:e.L.xz(e.s(-2.4-(e.acceso??0)),e.puerta)
 const tiempo=s=>floor(s/60)+':'+String(floor(s%60)).padStart(2,'0')
 // Segundos hasta la próxima estación y cuál es, desde la muestra de la cabina.
 function falta(c){
@@ -183,7 +276,8 @@ export const viaje={
  piso(x,z,y){return bordo&&salon(bordo.c,x,z)&&abs(bordo.c.y-y)<=.45?bordo.c.y:null},
  choca(x,z,r){return !!bordo&&!abierta(bordo.c)&&!salon(bordo.c,x,z,min(r,.3))},
  camara:camaraEn,
- techo:()=>bordo?1.95:Infinity,
+ // Bajo la bandeja de las cabinas el vestíbulo de Juan Pablo II y Manitas es bajo.
+ techo:()=>bordo?1.95:dentroDe?.sube&&jugador&&bajo(dentroDe)?dentroDe.sube-.5:Infinity,
  abordo:()=>bordo?bordo.c.y:null,
  llevar(p,dt,cota){
   let a=0,b=0;const previa=bordo;bordo=null
@@ -193,9 +287,15 @@ export const viaje={
    if(!bordo)for(const l of enNave)for(const c of l)if(abierta(c))probar(c)
   }
   const y=bordo?.c.y;mover(dt)
-  // Quien aparece adentro de una estación sin piso debajo o dentro de una taquilla (un viaje del mapa, una caída) sale a la puerta.
-  if(!bordo&&!p.seat)for(const e of estaciones)if(abs(p.x-e.centro[0])<30&&abs(p.z-e.centro[1])<30){
-   const [s,d]=e.L.sd(p.x,p.z),t=e.t(s);if(t>.35&&t<e.fondo-.7&&abs(d)<e.W-.5&&(cota===null||cota===undefined||muro(e,p.x,p.z,.15))){[p.x,p.z]=e.L.xz(e.s(-2.4),e.puerta);break}
+  jugador=p;dentroDe=null
+  if(!bordo&&!p.seat)for(const e of estaciones)if(abs(p.x-e.centro[0])<32&&abs(p.z-e.centro[1])<32){
+   const [s,d]=e.L.sd(p.x,p.z),t=e.t(s);if(t<-6||t>e.fondo+1||abs(d)>e.W+1)break
+   const sinPiso=cota===null||cota===undefined
+   // Quien aparece adentro sin piso debajo o dentro de un mueble (un viaje del mapa, una caída) sale a la calle, donde no hay ninguna losa por encima.
+   if(t>.35&&t<e.fondo-.7&&abs(d)<e.W-.5&&(sinPiso||mueble(e,t,d,cota)||encintado(e,t,d))){[p.x,p.z]=refugio(e);break}
+   if(sinPiso)break
+   if(t>.1&&t<e.fondo&&abs(d)<e.W)dentroDe=e
+   soltar(e,p,dt,cota)
   }
   if(!bordo)return null
   const c=bordo.c;a=max(-.78,min(.78,a));if(!abierta(c))b=max(-.72,min(.72,b))
