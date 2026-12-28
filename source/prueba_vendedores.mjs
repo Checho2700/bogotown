@@ -4,7 +4,7 @@
 // detrás de la franja peatonal y lejos de la cebra, misma esquina en dos
 // partidas y mezcla según la hora.
 import assert from 'node:assert/strict'
-import {mkdtemp,copyFile,writeFile,rm} from 'node:fs/promises'
+import {mkdtemp,readFile,copyFile,writeFile,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
