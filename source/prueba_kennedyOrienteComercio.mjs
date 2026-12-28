@@ -20,7 +20,7 @@ try{
   const d=await leer(id);await casas.prepararCelda(id);const caras=[0,0,0]
   for(const nivel of [0,1,2]){const b={face(m,p){caras[nivel]++;for(const q of p)assert.ok(q.every(Number.isFinite),'punto roto en '+id)},box(){},rod(){}};for(const _ of casas.dibujar(b,{id},nivel,{0:d[0],1:d[1],3:[]},plano,T,{carpinteria:{},pielPopular:{}}));}
   assert.ok(caras[0]<caras[1]&&caras[1]<caras[2]*.6,'la versión de lejos de '+id+' pesa casi lo mismo: '+caras)
-  for(const p of d[1]){const q={B:{},comercio:1};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle)continue;n++;const o=q.comercio?q.oficio:'casa';fila.push([q.calle+q.puesto[1],q.puesto[0],o]);(cuenta[q.calle]??={})[o]=(cuenta[q.calle][o]??0)+1}
+  for(const p of d[1]){const q={B:{},comercio:1};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle_alqueria)continue;n++;const o=q.comercio?q.oficio_alqueria:'casa';fila.push([q.calle_alqueria+q.puesto_alqueria[1],q.puesto_alqueria[0],o]);(cuenta[q.calle_alqueria]??={})[o]=(cuenta[q.calle_alqueria][o]??0)+1}
  }
  for(const k in C.calles){assert.ok(K.ejes[k]?.length,'sin eje: '+k);assert.ok(cuenta[k],'sin casas en '+k);const m=Object.values(cuenta[k]).reduce((a,b)=>a+b,0);assert.ok(m>=20,'pocas casas en '+k+': '+m);assert.ok(Object.keys(cuenta[k]).length>=5,'pocos oficios en '+k)}
  fila.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]);const iguales=fila.filter((f,i)=>i&&f[2]!=='casa'&&f[0]===fila[i-1][0]&&f[2]===fila[i-1][2]).length
@@ -38,7 +38,7 @@ try{
  for(const [a,b] of [['bar','viveres'],['telas','ropa'],['cortinas','telas'],['panaderia','drogueria'],['billar','bar'],['hierros','ferreteria']])assert.notEqual(firmas.get(a),firmas.get(b),`${a} y ${b} muestran lo mismo`)
  // Cada primer piso, probado solo: tableros sobre 2,2 m, toldos sobre 1,85 y nada más allá de 1,2 m de la pared ni fuera del frente.
  for(const k in C.calles){const [a,b,c,d]=K.ejes[k].reduce((m,q)=>Math.hypot(q[2]-q[0],q[3]-q[1])>Math.hypot(m[2]-m[0],m[3]-m[1])?q:m),l=Math.hypot(c-a,d-b),u=(c-a)/l,v=(d-b)/l
-  for(let id=1;id<60;id++){const visto=[],q={calle:k,oficio:C.calles[k].rubros.split(' ')[0],turno:id,lado:id&1,comercio:1,tipo:'panete',puerta:'p0',B:{toldos:['#ffffff']}}
+  for(let id=1;id<60;id++){const visto=[],q={calle_alqueria:k,oficio_alqueria:C.calles[k].rubros.split(' ')[0],turno_alqueria:id,lado_alqueria:id&1,comercio:1,tipo:'panete',puerta:'p0',B:{toldos:['#ffffff']}}
    const hecho=C.localComercio({q,n:2,L:7,vuelo:.5,pisos:3,x:a+u*(l/2-3.5),z:b+v*(l/2-3.5),u,v,id,principal:true,lejos:.02,andenEn:plano,col,poner:(p,s,y,o,w,h)=>visto.push([s-w/2,y,o,0],[s+w/2,y+h,o,0]),losa(){},b:{face:(m,p)=>visto.push(...p.map(q=>[...q,1]))},P:(s,y,o=0)=>[s,y,o],cara:(m,c,a,e,y,h,o=0)=>visto.push([a,y,o,1],[e,h,o,1]),cotas:{ANDEN:.16,PISO1:2.6,PISO:2.5}})
    assert.equal(hecho,true,'no arma el primer piso en '+k)
    for(const [s,y,o,m] of visto){assert.ok(s>-.12&&s<7.12&&o<1.3&&y<6.4,`fuera del frente en ${k}: ${[s,y,o]}`);if(o>.5)assert.ok(y>(o<.75?2.3:1.85),`algo a la altura de la cabeza en ${k}: ${[s,y,o]}`)}}}
