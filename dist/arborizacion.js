@@ -9,7 +9,7 @@ import {ambiente,anillo,amoblar} from './corredores.js'
 import {T,mats,addMat,mobile} from './render.js'
 import {altura} from './relieve.js'
 import {hojaGLSL} from './patina.js'
-import {franjasEn,barrioDe,celdaDe} from './casasBarrios.js'
+import {franjasEn,conAcometidas} from './casasFranjas.js'
 import {brillo} from './brillo.js'
 import {entornoNorteVia} from './fachadasNorte.js'
 import {semaforo} from './semaforos.js'
@@ -1330,7 +1330,7 @@ function* equipar(b,[vias,predios,zonas,arboles,bordes,nodos,,pasos=[]],nivel,ed
  for(const [x,z,nx,nz,nombre,A] of redes){
   if(lote++===6){yield;lote=1}
   // En los barrios con receta, del poste salen las acometidas en abanico hasta las casas.
-  if(barrioDe(celdaDe(x,z))?.acometidas){
+  if(conAcometidas(x,z)){
    for(let k=0;k<9;k++){
     const lado=k<5?1:-1,s=[-9,-5.5,2.5,6,10.5,-7,-1.5,4,9][k]+((x*7+z*3+k*5)%3),ax=x+nz*s,az=z-nx*s
     // Buscar la fachada de ese lado de la calle; si hay un lote vacío, no hay cable.

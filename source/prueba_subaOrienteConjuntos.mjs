@@ -49,7 +49,7 @@ try{
  // Un acabado por conjunto.
  assert.ok(propios.length>400,'pocas casas de conjunto: '+propios.length)
  for(const p of propios){const q={alto:['panete','#c00'],techo:'terraza',tipo:'obra',comercio:1};V.vestirConjunto(q,{pisos:p[1],lote:120,predio:p});assert.ok(q.techo!=='terraza'&&!q.comercio&&q.alto===q.bajo,'casa de barrio en un conjunto '+p[0])}
- for(const k of ['laderaNorte','conjuntos','conjuntosPopular','conjuntosBavaria','mediaAlta'])assert.ok(barrios[k].vestir,k+' sin vestir')
+ for(const k of ['laderaNorte','conjuntos','conjuntosPopular','conjuntosBavaria','mediaAlta'])assert.ok(V.conVivienda(barrios[k]).vestir,k+' sin vestir')
  for(const id in peso)assert.ok(peso[id][2]<16000&&peso[id][0]===0,id+' pesa '+peso[id])
  if(process.env.VER)console.table(peso)
  console.log(`Conjuntos del oriente de Suba: ${propios.length} casas, ${muros.length} choques, ${D.carros.length} carros, ${revisados} pasos de gente libres en ${B.celdasConjuntos.length} celdas`)

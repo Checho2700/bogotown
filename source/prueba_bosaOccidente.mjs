@@ -60,9 +60,9 @@ for(const c of lista)assert(porterias.some(g=>g.abierta!==false&&aAnillo([g.x,g.
 const {lugar}=await import('../dist/bosaOccidenteRecetas.js');assert.equal(lugar(-12500,11770)?.k??0,lugar(-12500,11772)?.k??0)
 // Todo un conjunto sale con el mismo vestido.
 {
- const {barrioDe}=await import('../dist/casasBarrios.js');let probados=0
+ const {barrioDe,prepararReceta}=await import('../dist/casasComercio.js');let probados=0
  for(const c of lista){
-  const m=[0,1].map(k=>c.p.reduce((s,p)=>s+p[k],0)/c.p.length),id=Math.floor((m[0]+128)/256)+'_'+Math.floor((m[1]+243)/256),B=barrioDe(id),d=metros(id);if(!B?.conjunto||!d)continue
+  const m=[0,1].map(k=>c.p.reduce((s,p)=>s+p[k],0)/c.p.length),id=Math.floor((m[0]+128)/256)+'_'+Math.floor((m[1]+243)/256);await prepararReceta(id);const B=barrioDe(id),d=metros(id);if(!B?.conjunto||!d)continue
   const v=new Set();for(const e of d[1]){const o=[0,1].map(k=>e[3].reduce((s,p)=>s+p[k],0)/e[3].length);if(e[1]<5||!dentro(c.p,o)||aAnillo(o,c.p)<3)continue;const q={};B.vestir(q,{r:()=>.5,pisos:e[1],ficha:[2,2,2,2010,0],lote:500,predio:e});if(q.co)v.add(JSON.stringify([q.alto,q.lona]))}
   if(v.size){probados++;assert.equal(v.size,1,'bloques distintos en '+c.nombre)}
  }

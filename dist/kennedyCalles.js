@@ -2,7 +2,6 @@
 // y la Primero de Mayo. Las casas siguen siendo las de casasPopulares.js: aquí se le dice a su receta que en estos frentes hay
 // locales, y encima van la pintura viva, los avisos en vector, los toldos y los letreros salientes. Los nombres con coordenada
 // son de OpenStreetMap; los demás dicen sólo el oficio. También, los pompeyanos de las calles que mueren en un andén.
-import {barrios} from './casasBarrios.js'
 import {tools} from './parquesSalitre.js'
 import {escribe,arco} from './clinicasPiezas.js'
 import {letras} from './hospitalesNorte.js'
@@ -10,7 +9,7 @@ import {cadenas,logo,seEscribe,prepararLogos} from './cedritosLocales.js'
 import {vitrina as dibujada} from './kennedyOrienteComercio.js'
 import {vitrinasFontibon,pintor} from './fontibonCalles.js'
 import {prepararFamilias} from './casasPopulares.js'
-import {vitrinaPara,ponerVitrina,dibujoPara,tablero,encendida} from './narinoVitrinas.js'
+import {vitrinaPara,ponerVitrina,dibujoPara,tablero,encendida,anotarCalles} from './narinoVitrinas.js'
 import {palabras} from './narinoLamina.js'
 const {hypot,floor,min,max,abs,sin,round}=Math
 const celdaDe=(x,z)=>floor((x+128)/256)+'_'+floor((z+243)/256)
@@ -22,6 +21,8 @@ const calles={
  timiza:[[[-7846,11845],[-7773,11898],[-7723,11929],[-7582,11999],[-7505,12037],[-7485,12045]],16,['#b9583f','#e0d5bd','#79a3b8','#c9a14c','#9db08b'],['fruver','pan','comida','ferre','drogas','mercado','belleza','papel','fiesta','carnes']],
  mayo:[[[-6529,10775],[-6428,10689],[-6308,10581],[-6231,10509],[-6142,10426],[-6077,10365],[-6016,10314]],34,['#a8332e','#2c2f33','#d0a03a','#4c6f93','#b8b4aa'],['repuestos','frenos','lujos','llantas','motos','baterias','comida','bar','billar','ferre']]
 }
+// Las casas de la celda de al lado que dan a estas calles también llevan sus láminas.
+anotarCalles(Object.entries(calles).flatMap(([k,[l]])=>l.slice(1).map((p,i)=>[k,...l[i],...p])),36)
 export const celdasCalles='-24_41 -24_42 -25_41 -25_42 -25_43 -26_38 -26_39 -26_40 -26_42 -26_43 -27_40 -27_41 -27_42 -27_43 -28_46 -29_45 -29_46 -29_47 -29_48 -30_42 -30_43 -30_44 -30_45 -30_47 -31_44 -31_47 -24_40 -25_39'.split(' ')
 // oficio: [letreros, fondo, tinta, toldo]
 const oficios={salsa:[['SALSAMENTARIA','QUESOS Y JAMONES','LACTEOS'],'#7d1d3a','#ffffff','#a8332e'],drogas:[['DROGUERIA','DROGAS','FARMACIA'],'#f1efe8','#1f4f9c','#2f62a8'],moda:[['ROPA','MODA','ALMACEN','JEANS','PUNTO DE FABRICA'],'#26282c','#f2e9d2','#5b3f74'],
@@ -63,15 +64,14 @@ const adentro={salsa:'t0',drogas:'t3',moda:'t1',mercado:'t0',pan:'t2',cel:'t6',c
 // Lo que casasCalle.js saca al andén según el oficio.
 const rubro={salsa:'tienda',drogas:'drogueria',moda:'moda',mercado:'tienda',pan:'panaderia',cel:'celulares',carnes:'carnes',comida:'comida',belleza:'peluqueria',papel:'papeleria',zapatos:'moda',aves:'carnes',fruver:'fruver',electrico:'ferreteria',ferre:'ferreteria',repuestos:'llantas',frenos:'llantas',lujos:'llantas',llantas:'llantas',motos:'llantas',baterias:'llantas'}
 export {calles,oficios,conNombre,adentro,rubro,abc}
-const previas=new WeakMap()
 const pinta=(c,q)=>{ // un local se pinta entero: el primer piso y, a veces, el de arriba
  const [x,z]=q,k=calleDe(x,z);if(!k)return
  const l=calles[k][2],t=azar(x,z,1),color=l[floor(azar(x,z,2)*l.length)]
  if(t<.62){c.bajo=['panete',color];if(t<.36&&c.tipo!=='bloque'){c.tipo='pintado';c.alto=['pintado',color]}}
 }
-function envolver(nombre){
- const base=barrios[nombre];if(!base||previas.has(base))return
- const B={...base,
+/** La receta del barrio con estas calles encima (casasComercio.js). Lejos de ellas no cambia nada. */
+export function conCalles(base){
+ return {...base,preparar:prepararLogos,
   vestir(q,o){
    const r=o.predio[3],m=[0,1].map(k=>r.reduce((s,p)=>s+p[k],0)/r.length),calle=calleDe(...m)
    // El fondo del predio puede quedar más adentro que su frente: vale la esquina más cercana a la calle.
@@ -111,9 +111,7 @@ function envolver(nombre){
    }
    if(c.n)letreros(c,k,tableros);return r
   }}
- previas.set(B,1);barrios[nombre]=B
 }
-envolver('obKennedy');envolver('bosa')
 function letreros(c,k,tableros){
  const {n,x,z,u,v,L,P,b,cara,losa,col,cotas:{ANDEN,PISO1,PISO},vuelo=0,pisos}=c
  for(const [i,[s,y,o,w0,h0,{of,marca,texto}]] of tableros.entries()){

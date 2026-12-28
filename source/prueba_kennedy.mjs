@@ -86,16 +86,16 @@ for(const t of [...Object.values(K.oficios).flatMap(o=>o[0]),...K.conNombre.map(
 for(const [x,z,n,o] of K.conNombre){assert(!n.marca||cadenas[n.marca],'logo sin trazar '+n.marca);assert(K.calleDe(x,z)||K.calleDe(x+4,z)||K.calleDe(x-4,z)||K.calleDe(x,z+5)||K.calleDe(x,z-5),(n.marca??n)+' lejos de su calle');assert(K.oficios[o])}
 for(const m of Object.values(K.adentro))assert(m[0]==='+'||piezas[m]||piezas[m+'0'],'Interior ausente '+m);for(const r of Object.values(K.rubro))assert(piezas['ca_a_'+r+'0'],'Rubro ausente '+r)
 // Un frente de prueba por calle: el aviso va delante del muro, con sus letras del derecho y por delante del tablero.
-let avisos=0
+let avisos=0;const receta=K.conCalles(barrios.bosa)
 for(const k in K.calles){
  const [l]=K.calles[k],[a,b]=[l[1],l[2]??l[0]],L=hypot(b[0]-a[0],b[1]-a[1]),u=(b[0]-a[0])/L,v=(b[1]-a[1])/L,m=[(a[0]+b[0])/2,(a[1]+b[1])/2],o=9 // frente de ocho metros mirando al eje
  const X=m[0]-v*o-u*4,Z=m[1]+u*o-v*4,P=(s,y,d=0)=>[X+u*s+v*d,y,Z+v*s-u*d],caras=[],letrasDe=[]
  const c={n:2,id:7,lejos:.02,andenEn:()=>0,altura:()=>0,piso:0,x:X,z:Z,u,v,L:8,P,principal:true,pisos:2,vuelo:0,cotas:{ANDEN:.16,PISO1:2.72,PISO:2.5},q:{comercio:1,B:{}},T,col:q=>new T.Color(q),b:{face:(q,p)=>{caras.push(p);if(q==='carpinteria-gremios')letrasDe.push(p)}},cara:(q,e,s0,s1,y0,y1,d=0)=>caras.push([P(s0,y0,d),P(s0,y1,d),P(s1,y1,d),P(s1,y0,d)]),losa(){},poner(){}}
- const base=barrios.bosa.frente(c);assert.equal(base,undefined,'la receta común sigue pintando el frente');assert(caras.length>12,k+': frente sin aviso');avisos+=caras.length
+ const base=receta.frente(c);assert.equal(base,undefined,'la receta común sigue pintando el frente');assert(caras.length>12,k+': frente sin aviso');avisos+=caras.length
  const luz=p=>{const [q,r,s]=p.map(e=>new T.Vector3(...e)),n=r.sub(q).cross(s.sub(q));return n.x*v-n.z*u}
  assert(letrasDe.length&&letrasDe.every(p=>{const d=(p[0][0]-X)*v-(p[0][2]-Z)*u;return d>.12&&d<.2}),k+': sin letras delante del tablero')
  assert(letrasDe.filter(p=>luz(p)>0).length>letrasDe.length*.8,k+': letras de espaldas a la calle')
- assert(barrios.bosa.frente({...c,x:X+4000,z:Z-4000})===undefined)
+ assert(receta.frente({...c,x:X+4000,z:Z-4000})===undefined)
 }
 // ---------- Gente ----------
 const sinPaso=q=>edificios.some(r=>dentroDe(...q,r))||cajas.some(r=>dentroDe(...q,r)),lagos=['-26_47','-25_47','-25_46'].flatMap(c=>cuadra(c)[2].filter(z=>z[0]===3).map(z=>z[1]))

@@ -113,6 +113,3 @@ export const comercial=B=>({...B,
  vestir(q,c){B.vestir?.call(this,q,c);vestirComercio(q,c)},
  frente(c){const hecho=B.frente?.call(this,c);if(hecho!==true)frenteComercio(c);return hecho},
  andenFijo:(x,z)=>andenComercio(x,z)??B.andenFijo?.(x,z)})
-// Calles de Unir, entre Villas de Granada y el humedal: siguen destapadas. Van con la piel de tierra y cemento, no con losas.
-const sinPavimento='Calle 73 Calle 73A Calle 73B Calle 73C Calle 74 Calle 74B Calle 76 Calle 76A Calle 76 Bis Carrera 119A Carrera 119B Carrera 119B Bis Carrera 119C Carrera 120 Carrera 120A Carrera 120B Carrera 120C Carrera 120D Carrera 121 Carrera 122 Carrera 122A Carrera 122B Carrera 123A Carrera 123B Carrera 124 Carrera 124A Carrera 125 Carrera 125A Carrera 125B Carrera 126 Carrera 126A'
-export const destapadas=B=>({...B,fijas:{...B.fijas,...Object.fromEntries(sinPavimento.split(/ (?=C[ao][lr])/).map(n=>[n,'cemento']))}})

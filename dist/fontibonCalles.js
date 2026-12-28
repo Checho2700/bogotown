@@ -5,7 +5,7 @@
 // source/fontibon/comercio.mjs. Las vitrinas pintadas son la lámina -vitrinas; las que ella no trae se arman aquí en piezas planas.
 import {vitrinaPara,luzDe,dibujoPara,hayPalabra,tablero as tableroLamina,encendida,anotarCalles,azar} from './narinoVitrinas.js'
 import {porNegocio,popular} from './casasBase.js'
-import {ejes,reales,celdasCalles} from './fontibonCallesDatos.js'
+import {ejes,reales} from './fontibonCallesDatos.js'
 const {min,max,floor,round,hypot,abs,sin,cos,PI}=Math,N='#f1efe8',K='#24262a'
 
 // ancho: del eje a la fachada; parte: qué tantas casas sin negocio conocido abren local; alto: acabado y color de los pisos de arriba;
@@ -196,10 +196,6 @@ function oficioDe(calle,metros,lado){
 export const conFontibon=B=>({...B,
  vestir(q,a){B.vestir?.(q,a);vestirFontibon(q,a)},
  andenFijo:(x,z)=>{const c=sitioEn(x,z);return c?calles[c[0]].anden:B.andenFijo?.(x,z)}})
-/** Las celdas por donde pasan estas calles usan su receta de siempre con los frentes sumados; las demás no cargan la lámina de vitrinas. */
-export function vestirCeldas(barrios,celdasCasas){
- for(const c of celdasCalles){const q=celdasCasas.get(c);if(!q||!barrios[q[1]]||/Fontibon2$/.test(q[1]))continue;const k=q[1]+'Fontibon2';barrios[k]??=conFontibon(barrios[q[1]]);q[1]=k}
-}
 const BANDERAS={moda:'ROPA',calzado:'TENIS',celulares:'CELUS',optica:'LENTES',drogueria:'DROGAS',papeleria:'COPIAS',peluqueria:'CORTES',panaderia:'PAN',fruver:'FRUTAS',tienda:'VÍVERES',comida:'MENÚ',cafe:'CAFÉ',asadero:'POLLO',carnes:'CARNES',ferreteria:'LLAVES',variedades:'REGALOS',taller:'FRENOS',bicicletas:'BICIS',banco:'PAGOS',lavanderia:'LAVADO',flores:'FLORES',odontologia:'DIENTES',mascotas:'PERROS'}
 // ---------- Frente completo ----------
 export function frenteFontibon(c){
