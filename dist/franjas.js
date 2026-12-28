@@ -15,15 +15,17 @@ export function franjas(T,renderer){
    !t.flipY&&!t.mipmaps.length&&t.format===T.RGBAFormat&&t.type===T.UnsignedByteType)
  }
  const textura=t=>renderer.properties.get(t).__webglTexture
+ function sinMipmaps(subir){
+  const gl=renderer.getContext(),propia=Object.hasOwn(gl,'generateMipmap'),mipmaps=gl.generateMipmap
+  gl.generateMipmap=()=>{}
+  try{subir()}finally{if(propia)gl.generateMipmap=mipmaps;else delete gl.generateMipmap}
+ }
  // Three crea la textura con sus parámetros y su memoria, sin mandar la imagen ni calcular los mipmaps de una imagen vacía.
  function reservar(e){
-  const {t}=e,gl=renderer.getContext(),aviso=t.onUpdate,propia=Object.hasOwn(gl,'generateMipmap'),mipmaps=gl.generateMipmap
-  t.onUpdate=null;t.source.dataReady=false;gl.generateMipmap=()=>{}
-  try{t.needsUpdate=true;renderer.initTexture(t)}
-  finally{
-   t.source.dataReady=true;t.onUpdate=aviso
-   if(propia)gl.generateMipmap=mipmaps;else delete gl.generateMipmap
-  }
+  const {t}=e,aviso=t.onUpdate
+  t.onUpdate=null;t.source.dataReady=false
+  try{t.needsUpdate=true;sinMipmaps(()=>renderer.initTexture(t))}
+  finally{t.source.dataReady=true;t.onUpdate=aviso}
   e.gl=textura(t);e.fila=0
  }
  function enlazar(e,fn){
@@ -71,14 +73,15 @@ export function franjas(T,renderer){
   const {t}=e,i=t.image,p=renderer.properties.get(t)
   // Ya lo dibujaron: subió entero.
   if(!i.data||p.__version===t.version)return true
-  const desde=e.capa,hasta=Math.min(i.depth,desde+Math.max(1,Math.floor((plan.enJuego?CAPAS:CARGANDO)/bytes(i)))),aviso=t.onUpdate,mips=t.generateMipmaps
+  const desde=e.capa,hasta=Math.min(i.depth,desde+Math.max(1,Math.floor((plan.enJuego?CAPAS:CARGANDO)/bytes(i)))),aviso=t.onUpdate
   t.clearLayerUpdates()
   for(let k=desde;k<hasta;k++)t.addLayerUpdate(k)
-  // La primera reserva también los niveles; los mipmaps se calculan con la última, y sólo entonces se suelta la copia.
-  if(hasta<i.depth){t.onUpdate=null;if(desde)t.generateMipmaps=false}
-  try{renderer.initTexture(t)}finally{t.onUpdate=aviso;t.generateMipmaps=mips}
   e.capa=hasta
-  if(hasta>=i.depth)return true
+  // Los mipmaps se calculan con la última, y sólo entonces se suelta la copia. Antes se callan en la tarjeta: `generateMipmaps` hace
+  // parte de la llave con que Three guarda la textura, y al cambiarla estrenaba otra y se perdían las capas ya subidas.
+  if(hasta>=i.depth){renderer.initTexture(t);return true}
+  t.onUpdate=null
+  try{sinMipmaps(()=>renderer.initTexture(t))}finally{t.onUpdate=aviso}
   for(let k=hasta;k<i.depth;k++)t.addLayerUpdate(k)
   t.needsUpdate=true
   return false
