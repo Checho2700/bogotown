@@ -94,7 +94,7 @@ function vestirSuba(q,{r,pisos,lote,predio}){
  if(!sitio)return
  const [calle,metros,lado]=sitio,C=calles[calle],id=predio[0];if(azar(id,5)>(C.parte??1))return
  const l=C.rubros.split(' ')
- q.calle=calle;q.turno=floor(metros/PASO)+lado*3;q.puesto=[metros,lado];q.oficio=oficioDe(l,q.turno,lado)
+ q.calle_suba=calle;q.turno_suba=floor(metros/PASO)+lado*3;q.puesto_suba=[metros,lado];q.oficio_suba=oficioDe(l,q.turno_suba,lado)
  q.B=receta;q.semilla=id;q.comercio=1
  const alto=toma(r,C.alto),grande=lote>420
  Object.assign(q,{tipo:grande?(pisos>3?'bloque':'bodega'):alto[0],alto,abajo:alto[1],bajo:r()<.55?['panete',alto[0]==='tolete'||alto[0]==='tableta'?toma(r,['#c9bfa6','#8f8f88','#d8d3c4']):alto[1]]:r()<.5?['baldosa','#e6e2d8']:alto,
@@ -211,7 +211,7 @@ const BANDERAS={moda:'ROPA',calzado:'TENIS',celulares:'CELUS',optica:'LENTES',dr
 // ---------- Frente completo ----------
 export function frenteSuba(c){
  const {b,n,q,r,i,L,A,E,u,v,x,z,P,vuelo,pisos,techo,antepecho,principal,cara,poner,losa,col,lejos,andenEn,id,cotas:{ANDEN,PISO1,PISO}}=c
- const C=calles[q.calle],da=sitioEn(x+u*L/2,z+v*L/2,u,v)?.[0]===q.calle,w=E-A,y1=ANDEN+PISO1
+ const C=calles[q.calle_suba],da=sitioEn(x+u*L/2,z+v*L/2,u,v)?.[0]===q.calle_suba,w=E-A,y1=ANDEN+PISO1
  // Pisos de arriba: ventanal corrido en el segundo o ventanas por crujía.
  for(let k=1;k<pisos;k++){
   const y=y1+(k-1)*PISO,corrido=da&&q.vidriera&&k===1&&w>2.6,o=vuelo+lejos
@@ -236,7 +236,7 @@ export function frenteSuba(c){
  // Costado que no da a la calle: ventana con reja y ya.
  if(!da){if(n&&L>3)for(let j=0,m=max(1,round(L/4.5));j<m;j++){const s=(j+.5)*L/m;poner(j%2?'v1':'v0',s,ANDEN+andenEn(s)+.8,lejos,min(1.6,L/m-.7),1.3)}return true}
  // Primer piso: la puerta de la casa a un lado y el resto en locales.
- const puerta=L>4.3&&pisos>1?1.25:0,izq=q.turno%2,l=C.rubros.split(' '),m=max(1,round((L-puerta)/(L>14?3.9:3.3))),g=(L-puerta)/m
+ const puerta=L>4.3&&pisos>1?1.25:0,izq=q.turno_suba%2,l=C.rubros.split(' '),m=max(1,round((L-puerta)/(L>14?3.9:3.3))),g=(L-puerta)/m
  if(puerta){const s=izq?.62:L-.62,y=ANDEN+andenEn(s);poner(q.puerta,s,y,lejos,.95,2.2);if(n===2)losa(s-.55,s+.55,y-.02,.1,.24,col('#ffffff'),'cemento')}
  const largo=pisos>1?.74:.62,Y=pisos>1?y1-.12:2.62,O=(pisos>1?vuelo:0)+.05
  for(let j=0;j<m;j++){
@@ -258,10 +258,10 @@ export function frenteSuba(c){
   if(n===2&&azar(id,51+j)<.3){const T=col(toma(r,popular.toldos)),a=s0+.12,e=s0+g-.12,h1=Y-.02,h0=Y-.38,o1=O+.95,p=[P(a,h1,O),P(a,h0,o1),P(e,h0,o1),P(e,h1,O)];b.face('solid',[p[1],p[0],p[3],p[2]],T);b.face('solid',p,T.clone().multiplyScalar(.55));cara('solid',T.clone().multiplyScalar(.85),a,e,h0-.16,h0,o1)}
  }
  // Lona grande en el segundo piso, de los negocios que ocupan la casa entera.
- if(n&&pisos>2&&w>4.5&&w<9.5&&!q.vidriera&&azar(id,41)<.12){const t=oficios[q.oficio];tablero(c,A+.3,E-.3,y1+.7,1.45,vuelo+.03,C.tableros[(q.turno+2)%C.tableros.length],t[2],1,q.oficio)}
+ if(n&&pisos>2&&w>4.5&&w<9.5&&!q.vidriera&&azar(id,41)<.12){const t=oficios[q.oficio_suba];tablero(c,A+.3,E-.3,y1+.7,1.45,vuelo+.03,C.tableros[(q.turno_suba+2)%C.tableros.length],t[2],1,q.oficio_suba)}
  // Aviso en bandera, a dos caras, con el oficio en letras una debajo de otra.
  if(n===2&&pisos>1&&azar(id,43)<.26){
-  const t=BANDERAS[q.oficio]??'AQUÍ',f=izq?L-.4:.4,[fo,le]=C.tableros[(q.turno+1)%C.tableros.length],o0=vuelo+.1,o1=o0+.46,H=.24*t.length+.16,a=y1+.72,g=.05
+  const t=BANDERAS[q.oficio_suba]??'AQUÍ',f=izq?L-.4:.4,[fo,le]=C.tableros[(q.turno_suba+1)%C.tableros.length],o0=vuelo+.1,o1=o0+.46,H=.24*t.length+.16,a=y1+.72,g=.05
   for(const [e,O1,O2] of [[f-g,o1,o0],[f+g,o0,o1]]){
    b.face('solid',[P(e,a,O1),P(e,a+H,O1),P(e,a+H,O2),P(e,a,O2)],tono(fo));const d=e<f?-.008:.008,S=O2>O1?1:-1,m=(O1+O2)/2
    for(const [i,l] of [...t].entries())for(const z of palabra(l,.22).trazos)b.face('solid',z.map(([x,y])=>P(e+d,a+H-.08-(i+1)*.24+.04+y*.17,m+S*x*.17)).reverse(),tono(le))

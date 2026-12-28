@@ -63,7 +63,7 @@ export function vestirComercio(q,{r,predio}){
  if(!sitio)return
  const [calle,metros,lado]=sitio,C=calles[calle],id=predio[0],l=C.rubros.split(' ')
  // El oficio rota con los metros de calle, con otro paso en cada acera: dos vecinos no venden lo mismo.
- q.calle=calle;q.puesto=[metros,lado];q.turno=floor(metros/3.4)+lado*4;q.oficio=l[(q.turno+lado*5)%l.length]
+ q.calle_casablanca=calle;q.puesto_casablanca=[metros,lado];q.turno_casablanca=floor(metros/3.4)+lado*4;q.oficio_casablanca=l[(q.turno_casablanca+lado*5)%l.length]
  q.comercio=azar(id,5)<(C.casa??.12)?0:1
  q.moderno=q.comercio&&azar(id,9)<C.moderno
  if(q.tipo==='bodega'||q.tipo==='bloque')return
@@ -154,42 +154,42 @@ export function tablero(c,s0,s1,y,h,o,[fondo,letra],texto,oficio,estilo){
 // en ese piso queda sin pieza («nada»), y los pisos de arriba siguen siendo los suyos.
 export function frenteComercio(c){
  const {q,n,L,vuelo,principal,pisos,x,z,u,v,id,poner,lejos,andenEn,losa,col}=c
- if(q.previo){Object.assign(q,q.previo);q.previo=null}
- const C0=calles[q.calle]
+ if(q.previo_casablanca){Object.assign(q,q.previo_casablanca);q.previo_casablanca=null}
+ const C0=calles[q.calle_casablanca]
  if(!C0||!q.comercio||!principal||L<2.6||L>(C0.lejos?44:16)&&q.tipo==='bodega')return
- if(calleEn(x+u*L/2,z+v*L/2,10.5,u,v)!==q.calle)return
- const C=calles[q.calle],l=C.rubros.split(' '),y=.16+andenEn(L/2),grande=q.tipo==='bloque'||q.tipo==='bodega'
+ if(calleEn(x+u*L/2,z+v*L/2,10.5,u,v)!==q.calle_casablanca)return
+ const C=calles[q.calle_casablanca],l=C.rubros.split(' '),y=.16+andenEn(L/2),grande=q.tipo==='bloque'||q.tipo==='bodega'
  const puerta=pisos>1&&L>3.7&&!grande,libre=L-.24-(puerta?1.08:0),m=max(1,round(libre/3.1)),w=libre/m,lado=azar(id,3)<.5,s00=.12+(puerta&&lado?1.08:0)
  if(!n)return
  if(puerta){const s=lado?.62:L-.62;poner(q.puerta,s,y,lejos,.95,2.12);if(n===2)losa(s-.55,s+.55,y-.02,.1,.24,col('#ffffff'),'cemento')}
  // Una casa es casi siempre un solo negocio; de nueve metros en adelante, dos o más.
  const uno=L<9&&!grande,cierra=azar(id,21)
  for(let i=0;i<m;i++){
-  const s0=s00+i*w+.09,s1=s00+(i+1)*w-.09,s=(s0+s1)/2,e=uno||!i?q.oficio:l[(q.turno+i*2+3)%l.length],O=oficios[e],W=s1-s0
+  const s0=s00+i*w+.09,s1=s00+(i+1)*w-.09,s=(s0+s1)/2,e=uno||!i?q.oficio_casablanca:l[(q.turno_casablanca+i*2+3)%l.length],O=oficios[e],W=s1-s0
   // Una de cada siete cortinas está abajo, pero nunca la única.
   if(m>1&&i&&azar(id,31+i)<.24||m===1&&cierra<.07){poner(azar(id,33+i)<.6?'c0':'c2',s,y,lejos,W,2.3);continue}
   poner(O[0],s,y,lejos,W,2.3)
   const dibujo=vitrinas[e]
-  if(n===2&&dibujo){dibujo(taller(c,lejos+.014),s0+.05,s1-.05,y+.03,c,(q.turno+i*3+(id&3))%12)
+  if(n===2&&dibujo){dibujo(taller(c,lejos+.014),s0+.05,s1-.05,y+.03,c,(q.turno_casablanca+i*3+(id&3))%12)
    const k=taller(c,lejos+.09),t=q.moderno?'#1f2124':'#c9ccca';k.r(s0,s0+.07,y,y+2.3,t);k.r(s1-.07,s1,y,y+2.3,t);k.r(s0,s1,y+2.2,y+2.34,t)}
  }
  // Tablero sobre los locales: uno corrido, o uno por local si venden cosas distintas.
  const Y=pisos>1?vuelo?2.5:2.58:2.46,h=q.moderno?1.02:pisos>1?.62+azar(id,51)*.24:.6,o=(pisos>1?vuelo:0)+.05,k=uno?1:m
- const comun=porNegocio[oficios[q.oficio][1]]?.[0];if(n===2&&comun)poner(comun,L/2,Y+.12,o+.02,1.1,.24)
+ const comun=porNegocio[oficios[q.oficio_casablanca][1]]?.[0];if(n===2&&comun)poner(comun,L/2,Y+.12,o+.02,1.1,.24)
  for(let i=0;i<k;i++){
-  const a=(uno?s00:s00+i*w)+.05,b=(uno?s00+libre:s00+(i+1)*w)-.05,e=uno||!i?q.oficio:l[(q.turno+i*2+3)%l.length],t=oficios[e],par=q.moderno?C.tableros.find(p=>p[0]==='#1f2124')??['#1f2124',N]:C.tableros[(q.turno+i)%C.tableros.length]
-  tablero(c,a,b,Y,h,o,par,t[2+(floor((q.turno+i)/3)+(id&3))%(t.length-2)],e,floor(azar(id,61+i)*4))
+  const a=(uno?s00:s00+i*w)+.05,b=(uno?s00+libre:s00+(i+1)*w)-.05,e=uno||!i?q.oficio_casablanca:l[(q.turno_casablanca+i*2+3)%l.length],t=oficios[e],par=q.moderno?C.tableros.find(p=>p[0]==='#1f2124')??['#1f2124',N]:C.tableros[(q.turno_casablanca+i)%C.tableros.length]
+  tablero(c,a,b,Y,h,o,par,t[2+(floor((q.turno_casablanca+i)/3)+(id&3))%(t.length-2)],e,floor(azar(id,61+i)*4))
  }
  if(n===2&&!q.moderno&&azar(id,71)<.42){// Toldo corrido bajo el tablero.
-  const t=azar(id,73)<.5?q.toldo:C.tableros[(q.turno+1)%C.tableros.length][0],a=s00+.04,b=s00+libre-.04,D=(pisos>1?vuelo:0)+.95,Q=[c.P(a,2.44+y-.16,.04),c.P(b,2.44+y-.16,.04),c.P(b,2.2+y-.16,D),c.P(a,2.2+y-.16,D)];c.b.face('solid',Q,col(t));c.b.face('solid',[...Q].reverse(),col(t).multiplyScalar(.6))
+  const t=azar(id,73)<.5?q.toldo:C.tableros[(q.turno_casablanca+1)%C.tableros.length][0],a=s00+.04,b=s00+libre-.04,D=(pisos>1?vuelo:0)+.95,Q=[c.P(a,2.44+y-.16,.04),c.P(b,2.44+y-.16,.04),c.P(b,2.2+y-.16,D),c.P(a,2.2+y-.16,D)];c.b.face('solid',Q,col(t));c.b.face('solid',[...Q].reverse(),col(t).multiplyScalar(.6))
   const fr=taller(c,D);for(let i=0,N=max(4,round(libre/.5)),g=(b-a)/N;i<N;i++)fr.r(a+i*g,a+(i+1)*g,2.02+y-.16,2.2+y-.16,i%2?'#ece9e0':t)
  }
  // Aviso de lado, perpendicular a la fachada: caja delgada de dos caras.
- if(n===2&&pisos>1&&azar(id,81)<.2){const par=C.tableros[(q.turno+2)%C.tableros.length],s=azar(id,83)<.5?.3:L-.3,a=vuelo+.08,F=col(par[0]),y0=3.35
+ if(n===2&&pisos>1&&azar(id,81)<.2){const par=C.tableros[(q.turno_casablanca+2)%C.tableros.length],s=azar(id,83)<.5?.3:L-.3,a=vuelo+.08,F=col(par[0]),y0=3.35
   for(const d of [-.05,.05]){const Q=[c.P(s+d,y0,a),c.P(s+d,y0,a+.75),c.P(s+d,y0+.75,a+.75),c.P(s+d,y0+.75,a)];c.b.face('solid',d<0?Q:[...Q].reverse(),F)}
   taller(c,a+.75).r(s-.05,s+.05,y0,y0+.75,par[0])}
  // Se apaga lo que casasPopulares.js pondría en este piso, sólo para este lado.
- q.previo={comercio:q.comercio,puerta:q.puerta,garaje:q.garaje,reja:q.reja}
+ q.previo_casablanca={comercio:q.comercio,puerta:q.puerta,garaje:q.garaje,reja:q.reja}
  if(!grande)Object.assign(q,{comercio:0,puerta:'nada',garaje:'nada',reja:'nada'})
 }
 

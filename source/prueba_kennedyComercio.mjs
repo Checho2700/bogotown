@@ -23,8 +23,8 @@ try{
  const cuenta={},fila=[],celdas=new Set();let casasN=0
  for(const id of mias)for(const p of datos[id][1]){
   const f=fichas[bloqueDe(id)]?.[id]?.[p[0]];if(!f)continue
-  const q={B:{},comercio:f[4]};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle)continue
-  casasN++;celdas.add(id);const o=cuenta[q.calle]??={};o[q.oficio??'casa']=(o[q.oficio??'casa']??0)+1;if(q.oficio)fila.push([q.calle+q.puesto[1],q.puesto[0],q.oficio])
+  const q={B:{},comercio:f[4]};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle_patio)continue
+  casasN++;celdas.add(id);const o=cuenta[q.calle_patio]??={};o[q.oficio_patio??'casa']=(o[q.oficio_patio??'casa']??0)+1;if(q.oficio_patio)fila.push([q.calle_patio+q.puesto_patio[1],q.puesto_patio[0],q.oficio_patio])
  }
  assert.deepEqual(Object.keys(cuenta).sort(),Object.keys(C.calles).sort(),'una calle quedó sin casas')
  for(const k in cuenta){const n=Object.values(cuenta[k]).reduce((a,b)=>a+b,0);assert.ok(Object.keys(cuenta[k]).length>=7,'pocos oficios en '+k);assert.ok(n>25,'pocas casas en '+k)}
@@ -38,7 +38,7 @@ try{
    const calle=Object.keys(C.calles).find(k=>C.calles[k].rubros.split(' ').includes(e)),l=C.calles[calle].rubros.split(' '),[a,b,c,d,w]=G.ejes[calle][0],h=Math.hypot(c-a,d-b),u=(c-a)/h,v=(d-b)/h
    let hecho=false
    for(let turno=0;turno<400&&!hecho;turno++)for(const id of [7,11,29]){
-    const piezas=[],caras=[],q={calle,oficio:e,turno,lado:0,comercio:1,tipo:grande?'bodega':'panete',puerta:'p0',B:{toldos:['#a8483e','#54739a']}},L=3.4
+    const piezas=[],caras=[],q={calle_patio:calle,oficio_patio:e,turno_patio:turno,lado_patio:0,comercio:1,tipo:grande?'bodega':'panete',puerta:'p0',B:{toldos:['#a8483e','#54739a']}},L=3.4
     const P=(s,y,o=0)=>[s,y,o],x=(a+c)/2+v*(w+3)-u*L/2,z=(b+d)/2-u*(w+3)-v*L/2
     const k={q,n,L,vuelo:.5,principal:true,pisos:3,x,z,u,v,id,lejos:.02,andenEn:()=>0,cotas:{ANDEN:.16},col:c=>new T.Color(c),b:{face:(m,p)=>caras.push(p)},P,poner:(m,s,y,o,w,h)=>piezas.push([m,s,y,w,h]),losa(){},cara:(m,c,s0,s1,y0,y1,o=0)=>caras.push([[s0,y0,o],[s1,y1,o]])}
     if(grande)C.frenteComercio(k);else assert.ok(C.localComercio(k),'no arma el local')

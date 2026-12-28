@@ -118,8 +118,8 @@ function aLaCalle(q,{r,pisos,predio}){
  if(!sitio)return
  const [calle,metros,lado]=sitio,C=calles[calle],id=predio[0],l=C.rubros.split(' ')
  if(azar(id,5)>C.vivas)return
- q.sf=calle;q.comercio=1;q.turno=floor(metros/6.2)+lado*4;q.semillaSf=id
- q.oficio=l[(q.turno*3+lado*5+floor(q.turno/l.length))%l.length]
+ q.sf=calle;q.comercio=1;q.turno_santafe=floor(metros/6.2)+lado*4;q.semillaSf=id
+ q.oficio_santafe=l[(q.turno_santafe*3+lado*5+floor(q.turno_santafe/l.length))%l.length]
  if(q.tipo==='bodega'||q.tipo==='bloque')return
  if(r()<.7){const a=C.alto[floor(r()*C.alto.length)];q.alto=[a[0],a[1]];q.bajo=r()<.6?q.alto:q.bajo;if(q.muro[0]!=='tolete')q.muro=['panete','#c4beb0'];q.recerco=a[0]==='panete'&&r()<.7?'#ece6d6':null}
  q.vuelo=0
@@ -141,11 +141,11 @@ function frenteComercio(c,base){
   }
   if(n===2&&pisos>1)losa(0,L,ANDEN+PISO1+.02,.14,.1,col('#cfc8b8'))
  }
- if(!n){cara('solid',col('#2c2a28'),L*.08,L*.92,ANDEN+.1,ANDEN+2.2,lejos);cara('solid',col(C.tableros[q.turno%C.tableros.length][0]),L*.04,L*.96,ANDEN+2.3,ANDEN+2.9,lejos+.03);return true}
+ if(!n){cara('solid',col('#2c2a28'),L*.08,L*.92,ANDEN+.1,ANDEN+2.2,lejos);cara('solid',col(C.tableros[q.turno_santafe%C.tableros.length][0]),L*.04,L*.96,ANDEN+2.3,ANDEN+2.9,lejos+.03);return true}
  const id=q.semillaSf,l=C.rubros.split(' '),porton=pisos>1&&L>4.6?1.15:0,izq=azar(id,29)<.5,a0=porton&&izq?porton:0,W0=L-porton,m=max(1,round(W0/(grande?6:q.sf==='nie'||q.sf==='k13'?6.2:4.6))),w=W0/m
  if(porton){const s=izq?porton/2+.05:L-porton/2-.05,y=ANDEN+andenEn(s);poner(q.B.familia==='-antiguas'?(azar(id,31)<.5?'an_pr1':'an_pe0'):'p3',s,y,lejos,.95,min(2.2,alto-y));if(n===2)losa(s-.62,s+.62,y-.04,.12,.3,col('#a49a88'))}
  for(let i=0;i<m;i++){
-  const s0=a0+i*w+.16,s1=a0+(i+1)*w-.16,s=(s0+s1)/2,y=max(ANDEN+andenEn(s0),ANDEN+andenEn(s1)),o=oficios[i?l[((q.turno+i)*3+floor(q.turno/l.length))%l.length]:q.oficio],j=azar(id,17+i),par=C.tableros[(q.turno+i*2)%C.tableros.length]
+  const s0=a0+i*w+.16,s1=a0+(i+1)*w-.16,s=(s0+s1)/2,y=max(ANDEN+andenEn(s0),ANDEN+andenEn(s1)),o=oficios[i?l[((q.turno_santafe+i)*3+floor(q.turno_santafe/l.length))%l.length]:q.oficio_santafe],j=azar(id,17+i),par=C.tableros[(q.turno_santafe+i*2)%C.tableros.length]
   const H=min(2.15,alto-.1-y);if(H<1.5)continue
   // Uno de cada nueve está cerrado: cortina abajo, como en cualquier cuadra.
   if(j<.11)poner(j<.05?'c2':'c0',s,y,lejos,s1-s0,H);else vitrina(c,o[0],s0,s1,y,H,lejos,(id+i*7)>>>0)

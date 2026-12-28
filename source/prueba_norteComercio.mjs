@@ -20,7 +20,7 @@ try{
   const d=await leer(id);await casas.prepararCelda(id);const caras=[0,0]
   for(const [k,nivel] of [2,1].entries()){const b={face(){caras[k]++},box(){},rod(){}};for(const _ of casas.dibujar(b,{id},nivel,{0:d[0],1:d[1],3:[]},plano,T,{carpinteria:{},pielPopular:{}}));}
   assert.ok(caras[1]<caras[0]*.6,'la versión de lejos de '+id+' pesa casi lo mismo')
-  for(const p of d[1]){const q={B:{}};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle)continue;n++;const o=q.comercio?q.oficio:'casa';fila.push([q.calle+q.puesto[1],q.puesto[0],o]);(cuenta[q.calle]??={})[o]=(cuenta[q.calle][o]??0)+1}
+  for(const p of d[1]){const q={B:{}};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle_norte)continue;n++;const o=q.comercio?q.oficio_norte:'casa';fila.push([q.calle_norte+q.puesto_norte[1],q.puesto_norte[0],o]);(cuenta[q.calle_norte]??={})[o]=(cuenta[q.calle_norte][o]??0)+1}
  }
  for(const k in C.ejesComercio){assert.ok(cuenta[k],'sin casas en '+k);const m=Object.values(cuenta[k]).reduce((a,b)=>a+b,0);assert.ok(Object.keys(cuenta[k]).length>=5,'pocos oficios en '+k);assert.ok((cuenta[k].casa??0)<m*.35,'casi todo es casa en '+k)}
  fila.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]);const iguales=fila.filter((f,i)=>i&&f[2]!=='casa'&&f[0]===fila[i-1][0]&&f[2]===fila[i-1][2]).length

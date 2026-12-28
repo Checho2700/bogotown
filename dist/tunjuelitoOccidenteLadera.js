@@ -10,7 +10,7 @@ const TELAS=['#ece9e0','#b52f4a','#2f5f8f','#e0b84a','#7aa08a','#c98a9a','#4a4d5
 export const tono=(a,k)=>{const h=Math.imul(a^k*7919,0x9e3779b1)>>>0;return ((Math.imul(h^h>>>15,0x85ebca6b)^h>>>13)>>>0)/4294967296}
 const celdaDe=([x,z])=>floor((x+128)/256)+'_'+floor((z+243)/256)
 export function vestirLadera(q,{pisos,predio,lote}){
- if(q.calle||q.tipo==='bodega'||q.tipo==='bloque'||!MIAS.has(celdaDe(predio[3][0])))return
+ if(q.calle_venecia||q.tipo==='bodega'||q.tipo==='bloque'||!MIAS.has(celdaDe(predio[3][0])))return
  const id=predio[0]
  // Con frente a dos calles de distinta altura, el volado del segundo piso quedaba a la altura de la cabeza en la de arriba.
  if(q.vuelo){const g=predio[3],l=(predio[4]??[]).map(i=>[g[i],g[(i+1)%g.length]]).filter(([a,b])=>a&&b),h=l.map(([a,b])=>[altura(...a),altura(...b),hypot(a[0]-b[0],a[1]-b[1])]);if(h.length){const p=h.reduce((m,e)=>e[2]>m[2]?e:m),y=(p[0]+p[1])/2;if(h.some(e=>max(e[0],e[1])>y+.85))q.vuelo=0}}

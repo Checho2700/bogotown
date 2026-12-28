@@ -19,7 +19,7 @@ try{
   if(!celdasCasas.get(id))continue
   await casas.prepararCelda(id);const d=datos[id],caras=[[],[]]
   for(const [k,n] of [2,1].entries()){const b={face:(m,p,c)=>{caras[k].push([m,p,c])},box(){},rod(){}};for(const _ of casas.dibujar(b,{id},n,{1:d[1],0:d[0],3:[]},plano,T,{carpinteria:{},pielPopular:{}}));}
-  for(const p of d[1]){const q={B:{},r:Math.random};vestir(q,{r:()=>.3,predio:p,pisos:Math.max(1,p[1]),lote:area(p[3])});if(q.calle){casasN++;fila.push([q.calle+q.puesto[1],q.puesto[0],q.oficio]);const o=cuenta[q.calle]??={};o[q.comercio?q.oficio:'casa']=(o[q.comercio?q.oficio:'casa']??0)+1}}
+  for(const p of d[1]){const q={B:{},r:Math.random};vestir(q,{r:()=>.3,predio:p,pisos:Math.max(1,p[1]),lote:area(p[3])});if(q.calle_suba){casasN++;fila.push([q.calle_suba+q.puesto_suba[1],q.puesto_suba[0],q.oficio_suba]);const o=cuenta[q.calle_suba]??={};o[q.comercio?q.oficio_suba:'casa']=(o[q.comercio?q.oficio_suba:'casa']??0)+1}}
   assert.ok(caras[1].length<caras[0].length*.6,'la versión de lejos de '+id+' pesa casi lo mismo')
  }
  for(const k in C.ejesSuba){assert.ok(cuenta[k],'sin casas en '+k);const n=Object.values(cuenta[k]).reduce((a,b)=>a+b,0);assert.ok(Object.keys(cuenta[k]).length>=4,'pocos oficios en '+k);assert.ok(n>15,'pocas casas en '+k)}

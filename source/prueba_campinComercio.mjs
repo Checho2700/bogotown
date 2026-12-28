@@ -31,7 +31,7 @@ try{
   }
   vitrinas+=visto.size;if(process.env.VER)console.log(id,d[1].length,'predios',tri.join(' / '))
   assert.ok(tri[1]<tri[2]*.6,'la versión de lejos de '+id+' pesa casi lo mismo')
-  for(const p of d[1]){const q={B:{},comercio:1,r:Math.random};C.vestirComercio(q,{r:()=>.3,predio:p,pisos:2});if(q.calle){casasN++;cuenta[q.calle]=(cuenta[q.calle]??0)+1}}
+  for(const p of d[1]){const q={B:{},comercio:1,r:Math.random};C.vestirComercio(q,{r:()=>.3,predio:p,pisos:2});if(q.calle_campin){casasN++;cuenta[q.calle_campin]=(cuenta[q.calle_campin]??0)+1}}
  }
  assert.ok(vitrinas>celdas.size,'casi no salen vitrinas: '+vitrinas);for(const k in C.ejesComercio)assert.ok(cuenta[k]>20,'pocos locales en '+k+': '+cuenta[k])
  // Un frente solo: el tablero va sobre 1,8 m, dentro de su casa y a menos de dos metros de la pared; y siempre hay un local abierto.
@@ -39,7 +39,7 @@ try{
  for(const calle in C.callesComercio)for(let id=1;id<30;id++){
   const visto=[],P=(s,y,o=0)=>[s,y,o];let ab=0
   const [e,f]=C.ejesComercio[calle][0],l=Math.hypot(f[0]-e[0],f[1]-e[1]),u=(f[0]-e[0])/l,v=(f[1]-e[1])/l
-  C.frenteComercio({q:{calle,puesto:[20,0],turno:id,comercio:1,tipo:'panete',toldo:'#a8483e',B:{}},n:2,L:9,vuelo:.5,principal:true,pisos:3,x:(e[0]+f[0])/2-v*8-u*4.5,z:(e[1]+f[1])/2+u*8-v*4.5,u,v,id,poner(m,s,y){if(y<1&&m!=='c0'&&m!=='p1'&&m!=='m0')ab++},lejos:.02,andenEn:()=>0,altura:()=>0,piso:0,col:c=>new T.Color(c),b:{face:(m,p)=>visto.push(...p)},P,cara:(m,c,a,e,l,h,o=0)=>{if(o<.05&&l<1.8)ab++;visto.push(P(a,l,o),P(e,h,o))}})
+  C.frenteComercio({q:{calle_campin:calle,puesto_campin:[20,0],turno_campin:id,comercio:1,tipo:'panete',toldo:'#a8483e',B:{}},n:2,L:9,vuelo:.5,principal:true,pisos:3,x:(e[0]+f[0])/2-v*8-u*4.5,z:(e[1]+f[1])/2+u*8-v*4.5,u,v,id,poner(m,s,y){if(y<1&&m!=='c0'&&m!=='p1'&&m!=='m0')ab++},lejos:.02,andenEn:()=>0,altura:()=>0,piso:0,col:c=>new T.Color(c),b:{face:(m,p)=>visto.push(...p)},P,cara:(m,c,a,e,l,h,o=0)=>{if(o<.05&&l<1.8)ab++;visto.push(P(a,l,o),P(e,h,o))}})
   assert.ok(ab>0,'casa sin local abierto en '+calle+' '+id);abiertos+=ab
   const mal=visto.filter(([s,y,o])=>!(s>-.4&&s<9.4&&y>.1&&y<9&&o<1.75&&o>=0)||o>.1&&y<1.8);assert.ok(visto.length>15&&!mal.length,'tablero fuera de su sitio en '+calle+' '+id+' '+mal.slice(0,3).map(p=>p.map(v=>v.toFixed(2))).join(' | '))
  }

@@ -19,7 +19,7 @@ try{
   const d=await leer(id);await casas.prepararCelda(id);const caras=[0,0,0]
   for(const nivel of [0,1,2]){const b={face(m,p,c,uv){caras[nivel]++;assert.ok(p.every(q=>q.every(Number.isFinite)),'punto roto en '+id);if(m==='carpinteria')assert.ok(!propias.has(uv[4].toFixed(4)+uv[7].toFixed(4)),'pieza sin cambiar en '+id+' '+uv)},box(){},rod(){}};for(const _ of casas.dibujar(b,{id},nivel,{0:d[0],1:d[1],3:[]},plano,T,{carpinteria:{},pielPopular:{}}));}
   assert.ok(caras[1]<caras[2]*.6,'la versión media de '+id+' pesa casi lo mismo')
-  for(const p of d[1]){const q={B:{}};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle)continue;n++;const o=q.comercio?q.oficio:'casa';fila.push([q.calle+q.puesto[1],q.puesto[0],o]);(cuenta[q.calle]??={})[o]=(cuenta[q.calle][o]??0)+1}
+  for(const p of d[1]){const q={B:{}};C.vestirComercio(q,{r:()=>.3,predio:p});if(!q.calle_estancia)continue;n++;const o=q.comercio?q.oficio_estancia:'casa';fila.push([q.calle_estancia+q.puesto_estancia[1],q.puesto_estancia[0],o]);(cuenta[q.calle_estancia]??={})[o]=(cuenta[q.calle_estancia][o]??0)+1}
  }
  for(const k in C.ejesComercio){assert.ok(cuenta[k],'sin casas en '+k);const m=Object.values(cuenta[k]).reduce((a,b)=>a+b,0);assert.ok(m>25&&Object.keys(cuenta[k]).length>=6,'pocos oficios en '+k);assert.ok((cuenta[k].casa??0)<m*.35,'casi todo es casa en '+k)}
  fila.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]);const iguales=fila.filter((f,i)=>i&&f[2]!=='casa'&&f[0]===fila[i-1][0]&&f[2]===fila[i-1][2]).length
@@ -28,7 +28,7 @@ try{
  const espera={tienda:'ca_estantes',ferreteria:'ca_ferreteria',taller:'ca_taller',asadero:'ca_asadero',variedades:'ca_colgados',carnes:'ca_carnes',moda:'t1',calzado:'ca_zapatos',celulares:'ca_colgados'}
  for(const k in C.callesComercio){const [a,b]=C.ejesComercio[k][0],l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=(b[0]-a[0])/l,v=(b[1]-a[1])/l
   for(const [id,oficio] of C.callesComercio[k].rubros.split(' ').entries()){const visto=[],local=[],lote={face:(m,p,c,uv)=>(m==='solid'&&!local.abre?visto.push(...p):local.push([m,p,uv]))},x=a[0]+u*(l/2-3),z=a[1]+v*(l/2-3)
-   const c={q:{calle:k,oficio,turno:id*3,comercio:1,tipo:'panete',B:{}},n:2,L:6,vuelo:.5,principal:true,pisos:3,x,z,u,v,id:id+1,piso:0,altura:plano,poner(){},lejos:.02,andenEn:plano,col:c=>({c,multiplyScalar(){return this}}),b:lote,P:(s,y,o=0)=>[s,y,o],cara:(m,c,a,e,y,h,o=0)=>visto.push([a,y,o],[e,h,o])}
+   const c={q:{calle_estancia:k,oficio_estancia:oficio,turno_estancia:id*3,comercio:1,tipo:'panete',B:{}},n:2,L:6,vuelo:.5,principal:true,pisos:3,x,z,u,v,id:id+1,piso:0,altura:plano,poner(){},lejos:.02,andenEn:plano,col:c=>({c,multiplyScalar(){return this}}),b:lote,P:(s,y,o=0)=>[s,y,o],cara:(m,c,a,e,y,h,o=0)=>visto.push([a,y,o],[e,h,o])}
    C.frenteComercio(c);assert.ok(visto.every(([s,y,o])=>s>-.01&&s<6.01&&y<5.7&&(o<1?y>1.8:y>1.85&&o<1.6)),'tablero fuera de su sitio en '+k+' '+oficio)
    C.instalar(c);local.abre=true;const [ua,ug,ue,uk]=piezas['or_'+oficio],Q=(s,y)=>[x+u*s,y,z+v*s];lote.face('carpinteria',[Q(1,.16),Q(1,2.4),Q(3.7,2.4),Q(3.7,.16)],0xffffff,[ue,1-ug,ue,1-uk,ua,1-uk,ua,1-ug])
    assert.ok(local.length>1,'sin vitrina: '+oficio);const pieza=espera[oficio]

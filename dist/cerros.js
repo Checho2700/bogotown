@@ -43,8 +43,11 @@ const frag=sombraNubesGLSL+sombraCerrosGLSL+aireSimpleGLSL+ortoGLSL+verdorGLSL+`
    if(puesta)discard;
    #endif
   }else
-  #endif
+  // A pie, donde no hay cuadra armada (el borde del mapa y sus huecos) el relieve llega hasta los pies; si no, el piso salía blanco.
+  if(d<215.&&texture2D(cuadras,(mundo.xz+vec2(128.,243.))/4096.).r>.5)discard;
+  #else
   if(d<215.)discard;
+  #endif
   // El relieve de la terminal sigue hasta 24 km. La bruma de la
   // ciudad ya se encarga del suelo plano por debajo de los cerros.
   if(d>21500.&&fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<smoothstep(21500.,23500.,d))discard;

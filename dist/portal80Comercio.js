@@ -94,7 +94,7 @@ export const conComercio=base=>({...base,andenFijo:andenComercio,
   if(!sitio)return base.vestir?.(q,ctx)
   const [calle,metros,lado]=sitio,C=calles[calle],id=predio[0],l=C.rubros.split(' ')
   // El oficio rota con los metros de calle, con otro paso en cada acera: dos vecinos no venden lo mismo ni repiten tablero.
-  q.calle=calle;q.puesto=[metros,lado];q.turno=floor(metros/5.6)+lado*3;q.oficio=oficioDe(l,q.turno,lado);q.B=variante(q.B,q.oficio)
+  q.calle_granada=calle;q.puesto_granada=[metros,lado];q.turno_granada=floor(metros/5.6)+lado*3;q.oficio_granada=oficioDe(l,q.turno_granada,lado);q.B=variante(q.B,q.oficio_granada)
   // Una de cada seis sigue siendo casa: puerta, garaje y ventana.
   q.comercio=azar(id,5)<.84?1:q.comercio
   base.vestir?.(q,ctx)
@@ -116,16 +116,16 @@ function tablero(c,s0,s1,y,h,o,[fondo,letra],texto,borde){
 }
 function tableros(c){
  const {q,n,L,vuelo,principal,pisos,x,z,u,v,id,poner}=c
- if(!q.calle||!q.comercio||!principal||!n||L<2.4)return
- if(calleEn(x+u*L/2,z+v*L/2,17)!==q.calle)return
- const C=calles[q.calle],l=C.rubros.split(' '),grande=q.tipo==='bloque'||q.tipo==='bodega',m=grande||L>9?max(1,round(L/(grande?6:5.5))):1,w=L/m
+ if(!q.calle_granada||!q.comercio||!principal||!n||L<2.4)return
+ if(calleEn(x+u*L/2,z+v*L/2,17)!==q.calle_granada)return
+ const C=calles[q.calle_granada],l=C.rubros.split(' '),grande=q.tipo==='bloque'||q.tipo==='bodega',m=grande||L>9?max(1,round(L/(grande?6:5.5))):1,w=L/m
  const y=grande?2.72:vuelo?2.5:2.36,h=grande?.95:pisos>1?.84:.7,o=vuelo+.12
  for(let i=0;i<m;i++){
-  const s0=i*w+.06,s1=(i+1)*w-.06,e=i?oficioDe(l,q.turno+i,q.puesto[1]):q.oficio,t=oficios[e],j=azar(id,17+i),par=C.tableros[(q.turno+i)%C.tableros.length]
+  const s0=i*w+.06,s1=(i+1)*w-.06,e=i?oficioDe(l,q.turno_granada+i,q.puesto_granada[1]):q.oficio_granada,t=oficios[e],j=azar(id,17+i),par=C.tableros[(q.turno_granada+i)%C.tableros.length]
   // Una de cada seis conserva el aviso pintado que ya trae la casa.
   if(!grande&&m===1&&j<.16)continue
-  tablero(c,s0,s1,y,h,o,par,t[1+(floor((q.turno+i)/3)+(id&1))%(t.length-1)],j>.55)
+  tablero(c,s0,s1,y,h,o,par,t[1+(floor((q.turno_granada+i)/3)+(id&1))%(t.length-1)],j>.55)
  }
  // Aviso grande sobre el segundo piso, como en las casas que son un solo negocio.
- if(!grande&&pisos>2&&L>4&&azar(id,41)<C.valla){const t=oficios[q.oficio];tablero(c,.12,L-.12,3.62,1.7,vuelo+.05,C.tableros[floor(azar(id,43)*C.tableros.length)],t[1],true)}
+ if(!grande&&pisos>2&&L>4&&azar(id,41)<C.valla){const t=oficios[q.oficio_granada];tablero(c,.12,L-.12,3.62,1.7,vuelo+.05,C.tableros[floor(azar(id,43)*C.tableros.length)],t[1],true)}
 }

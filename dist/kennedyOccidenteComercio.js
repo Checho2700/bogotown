@@ -91,10 +91,10 @@ export function vestirComercio(q,{r,predio}){
  for(let i=0;i<ring.length;i++){const [x,z]=ring[i],[X,Z]=ring[(i+1)%ring.length],L=hypot(X-x,Z-z);if(L<2.2||L<=mejor)continue;const s=sitioEn((x+X)/2,(z+Z)/2,6.5);if(s){sitio=s;mejor=L}}
  if(!sitio)return
  const [calle,metros,lado]=sitio,C=calles[calle],id=predio[0],l=C.rubros.split(' ')
- q.calle=calle;q.puesto=[metros,lado];q.turno=((floor(metros/5.8)+lado*3)%5040+5040)%5040;q.lado=lado
+ q.calle_patio=calle;q.puesto_patio=[metros,lado];q.turno_patio=((floor(metros/5.8)+lado*3)%5040+5040)%5040;q.lado_patio=lado
  // Manda la ficha de Catastro: donde hay comercio se abre local, y en una de cada cuatro de las demás también.
- q.comercio=azar(id,5)<(q.comercio?.96:.26)?1:0;delete q.oficio;if(!q.comercio)return
- q.oficio=oficioEn(l,q.turno,lado);q.B=variante(q.B,q.oficio);delete q.diseno
+ q.comercio=azar(id,5)<(q.comercio?.96:.26)?1:0;delete q.oficio_patio;if(!q.comercio)return
+ q.oficio_patio=oficioEn(l,q.turno_patio,lado);q.B=variante(q.B,q.oficio_patio);delete q.diseno
  if(q.tipo==='bodega'||q.tipo==='bloque')return
  if(r()<.76){const [m,c]=C.alto[floor(r()*C.alto.length)];q.alto=[m,c];if(q.tipo==='obra')q.tipo=m;q.bajo=r()<.5&&!['tolete','tableta','laja','mosaico','juntaBlanca'].includes(m)?[m,c]:['panete',q.abajo]}
 }
@@ -167,12 +167,12 @@ function vitrina(c,oficio,s,W,y,id){
 const cortinas=['c0','c2','c0','c4','c5']
 // Primer piso completo: puerta de la casa, uno a cuatro locales, tableros y toldos.
 function primerPiso(c,grande){
- const {q,n,L,vuelo,pisos,x,z,u,v,id,poner,losa,cara,col,b,P,andenEn,cotas:{ANDEN}}=c,C=calles[q.calle],l=C.rubros.split(' ')
+ const {q,n,L,vuelo,pisos,x,z,u,v,id,poner,losa,cara,col,b,P,andenEn,cotas:{ANDEN}}=c,C=calles[q.calle_patio],l=C.rubros.split(' ')
  const puerta=!grande&&L>4.4,m=max(1,min(grande?6:4,round((L-(puerta?1.2:.2))/(grande?4.4:3)))),w=(L-(puerta?1.25:.16))/m,izquierda=azar(id,9)<.5,s00=puerta&&!izquierda?1.2:.08
  const sube=vuelo>0||pisos>1,o=vuelo+.05,h=sube?.82:.6,y=(sube?2.54:2.42)
  if(puerta){const s=izquierda?L-.62:.62,Y=ANDEN+andenEn(s);poner(q.puerta,s,Y,c.lejos,.95,2.15);if(n===2)losa(s-.55,s+.55,Y-.02,.1,.26,col('#ffffff'),'cemento')}
  for(let i=0;i<m;i++){
-  const s0=s00+i*w,s=s0+w/2,W=min(4.2,w-.16),e=oficioEn(l,q.turno,q.lado,i),j=azar(id,17+i),Y=ANDEN+andenEn(s),[,negocio,...nombres]=oficios[e]
+  const s0=s00+i*w,s=s0+w/2,W=min(4.2,w-.16),e=oficioEn(l,q.turno_patio,q.lado_patio,i),j=azar(id,17+i),Y=ANDEN+andenEn(s),[,negocio,...nombres]=oficios[e]
   if(j<C.cierra)poner(cortinas[floor(azar(id,23+i)*5)],s,Y,c.lejos+(grande?.04:0),W,2.3)
   else{
    // La pieza común queda detrás: por ella sabe casasCalle.js que el local está abierto.
@@ -182,16 +182,16 @@ function primerPiso(c,grande){
     b.face('solid',[P(a,Y+2.33,.06),P(a,Y+2.03,D),P(f,Y+2.03,D),P(f,Y+2.33,.06)],col(k).multiplyScalar(.5))}
   }
   const comun=porNegocio[negocio]?.[0];if(n===2&&comun&&!i)poner(comun,s,y+.12,o+.02,1,.3)
-  tablero(c,s0+.04,s0+w-.04,y,h,o,C.tableros[(q.turno+i)%C.tableros.length],nombres[(q.turno+i)%nombres.length],dibujoDe[e],floor(azar(id,43+i)*4))
+  tablero(c,s0+.04,s0+w-.04,y,h,o,C.tableros[(q.turno_patio+i)%C.tableros.length],nombres[(q.turno_patio+i)%nombres.length],dibujoDe[e],floor(azar(id,43+i)*4))
  }
  // Aviso grande sobre el segundo piso, en las casas que son un solo negocio.
- if(!grande&&pisos>2&&L>4.2&&azar(id,41)<C.valla){const e=q.oficio;tablero(c,.14,L-.14,3.72,1.55,vuelo+.03,C.tableros[(q.turno+2)%C.tableros.length],oficios[e][2],dibujoDe[e],1)}
+ if(!grande&&pisos>2&&L>4.2&&azar(id,41)<C.valla){const e=q.oficio_patio;tablero(c,.14,L-.14,3.72,1.55,vuelo+.03,C.tableros[(q.turno_patio+2)%C.tableros.length],oficios[e][2],dibujoDe[e],1)}
 }
 // Cualquier frente que dé a la calle, aunque la casa sea de esquina y su lado largo mire a la otra.
-const miCalle=c=>c.q.calle&&c.q.oficio&&c.n&&c.L>=2.4&&calleEn(c.x+c.u*c.L/2,c.z+c.v*c.L/2,7.5)===c.q.calle
+const miCalle=c=>c.q.calle_patio&&c.q.oficio_patio&&c.n&&c.L>=2.4&&calleEn(c.x+c.u*c.L/2,c.z+c.v*c.L/2,7.5)===c.q.calle_patio
 /** Gancho «local» de la receta: arma el primer piso y devuelve true. En las demás casas sigue el común. */
 export function localComercio(c){
- if(!c.q.oficio||!c.n)return false
+ if(!c.q.oficio_patio||!c.n)return false
  // Por la calle de al lado la casa va cerrada: el aviso común no sabría qué se vende adentro.
  if(!miCalle(c)){c.q.comercio=0;return false}
  primerPiso(c,false);return true

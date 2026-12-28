@@ -19,7 +19,7 @@ try{
   if(!['laderaNorte','conjuntos','conjuntosPopular'].includes(celdasCasas.get(id)?.[1]))continue
   await casas.prepararCelda(id);const d=datos[id],caras=[[],[]]
   for(const [k,n] of [2,1].entries()){const b={face:(m,p,c)=>{caras[k].push([m,p,c])},box(){},rod(){}};for(const _ of casas.dibujar(b,{id},n,{1:d[1],0:d[0],3:[]},plano,T,{carpinteria:{},pielPopular:{}}));}
-  for(const p of d[1]){const q={B:{},r:Math.random};C.vestirComercio(q,{r:()=>.3,predio:p});if(q.calle){casasN++;fila.push([q.calle+q.puesto[1],q.puesto[0],q.oficio]);const o=cuenta[q.calle]??={};o[q.comercio?q.oficio:'casa']=(o[q.comercio?q.oficio:'casa']??0)+1}}
+  for(const p of d[1]){const q={B:{},r:Math.random};C.vestirComercio(q,{r:()=>.3,predio:p});if(q.calle_casablanca){casasN++;fila.push([q.calle_casablanca+q.puesto_casablanca[1],q.puesto_casablanca[0],q.oficio_casablanca]);const o=cuenta[q.calle_casablanca]??={};o[q.comercio?q.oficio_casablanca:'casa']=(o[q.comercio?q.oficio_casablanca:'casa']??0)+1}}
   assert.ok(caras[1].length<caras[0].length*.6,'la versión de lejos de '+id+' pesa casi lo mismo')
  }
  for(const k in C.ejesComercio){assert.ok(cuenta[k],'sin casas en '+k);const n=Object.values(cuenta[k]).reduce((a,b)=>a+b,0);assert.ok(Object.keys(cuenta[k]).length>=4,'pocos oficios en '+k);assert.ok((cuenta[k].casa??0)<n*.66,'casi todo es casa en '+k)}
@@ -27,7 +27,7 @@ try{
  // Un frente por oficio, solo: la vitrina y el tablero caben en la casa, el tablero va sobre la cabeza y nada sale más de metro y medio.
  const eje=C.ejesComercio.so_cl159[0],[ax,az]=eje[0],[bx,bz]=eje[1],LL=Math.hypot(bx-ax,bz-az),u=(bx-ax)/LL,v=(bz-az)/LL
  for(const oficio in C.oficiosComercio)for(const L of [3,5.2,7.6,12]){
-  const visto=[],piezasPuestas=[],q={calle:"so_cl159",oficio,turno:4,comercio:1,tipo:'panete',puerta:'p0',garaje:'g0',reja:'v0',toldo:'#a8483e'},col=c=>Object.assign(Object(c),{multiplyScalar:()=>c})
+  const visto=[],piezasPuestas=[],q={calle_casablanca:"so_cl159",oficio_casablanca:oficio,turno_casablanca:4,comercio:1,tipo:'panete',puerta:'p0',garaje:'g0',reja:'v0',toldo:'#a8483e'},col=c=>Object.assign(Object(c),{multiplyScalar:()=>c})
   C.frenteComercio({q,n:2,L,vuelo:.5,principal:true,pisos:3,x:ax+u*8,z:az+v*8,u,v,id:7+L*10,poner:(n,s,y,o,w,h)=>{piezasPuestas.push(n);visto.push([s-w/2,y,o],[s+w/2,y+h,o])},losa(){},lejos:.02,andenEn:()=>0,col,b:{face:(m,p)=>visto.push(...p)},P:(s,y,o=0)=>[s,y,o],cara:(m,c,a,e,l,h,o=0)=>visto.push([a,l,o],[e,h,o])})
   assert.ok(visto.length>20,'sin frente: '+oficio);assert.ok(visto.every(([s,y,o])=>s>-.12&&s<L+.12&&y>-.05&&y<4.6&&o<1.65),oficio+' se sale de la casa de '+L)
   assert.ok(piezasPuestas.includes(C.oficiosComercio[oficio][0])||L>9,oficio+' sin su local');assert.equal(q.comercio,0,'la casa común volvería a poner locales')
