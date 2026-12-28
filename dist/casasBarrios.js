@@ -29,6 +29,7 @@ import {conComercio as conComercio_sancristobal} from './sanCristobalComercio.js
 import {recetas as simonBolivar} from './casasSimonBolivar.js'
 import {recetas as santafe,conCalles} from './casasSantafe.js'
 import {conCedritos} from './cedritosComercio.js'
+import {comercial as comercial_campin} from './campinComercio.js'
 export const barrios={bosa:{...popular,vestir:vestirComercio,frente:frenteComercio,andenFijo:andenComercio},porvenir,...plana,...ladera,...obrero,...media,...antiguas,...conjuntos,...norte,...occidente,...simonBolivar,...santafe,
  // Las calles comerciales de Santa Fe y Teusaquillo llevan además lo suyo; en las demás celdas estas recetas no cambian.
  ...Object.fromEntries(['an_centro','an_ingles','an_soledad','an_alto'].map(k=>[k,conCalles(antiguas[k])]))}
@@ -57,6 +58,8 @@ for(const k of ['laderaNorte','conjuntos','conjuntosPopular','conjuntosBavaria',
 for(const k of ['laderaSur','ladera','obTaller','planaTunjuelito'])barrios[k]=conComercio_sancristobal(barrios[k])
 // Cedritos suma sus calles comerciales (cedritosComercio.js); sólo cambia los predios de su lista.
 for(const k of ['mediaAlta','conjuntos'])barrios[k]=conCedritos(barrios[k])
+// El Siete de Agosto, Galerías y San Luis, con sus calles comerciales.
+for(const k of ['talleres','soledad','ingles'])barrios['cm_'+k]=comercial_campin(barrios['an_'+k])
 export const barrioDe=celda=>barrios[celdasCasas.get(celda)?.[1]]
 const {floor,sin}=Math
 export const celdaDe=(x,z)=>floor((x+128)/256)+'_'+floor((z+243)/256)

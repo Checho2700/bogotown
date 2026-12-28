@@ -82,7 +82,7 @@ const conjuntos=[
  [enCeldas('-16_-1 -16_-2 -16_-3 -17_-2 -17_-3 -17_-4 -18_-2 -18_-3 -18_-4 -19_-3 -17_-5 -18_-5 -19_-4 -19_-5 -20_-4 -20_-5 -21_-4 -21_-5'),()=>import('./lagartos.js'),'dibujar'],
  [enCeldas('5_34 6_34 7_34 8_34 8_33 9_33 9_32 10_31 11_31'),()=>import('./ejeAmbiental.js'),'dibujar'],
  [enCeldas('-27_13 -26_14 -25_14 -27_12 -26_12 -9_22 -16_19 -14_21 -25_13 -17_19 -14_20 -12_22 -17_18 -18_18 -19_18 -20_16 -24_15 -8_23 -7_23 -22_16 -10_23 -13_19'),()=>import('./calle26.js'),'dibujar'],
- [enCeldas('-3_7 -2_7 -2_8 -1_8 -4_11 -3_11 -4_12 -3_12'),()=>import('./sanFelipe.js'),'dibujar'],
+ [enCeldas('-3_7 -2_7 -2_8 -1_8 -4_11 -3_11 -3_12'),()=>import('./sanFelipe.js'),'dibujar'],
  [enCeldas('5_50 5_51 5_52 6_50'),()=>import('./veinteJulio.js'),'dibujar'],
  // San Cristóbal: velódromo, parques, colegios, iglesias y sedes; y el cable aéreo con sus tres estaciones.
  [enCeldas('0_51 10_44 10_46 10_52 10_53 10_54 10_57 11_46 11_47 11_54 11_55 12_46 12_50 12_52 12_55 13_46 15_57 15_58 16_57 16_58 1_50 1_51 1_52 1_54 2_52 2_54 3_52 4_52 5_45 5_46 5_47 5_48 5_49 5_50 5_52 5_53 6_44 6_46 6_47 6_48 6_50 6_52 6_53 7_44 7_46 7_47 7_48 7_49 7_56 8_44 8_46 8_47 8_48 8_49 8_56 8_57 9_46 9_47 9_48 9_52 9_53 9_56 9_57'),()=>import('./sanCristobal.js'),'dibujar'],
@@ -373,7 +373,11 @@ const conjuntos=[
  [enCeldas('-31_-18 -21_-29 -16_-19 -14_-38 -3_-32 0_-17 -20_-27 -21_-27 -20_-28 -12_-31 -17_-19 -15_-38 -32_-18 -3_-24 -21_-28 -13_-31'),()=>import('./almacenesNorte.js'),'dibujar'],
  // Plaza Imperial, Centro Suba y otros centros comerciales revisados.
  [enCeldas('-31_-20 -31_-19 -25_-16 -24_-16 0_-11 -1_-11 -1_-12 0_-12 -16_-18 -16_-19 2_9 -16_0 -16_1 -14_-33 -25_14 -26_14 -26_15 5_-10'),()=>import('./centrosRevisados.js'),'dibujar'],
- [t=>t==='-3_17'||t==='-4_16',()=>import('./campin.js'),'dibujar'],
+ [enCeldas('-3_17 -4_16 -4_17 -3_18 -4_18'),()=>import('./campin.js'),'dibujar'],
+ // Obra del nuevo estadio, al norte del actual.
+ [enCeldas('-2_16 -2_17 -3_16 -3_17 -4_16 -4_17'),()=>import('./campinObra.js'),'dibujar'],
+ // Santa Teresita, San Gerardo, Santa Marta, Corpus Christi, Clínica Palermo, torres de Rafael Núñez y parques de Federmán a Benjamín Herrera.
+ [enCeldas('-1_16 -1_18 -1_20 -2_15 -2_20 -3_16 -3_17 -3_18 -4_14 -4_16 -4_17 -4_18 -5_17 -5_24 -6_17 -6_19 -6_20 -6_21 -7_19 -7_20 -7_21 -7_22 0_19 0_20 2_21'),()=>import('./campinBarrio.js'),'dibujar'],
  // Multicentro: bloques, casas, patios, senderos y parque (source/multicentro/datos.py).
  [enCeldas('0_-13 1_-13 2_-13 0_-12 1_-12 2_-12 0_-11 1_-11 2_-11'),()=>import('./multicentro.js'),'dibujar'],
  // Santa Bárbara Occidental: edificios, comercio de la 122 y la 19 y árboles (source/santaBarbara/datos.py).
