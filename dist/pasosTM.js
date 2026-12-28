@@ -40,7 +40,7 @@ export function mueblesTM(e){
   return r
  }
  for(const p of e.piezas){
-  if(p.entrada&&p.tipo!==0&&p.tipo!==5){
+  if(p.entrada&&e.sinControl);else if(p.entrada&&p.tipo!==0&&p.tipo!==5){
    const [bx,bz,g]=p.entrada,F=[bx,bz,-sin(g),cos(g)],[,fin]=largo(p,F),plano=fin-p.rampa
    const s=p.rampa?min(p.rampa+max(.9,min(2,plano*.4)),fin-.75):fin<4?fin/2:min(6.5,fin*.45)
    const t=ancho(p,F,s),l=t?t[1]-t[0]:0,G=cruce(p,F,s,.12)

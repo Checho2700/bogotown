@@ -61,6 +61,12 @@ function enCeldas(lista){
 }
 const filasDorado=[[10,11],[8,12],[6,13],[5,13],[5,13],[5,12],[5,12],[5,13],[5,13],[6,13],[6,13],[6,13],[6,13],[6,14],[6,14],[7,14],[7,14],[7,14],[7,14],[7,15],[8,15],[8,11],[8,11],[8,11],[9,9]]
 const conjuntos=[
+ // Portal de la 80 de TransMilenio: rotonda, galería, cercha azul, plazoleta y patios.
+ [enCeldas('-29_0 -29_-1 -28_-1 -28_0 -28_1 -29_1'),()=>import('./portal80.js'),'dibujar'],
+ // Parque San Andrés y conjuntos de Bochica, al norte del Portal de la 80.
+ [enCeldas('-29_-2 -30_-2 -29_-1 -30_-1'),()=>import('./portal80Parque.js'),'dibujar'],
+ [enCeldas('-30_-1 -30_-2 -31_-1 -31_-2 -29_-2'),()=>import('./portal80Conjuntos.js'),'dibujar'],
+ [enCeldas('-29_0 -29_1 -27_0'),()=>import('./portal80Barrio.js'),'dibujar'],
  // Portería y silos de la antigua fábrica de Bavaria.
  [enCeldas('-24_31 -24_32 -23_31 -23_32'),()=>import('./predioObras.js'),'dibujar'],
  // Rejas, muros y porterías de predios (source/predios/cerramientos). Las celdas salen de sus datos.

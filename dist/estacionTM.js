@@ -1133,6 +1133,7 @@ export function fabricaEstacionTM(T,mats={}){
    testeros(o,p)
    if(p.tipo===5)plataforma(o,e,p,st)
    else if(p.tipo===0)vagon(o,e,p,st)
+   else if(p.entrada&&e.sinControl); // Portal de la 80: escaleras y control los dibuja portal80Acceso.js
    else if(p.entrada)acceso(o,e,p,st)
    else if(p.tipo===1||p.tipo===2)pasillo(o,e,p,st)
    else if(p.tipo===3&&p.area<150)pasillo(o,e,p,st)

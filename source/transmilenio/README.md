@@ -132,3 +132,13 @@ node source/transmilenio/prueba_red.mjs
 - `marchaTM.js` es la cinemática (eje, arrimo, huella) y `flotaTM.js` la flota. Las constantes de `marchaTM.js` están repetidas al comienzo de `recorridos.py`: hay que cambiarlas juntas.
 - Entre el Portal Américas e Islandia no hay calzada exclusiva: K63 y Z63 van por la calzada mixta de la carrera 86 y la transversal 85.
 - `estructuras.py` calcula la rasante sobre el MDT con 4,85 m libres y pendiente de diseño de 6,6 a 8 %. Son cotas estimadas, no levantadas. Al final imprime cada puente y cada paso inferior con su resultado, incluidos los que no caben y quedan a ras.
+
+## Portal de la 80
+
+En la realidad se entra por una rotonda, se baja a un túnel bajo las calzadas de los buses y unas escaleras suben a cada plataforma. El juego no tiene túneles peatonales: aquí la galería va a ras, con cebras, y las escaleras suben desde un paso que parte cada plataforma en su codo.
+
+- `portal80Plano.js`: planta. `ajustarPortal80` cambia las piezas del esquema oficial por cuatro tramos rectos de plataforma y cuatro escaleras. La plataforma 2 va primero porque cada parada de `recorridosTM.js` guarda el número de su pieza.
+- `portal80Acceso.js`: rotonda, torniquetes, galería, escaleras, cubiertas y cercha azul. `portal80Plaza.js`: plazoleta, rejas y patios.
+- `sinControl` en la estación evita los torniquetes corrientes en las escaleras: el control está en la rotonda.
+- Al regenerar `accesosTM.js` o `caminosTM.js` hay que volver a poner las dos cebras de la 4000 y correr `caminos.mjs --solo "Portal 80"`; la primera fila de `D20` en `recorridosTM.js` termina en la pieza 1.
+- Prueba: `source/prueba_portal80.mjs`, que va de la calle a los cuatro tramos y vuelve.
