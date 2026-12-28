@@ -52,8 +52,8 @@ async function leerLamina(fam,carpeta=CASAS('lamina'+fam),signal){
 }
 const listas={},paquetes=new Map()
 // Se piden al preparar la primera celda: quien sólo consulta predios no carga el motor gráfico.
-let addMat,calle
-const motor=async()=>{({addMat}=await import('./render.js'));({calle}=await import('./casasCalle.js'))}
+let addMat,calle,escena
+const motor=async()=>{({addMat,scene:escena}=await import('./render.js'));({calle}=await import('./casasCalle.js'))}
 const primeraLamina=fam=>{empezarChica('lamina'+fam);return leerLamina(fam)},primerasPieles=fam=>{empezarChica('pieles'+fam);return leerPieles(fam)}
 const leerFamilia=async k=>{listas[k]={imagen:await una(laminas,k,primeraLamina),capas:await una(texturas,k,primerasPieles)}}
 // Para módulos de barrio que arman sus propias casas con estas láminas y pieles (quintaCamacho.js).
@@ -136,7 +136,7 @@ function materialDe(fam,T,mats){
   },
   poner(t){q.t=m.map=t}}
  subidas.push(q)
- const m=addMat(LAMINA+fam,null,{map:t,alphaTest:.45,side:T.DoubleSide,specular:0x2a2c2e,shininess:42})
+ const m=materialLamina(T,LAMINA+fam,t)
  if(chicas.has(q.clave))mejorar(q)
  }
  if(!capas||mats[PIEL+fam])return
@@ -166,7 +166,13 @@ function materialDe(fam,T,mats){
   poner(p){q.t=uniforme.value=p}}
  subidas.push(q)
  if(chicas.has(q.clave))mejorar(q)
- const m=addMat(PIEL+fam,null,{map:blanco,side:T.DoubleSide,specular:0x141414,shininess:10}),antes=m.onBeforeCompile,clave=m.customProgramCacheKey
+ // En celular suben de a cuatro capas antes de que se vea la primera casa: de una vez detenían el cuadro 40 ms.
+ escena?.userData.subirCapas?.(p)
+ materialPiel(T,PIEL+fam,blanco,uniforme,hondos)
+}
+const materialLamina=(T,clave,map)=>addMat(clave,null,{map,alphaTest:.45,side:T.DoubleSide,specular:0x2a2c2e,shininess:42})
+function materialPiel(T,nombre,blanco,uniforme,hondos){
+ const m=addMat(nombre,null,{map:blanco,side:T.DoubleSide,specular:0x141414,shininess:10}),antes=m.onBeforeCompile,clave=m.customProgramCacheKey
  // La capa viaja en la parte entera de u (128 por capa); el relieve, en el alfa.
  m.onBeforeCompile=(s,r)=>{
   antes?.call(m,s,r);s.uniforms.pieles=uniforme;s.uniforms.hondos={value:hondos}
@@ -182,6 +188,16 @@ function materialDe(fam,T,mats){
    }}`)
  }
  m.customProgramCacheKey=()=>'pieles3-'+(clave?.call(m)??'')
+ return m
+}
+// Mallas de muestra con los dos materiales de las casas, sin láminas, para enlazar sus programas durante la carga: casi cualquier
+// barrio los estrena a los pocos metros. La clave conserva la familia (render.js la lee hasta el guion) y no queda en mats.
+export async function anticipoCasas(T,mats){
+ ({addMat}=await import('./render.js'))
+ const geo=new T.BufferGeometry(),l=LAMINA+'-muestra',q=PIEL+'-muestra',mapa=()=>new T.Texture()
+ const m=[materialLamina(T,l,mapa()),materialPiel(T,q,mapa(),{value:null},new Float32Array(32))]
+ delete mats[l];delete mats[q]
+ return m.map(m=>new T.Mesh(geo,m))
 }
 function azarDe(id){let s=Math.imul(id|0,0x9e3779b1)>>>0;return()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const toma=(r,l)=>l[floor(r()*l.length)]

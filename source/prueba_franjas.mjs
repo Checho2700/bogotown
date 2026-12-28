@@ -62,4 +62,18 @@ function completa(reg,ancho,alto){
  // Si la cola se apaga, la que faltaba queda para subir entera.
  const t=lamina(2048,2048);let bien=null;f.subir(t,b=>{bien=b});const v=t.version;f.cerrar();assert.equal(bien,false);assert.ok(t.version>v);assert.equal(f.pendientes,0)
 }
+// Un arreglo de capas sube por tandas; si lo dibujan a la mitad, el resto sube de una vez. Nunca falta ni se repite una capa.
+for(const dibujado of [false,true]){
+ const props=new Map(),subidas=[],renderer={capabilities:{maxTextureSize:8192},getContext:()=>({isContextLost:()=>false}),properties:{get:t=>props.get(t)??props.set(t,{}).get(t)},
+  // Como WebGLTextures en Three r178.
+  initTexture(t){const p=this.properties.get(t);if(p.__version===t.version)return;subidas.push({capas:t.layerUpdates.size?[...t.layerUpdates]:Array.from({length:t.image.depth},(_,k)=>k),mips:t.generateMipmaps});t.clearLayerUpdates();p.__version=t.version;t.onUpdate?.(t)}}
+ const f=franjas(T,renderer),t=new T.DataArrayTexture(new Uint8Array(256*256*4*25),256,256,25);let sueltas=0
+ t.generateMipmaps=true;t.needsUpdate=true;t.onUpdate=()=>{sueltas++;t.onUpdate=null;t.image.data=null}
+ assert.ok(f.capas(t));assert.equal(f.capas(new T.DataArrayTexture(new Uint8Array(4),1,1,1)),false)
+ if(dibujado){recorrer(f,2);renderer.initTexture(t)}
+ recorrer(f);assert.equal(f.pendientes,0)
+ assert.deepEqual(subidas.flatMap(x=>x.capas),Array.from({length:25},(_,k)=>k));assert.ok(dibujado||subidas.every(x=>x.capas.length<=4))
+ assert.equal(sueltas,1,'La copia se suelta una vez, al final');assert.equal(subidas.at(-1).mips,true);assert.equal(t.generateMipmaps,true);assert.equal(t.layerUpdates.size,0)
+ assert.equal(props.get(t).__version,t.version,'Three no lo vuelve a subir')
+}
 console.log('Imágenes grandes por franjas: completas, con tope por turno, y con pérdida de gráficos')

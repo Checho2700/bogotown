@@ -6,6 +6,7 @@ import {reemplazosSur} from './surVirrey.js' // floristerías del Virrey, hechas
 import {telefono} from './telefono.js'
 import {conPlazo,turnos} from './turnos.js'
 import {yaEntro,alEntrar} from './entrada.js'
+import {inflar} from './inflar.js'
 import {T,mats,addMat,scene} from './render.js'
 // Predios con modelo a mano encima del de fotos: las floristerías, la Gobernación (salitreA.js) y la Clínica Colombia
 // (clinicaColombia.js), porque sus fotos sólo vieron dos caras,
@@ -92,8 +93,9 @@ export const espera=n=>Math.min(60000,5000*3**n)
 async function traer(id){
  const r=await fetch(archivoFoto(id,'bin'),{priority:'low',...conPlazo(10000)})
  if(!r.ok)throw Error('Edificios '+id+' '+r.status)
- const flujo=r.body.pipeThrough(new DecompressionStream('gzip'))
- const datos=await leerCatalogo(await new Response(flujo).text())
+ const abierto=await inflar(await r.arrayBuffer()),texto=new TextDecoder().decode(abierto)
+ abierto.transfer?.(0)
+ const datos=await leerCatalogo(texto)
  if(!datos.edificios||!Array.isArray(datos.avisos))throw Error('Catálogo inválido '+id)
  cargados.set(id,datos)
  return true

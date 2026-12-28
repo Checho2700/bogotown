@@ -1,6 +1,7 @@
 import {telefono} from './telefono.js'
 import {soltarImagen} from './soltar.js'
 import {insistir} from './turnos.js'
+import {inflar} from './inflar.js'
 const archivos=['casual-man','casual-woman','business-man','business-woman']
 // Personas realistas convertidas por source/personas/convertir.py: archivo,
 // clase (0 hombre informal, 1 mujer informal, 2 hombre formal, 3 mujer
@@ -115,9 +116,11 @@ async function cargar(archivo){
  ])
  let datos=bytes??await descargar(archivo,'auto')
  if(new Uint8Array(datos)[0]===31){
-  datos=await new Response(new Blob([datos]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  datos=await inflar(datos)
  }
- const {scene,animations,asset}=await new GLTFLoader().parseAsync(abrirPersona(datos),'')
+ const abierto=abrirPersona(datos),{scene,animations,asset}=await new GLTFLoader().parseAsync(abierto,'')
+ // El cargador ya copió lo que usa.
+ for(const b of new Set([datos,abierto]))b.transfer?.(0)
  if(telefono)scene.traverse(o=>{if(o.material?.map)o.material.map.onUpdate=soltarImagen})
  return {scene,animations,asset,clone}
 }

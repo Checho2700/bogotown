@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import * as T from '../dist/three.module.min.js'
 const deFabrica=globalThis.fetch
 import {esTelefono,telefono} from '../dist/telefono.js'
-import {turnos,repartirDescargas,insistir} from '../dist/turnos.js'
+import {turnos,repartirDescargas,abrirAparte,insistir} from '../dist/turnos.js'
 import {actualizar,otraVez} from '../dist/graficos.js'
 import {empacar,soltarMalla} from '../dist/soltar.js'
 const leer=f=>readFileSync(new URL('../dist/'+f,import.meta.url),'utf8'),W='Mozilla/5.0 '
@@ -23,7 +23,7 @@ assert.equal(globalThis.fetch,deFabrica,'en computador nadie toca fetch')
   assert.ok(donde.length,'falta '+trozo)
   for(const i of donde)assert.ok(lineas.slice(Math.max(0,i-margen),i+1).some(l=>/(telefono|movil)(\)|\?|&&)/.test(l)),trozo+' sin `telefono`: '+lineas[i].trim())
  }
- guardada('juego.js','setInterval(()=>precompilar');guardada('ciudad.js','empacar(T,o)');guardada('render.js','soltarLienzos(T)');guardada('edificiosFoto.js',"'telefono/'");guardada('casasPopulares.js',"'casas/telefono/'");guardada('render.js','onUpdate=soltarImagen');guardada('modelosPersonas.js','onUpdate=soltarImagen')
+ guardada('juego.js','setInterval(()=>precompilar');guardada('ciudad.js','empacar(T,o,4096,propia)',2);guardada('subidas.js','entregarGeometria=');guardada('render.js','soltarLienzos(T)');guardada('edificiosFoto.js',"'telefono/'");guardada('casasPopulares.js',"'casas/telefono/'");guardada('render.js','onUpdate=soltarImagen');guardada('modelosPersonas.js','onUpdate=soltarImagen')
  assert.ok(leer('juego.js').includes('cercaInicial=telefono?265:530'),'el computador espera más ciudad antes de entrar')
  assert.ok(!leer('index.html').includes('data-auto'))
 }
@@ -53,6 +53,18 @@ assert.equal(globalThis.fetch,deFabrica,'en computador nadie toca fetch')
   const reloj={t:0,armados:0,pedido:(t,fallos,tropezar,llego)=>llego(t.id)};reloj.pasos=function*(){for(let k=0;k<1800;k++){reloj.t+=100;reloj.armados++;yield}}
   await crear(false,{cuando:0},reloj).centrar(40,-60);assert.ok(reloj.armados>=1800&&reloj.t>=180000,'armó '+reloj.armados)
  }
+}
+// Las imágenes se abren y se reducen en un ayudante; si no puede con una, o se cae, se abren aquí.
+{
+ const aqui=[],hilos=[],g={createImageBitmap:async(a,...o)=>{aqui.push([a,...o]);return {de:'aquí'}},Worker:class{constructor(){hilos.push(this);this.cola=[]}postMessage(m){this.cola.push(m)}terminate(){this.fin=true}}}
+ abrirAparte(g);assert.equal(hilos.length,1)
+ const h=hilos[0],foto=new Blob(['x']),o={resizeWidth:512},responder=i=>{const [k]=h.cola.shift();h.onmessage({data:[k,i]})}
+ const a=g.createImageBitmap(foto,o),b=g.createImageBitmap(foto);assert.deepEqual(h.cola.map(m=>m.slice(1)),[[foto,o],[foto,undefined]])
+ responder({de:'ayudante'});responder(null);assert.equal((await a).de,'ayudante');assert.equal((await b).de,'aquí');assert.equal(aqui.length,1)
+ await g.createImageBitmap(foto,0,0,8,8);await g.createImageBitmap({lienzo:1});assert.deepEqual(aqui.slice(1),[[foto,0,0,8,8],[{lienzo:1}]],'sólo archivos enteros van al ayudante')
+ const c=g.createImageBitmap(foto,o);h.onerror({});assert.equal((await c).de,'aquí');assert.ok(h.fin);await g.createImageBitmap(foto,o);assert.equal(aqui.length,5);assert.equal(h.cola.length,1)
+ const sin={createImageBitmap:async()=>1,Worker:class{constructor(){throw Error('bloqueado')}}};abrirAparte(sin);assert.equal(await sin.createImageBitmap(foto),1)
+ assert.match(leer('turnos.js'),/if\(\/Android\/\.test\(navigator\.userAgent\)\)abrirAparte/)
 }
 // Tantas a la vez como se diga, contando hasta el último byte; las urgentes primero.
 {
@@ -113,7 +125,7 @@ for(const f of ['edificiosFoto.js','iluminacion.js'])assert.ok(!/fetch\([^)]*Abo
 {
  const e=leer('entorno.js'),i=e.indexOf('function activar('),j=e.indexOf('o.userData.sinCopias&&!preparados.has(o))return',i)
  assert.ok(i>0&&j>i&&j<e.indexOf('prepararLote(o)',i),'activar() mira sinCopias antes de copiar')
- const c=leer('ciudad.js');assert.ok(c.indexOf('prepararEspejo(g,d?')<c.indexOf('g.userData.sinCopias=true')&&c.indexOf('g.userData.sinCopias=true')<c.indexOf('soltarMalla(T,o)}'))
+ const c=leer('ciudad.js');assert.ok(c.indexOf('prepararEspejo(g,d?')<c.indexOf('g.userData.sinCopias=true')&&c.indexOf('g.userData.sinCopias=true')<c.indexOf('soltarMalla(T,o,propia'))
 }
 // Dos recargas y ni una más hasta poder jugar, aunque cada carga tarde más de un minuto en caerse; sin dónde anotar, ninguna.
 // En computador y cuando falla un módulo, una.
@@ -166,5 +178,45 @@ for(const f of ['edificiosFoto.js','iluminacion.js'])assert.ok(!/fetch\([^)]*Abo
   soltarMalla(T,o);for(const q of [N,C.data,g.attributes.position,g.attributes.uv,g.index])q.onUploadCallback()
   assert.equal(N.array.length+C.data.array.length,0);assert.equal(N.count,n);assert.equal(g.attributes.position.array.length,espejo?n*3:0);assert.equal(g.index.count,30)
  }
+ // La posición de un vidrio espera a que se midan sus paños, haya subido antes o después.
+ {
+  const {vidrioMedido}=await import('../dist/soltar.js')
+  for(const antes of [true,false]){
+   const g=new T.BufferGeometry(),pos=p.slice();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(new T.BufferAttribute(new Uint32Array(6000),1))
+   soltarMalla(T,{geometry:g,material:{userData:{espejo:true}}},true);const q=g.attributes.position
+   if(antes)q.onUploadCallback();assert.equal(pos.length,n*3,'sin medir no se suelta')
+   vidrioMedido(g);if(!antes){assert.equal(pos.length,n*3);q.onUploadCallback()}
+   assert.deepEqual([pos.length,q.array.length,g.index.array.length],[0,0,6000])
+  }
+ }
+ // De una malla propia los arreglos se devuelven ya; no el índice (encuadre.js lo recorta) ni el que leen las briznas.
+ for(const enUso of [false,true]){
+  const g=new T.BufferGeometry(),pos=p.slice(),normal=nor.slice(),color=col.slice(),indice=new Uint32Array(6000)
+  for(const [k,a] of [['position',pos],['normal',normal],['color',color]])g.setAttribute(k,new T.BufferAttribute(a,3))
+  g.setIndex(new T.BufferAttribute(indice,1));g.attributes.position.enUso=enUso
+  const o={geometry:g,material:{userData:{}}};for(const _ of empacar(T,o,4096,true)){}
+  assert.deepEqual([normal.length,color.length,pos.length],[0,0,n*3],'los decimales mueren al empacar')
+  const N=g.attributes.normal,b=N.array;soltarMalla(T,o,true);assert.equal(b.length,n*4,'nada se suelta antes de subir')
+  for(const q of [N,g.attributes.color.data,g.attributes.position,g.index])q.onUploadCallback()
+  assert.deepEqual([b.length,pos.length,indice.length,g.attributes.position.array.length,g.index.array.length],[0,enUso?n*3:0,6000,0,0])
+ }
+}
+// Un lienzo se vacía apenas sube la última textura que lo usa; el que se vuelve a pintar (`repinta`) queda como estaba.
+{
+ class Lienzo{constructor(w,h){this.width=w;this.height=h}}
+ const previo=globalThis.HTMLCanvasElement;globalThis.HTMLCanvasElement=Lienzo
+ const {soltarLienzos,vaciarLienzo}=await import('../dist/soltar.js'),de=o=>Object.getOwnPropertyDescriptor(o,'needsUpdate'),antes=de(T.CanvasTexture.prototype)
+ try{
+  soltarLienzos(T)
+  const c=new Lienzo(64,32),a=new T.CanvasTexture(c),b=new T.CanvasTexture(c),sube=t=>t.onUpdate(t)
+  assert.deepEqual([a.version,b.version],[1,1]);vaciarLienzo(c);assert.equal(c.width,64,'dos lo esperan')
+  sube(a);assert.equal(c.width,64,'falta la otra');sube(b);assert.deepEqual([c.width,c.height,a.image.width,b.image.height],[0,0,64,32])
+  const d=new Lienzo(8,8),e=new T.CanvasTexture(d);e.userData.repinta=true;sube(e);assert.deepEqual([d.width,e.image===d],[8,true])
+  const f=new Lienzo(8,8);new T.CanvasTexture(f);vaciarLienzo(f);assert.equal(f.width,0)
+ }finally{globalThis.HTMLCanvasElement=previo;delete T.Texture.prototype.onUpdate;if(antes)Object.defineProperty(T.CanvasTexture.prototype,'needsUpdate',antes);else delete T.CanvasTexture.prototype.needsUpdate}
+ // Los corredores que repintan un aviso cuando llega su logo están anotados en calles.js; nadie más lo hace.
+ const {readdirSync}=await import('node:fs'),repintan=readdirSync(new URL('../dist/',import.meta.url)).filter(f=>f.endsWith('.js')&&/CanvasTexture/.test(leer(f))&&/new Image\b/.test(leer(f))&&!f.startsWith('three'))
+ assert.deepEqual(repintan.sort(),['calle100.js','calle116.js','calle94.js'],'anotar el corredor en REPINTAN (calles.js)')
+ const {calles}=await import('../dist/calles.js');assert.deepEqual(['0_-3','0_-9','0_-1','0_4','0_9','0_1','99_99'].map(calles.repinta),[true,true,true,false,false,false,false])
 }
 console.log('Celulares aparte; el computador, como siempre.')
