@@ -349,7 +349,7 @@ export function arboladoOnce(id,d){
  d[3]=d[3].filter(([x,z])=>!planta.sinArbol.some(([u,v])=>hypot(x-u,z-v)<.3))
  const previo=d[0].sinAnden
  d[0].sinAnden=(x,z)=>previo?.(x,z)||p.some(q=>dentro([x,z],q))
- d[0].asfalto=(x,z)=>dentro([x,z],planta.interior)||p.some(q=>dentro([x,z],q))
+ d[0].asfalto=(x,z)=>dentro([x,z],planta.interior)||planta.patio.some(q=>dentro([x,z],q))
  // Las vías internas van a ras del asfalto, sin sardinel (los bordes aún vienen en decímetros).
  // Un borde largo se corta donde entra al patio: así la boca de la bahía de taxis queda abierta.
  const fuera=(x,z)=>!p.some(q=>dentro([x/10,z/10],q))
