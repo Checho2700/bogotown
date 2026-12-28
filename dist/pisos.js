@@ -21,6 +21,7 @@ import {crucesPeatonalesTM} from './accesosTM.js'
 import {ocupantesBus,pasajerosTM} from './pasajerosTM.js'
 import {zonaTVida} from './zonaTVida.js'
 import {planoVictorino} from './sanVictorinoDatos.js'
+import {planoSimon} from './simonBolivarPaseo.js'
 import {apoyoVirrey,bloqueaVirrey,enCauceVirrey,recortarVirrey,sendaVirrey,virrey} from './virrey.js'
 import {desniveles,excavado,offsetPaso,offsetPasoBus,pasoDeRuta,permitePaso,recorteDesniveles} from './desniveles.js'
 // Registra al importarse el paso de la Cra 13A bajo la plaza de Bavaria.
@@ -202,6 +203,8 @@ export function infraestructura(T,scene,p,estatica,mats={}){
  const trece=viajeros&&chapineroVida({altura,figuras:viajeros.figuras})
  // San Victorino queda entre dos estaciones: comparte las figuras con sus viajeros.
  const victorino=viajeros&&zonaTVida({altura,figuras:viajeros.figuras,plano:planoVictorino,compartir:viajeros.invitar})
+ // Parque Simón Bolívar: paseo, trote y corrillos.
+ const simon=viajeros&&zonaTVida({altura,figuras:viajeros.figuras,plano:planoSimon,compartir:viajeros.invitar})
  // Pasarelas y estaciones troncales comparten el mismo estado. En la boca de
  // un puente las dos cotas coinciden: gana la más cercana a la anterior.
  function superior(x,z,previo){
@@ -407,7 +410,7 @@ export function infraestructura(T,scene,p,estatica,mats={}){
   // Pilas de los puentes y de las pasarelas (y los terraplenes, cuando
   // apoyos.js los indexe): antes sólo chocaban los carros.
   if(chocaPilar(x,z,r,capa))return 1
-  return bloqueo(x,z,r,null,true,capa,false,null,paso?.salvar)||(zonaT?.bloqueo(x,z,r)||trece?.bloqueo(x,z,r)||victorino?.bloqueo(x,z,r)?1:0)
+  return bloqueo(x,z,r,null,true,capa,false,null,paso?.salvar)||(zonaT?.bloqueo(x,z,r)||trece?.bloqueo(x,z,r)||victorino?.bloqueo(x,z,r)||simon?.bloqueo(x,z,r)?1:0)
  }
  // La carrocería, no sólo el centro, se detiene ante el pretil de una zanja
  // genérica y, abajo, no entra en sus muros (antes medio carro quedaba sobre
@@ -564,7 +567,7 @@ export function infraestructura(T,scene,p,estatica,mats={}){
   calle.peatones=p.movilidad?.peatones;calle.conduce=p.seat&&abs(p.nivel||0)<1&&abs(p.v)>.7?p.v:0
   trece?.actualizar(p,dt,hora)
   viajeros?.actualizar(p,dt,buses.detenidos,hora,calle)
-  zonaT?.actualizar(p,dt,hora,viajeros.ocioso);victorino?.actualizar(p,dt,hora,viajeros.ocioso)
+  zonaT?.actualizar(p,dt,hora,viajeros.ocioso);victorino?.actualizar(p,dt,hora,viajeros.ocioso);simon?.actualizar(p,dt,hora,viajeros.ocioso)
   props?.actualizar(p,dt)
  }
  function apoyo(){
