@@ -5,7 +5,6 @@
 // vende (tinto en la mañana, fruta al mediodía, mazorca y arepas en la tarde).
 // Los puestos y la mercancía en la mano van en un solo BatchedMesh; el
 // vendedor es una persona realista con la capa de reposo de personajes.js.
-import {genteUsaquen15,puestosUsaquen15} from './usaquenGente.js'
 import {T,scene,mobile,horaLocal} from './render.js'
 import {calleCercana,bloqueo,carrilParalelo} from './espacio.js'
 import {sueloDePie,reposo} from './personajes.js'
@@ -16,48 +15,17 @@ import {mergeGeometries} from './BufferGeometryUtils.js'
 import {floristas} from './plazasVirrey.js'
 import {gentePlazas} from './plazasMercadoDatos.js'
 import {genteRevisados,puestosRevisados} from './centrosRevisadosGente.js'
-import {gentePortal80,puestosPortal80} from './portal80Gente.js'
 import {genteVictorino,puestosVictorino} from './sanVictorinoGente.js'
 import {gente19,puestos19} from './calle19Gente.js'
 import {puestos34} from './calle34Gente.js'
-import {genteBacata,puestosBacata} from './bacataGente.js'
 import {genteNorteOriental,genteServicios} from './norteOrientalGente.js'
 import {vendedoresPueblos} from './iglesiasPueblosDatos.js'
 import {genteJusticia,puestosJusticia} from './justiciaDatos.js'
 import {genteAndresitos} from './sanAndresitosAnden.js'
 import {genteCentros,puestosCentros} from './centrosRestantesGente.js'
-import {genteOccidente,puestosOccidente} from './bosaOccidenteGente.js'
-import {genteBosa,puestosBosa} from './bosaGente.js'
-import {genteOriente,puestosOriente} from './bosaOrienteGente.js'
-import {genteTunjuelito,puestosTunjuelito} from './tunjuelitoGente.js'
-import {genteOccidente as genteVenecia,puestosOccidente as puestosVenecia} from './tunjuelitoOccidenteGente.js'
-import {genteKennedy,puestosKennedy} from './kennedyGente.js'
-import {genteKennedy as genteKennedy_kennedy2,puestosKennedy as puestosKennedy_kennedy2} from './kennedyOccidenteGente.js'
-import {gentePortal,puestosPortal} from './portalNorteGente.js'
-import {genteNorte,puestosNorte} from './norteGente.js'
-import {gente80,puestos80} from './calle80Gente.js'
-import {genteSuba,puestosSuba} from './subaGente.js'
-import {genteSuba as genteSuba_suba2,puestosSuba as puestosSuba_suba2} from './subaOrienteGente.js'
-import {puestosUsme} from './usmeNorteGente.js'
-import {genteSanCristobal,puestosSanCristobal} from './sanCristobalCalles.js'
-import {genteSimonBolivar,puestosSimonBolivar} from './simonBolivarGente.js'
-import {genteSantafe,puestosSantafe} from './santafeGente.js'
-import {genteCedritos,puestosCedritos} from './cedritosGente.js'
-import {genteCampin,puestosCampin} from './campinGente.js'
-import {genteColina,puestosColina} from './colinaGente.js'
-import {gentePuenteAranda,puestosPuenteAranda} from './puenteArandaGente.js'
-import {genteFontibon,puestosFontibon} from './fontibonGente.js'
-import {genteBolivar,puestosBolivar} from './bolivarCalles.js'
-import {genteSilencio} from './monumentoSilencioGente.js'
-import {genteOriente as genteOriente_kennedy3,puestosOriente as puestosOriente_kennedy3} from './kennedyOrienteGente.js'
-import {genteUribe,puestosUribe} from './rafaelUribeGente.js'
-import {genteMartires,puestosMartires} from './martiresGente.js'
-import {genteNarino,puestosNarino} from './narinoGente.js'
-import {genteEngativa,puestosEngativa} from './engativaGente.js'
-import {genteUsme} from './usmeSurGente.js'
-import {genteGuaymaral} from './guaymaralGente.js'
 import {pieEnCapa} from './pisosCerro.js'
 import {alturaGente} from './genteAltura.js'
+import {zonasGente} from './genteZonas.js'
 const {sin,cos,atan2,hypot,abs,min,max,floor,round,PI}=Math
 
 // Tope de puestos cargados, personas que atienden y clientes.
@@ -471,55 +439,15 @@ const FIJOS=[
  // Hospitales del sur: tinto, fruta y dulces frente a Kennedy, El Tunal, San Blas, La Victoria, Meissen y el antiguo Bosa.
  ...[[-6844,11025],[-6802,11044],[-6892,11058],[-2152,14212],[-2179,14237],[2348,12109],[2236,14393],[-2495,15888],[-9563,13688]].map(([x,z])=>({x,z,cat:'comercial'})),
  // Centros comerciales del sur y el occidente.
- ...puestosCentros,...puestosOccidente,...puestosBosa,
- ...puestosOriente,
- // Calles comerciales de Tunjuelito.
- ...puestosTunjuelito,
- // Venecia, Isla del Sol, Candelaria La Nueva y Jerusalén.
- ...puestosVenecia,
- // Calles comerciales de Patio Bonito, Castilla y Corabastos.
- ...puestosKennedy_kennedy2,
- ...puestosNorte,
- // Calles comerciales de los barrios de la 80.
- ...puestos80,...puestosSuba,
- // Calles comerciales y parques del oriente de Suba.
- ...puestosSuba_suba2,
- ...puestosSanCristobal,
- // Parque Simón Bolívar y calles comerciales de Barrios Unidos y Engativá.
- ...puestosSimonBolivar,...puestosSantafe,
- ...puestosCedritos,
- // Siete de Agosto, Galerías, San Luis y las plazas del estadio.
- ...puestosCampin,
- // Calles comerciales alrededor de Colina Campestre.
- ...puestosColina,...puestosPuenteAranda,...puestosFontibon,
- // Calles comerciales de Ciudad Bolívar.
- ...puestosBolivar,
- // Calles comerciales de Carvajal, La Alquería, Boitá, Villa del Río y la Primera de Mayo.
- ...puestosOriente_kennedy3,
- // Quiroga, Santa Lucía, Claret, Inglés, San Jorge, Marco Fidel Suárez y Olaya.
- ...puestosUribe,
- // Los Mártires: Ricaurte, Calles 8 y 9, Carrera 24, Samper Mendoza, Santa Isabel y Quinta Paredes.
- ...puestosMartires,...puestosNarino,...puestosEngativa,
+ ...puestosCentros,
  // Complejo judicial, La Modelo y La Picota.
  ...puestosJusticia,
  // Calle 19, de la Tercera a la Trece.
  ...puestos19,
- // BD Bacatá: la 19, la 20 y la plazoleta del pasaje.
- ...puestosBacata,
  // Calle 34, en la Séptima, la Trece y la Caracas.
  ...puestos34,
  // Centros comerciales revisados.
- ...puestosRevisados,
- // Kennedy: Timiza, La Macarena, Villa del Río y las calles de comercio.
- ...puestosKennedy,
- // Plazoletas del Portal del Norte.
- ...puestosPortal,
- // Calles con comercio alrededor del Portal de la 80.
- ...puestosPortal80,
- // Calles principales del norte de Usme.
- ...puestosUsme,
- // Carreras 15 y 19 en Santa Bárbara y San Patricio.
- ...puestosUsaquen15
+ ...puestosRevisados
 ]
 
 // ---------------------------------------------------------------------------
@@ -847,7 +775,7 @@ function moverSemaforo(q,dt,reloj,p,t){
 export function vendedores({altura:a}){
  altura=a
  let lote=null,ids=null
- const lugares=new Map(),activos=new Map(),esquinas=new Map()
+ const lugares=new Map(),activos=new Map(),esquinas=new Map(),fijos=[...FIJOS]
  let costo=0,jugador=null,entornoPrevio=null,cx=Infinity,cz=Infinity,periodo=-1,reintentar=false,pendientes=[],datos=[],espera=0
  const matriz=new T.Matrix4(),giro=new T.Quaternion(),pos=new T.Vector3(),uno=new T.Vector3(1,1,1)
  function colocar(id,x,y,z,a){
@@ -863,7 +791,7 @@ export function vendedores({altura:a}){
    if(!lugares.has(k))lugares.set(k,{...l,clave:k,semilla:l.semilla??hash(l.x,l.z,1),peso:l.peso??PESO[l.cat],estado:null})
   }
   for(const s of datos)for(const l of s.lugares)agregar(l)
-  for(const l of FIJOS)agregar(l)
+  for(const l of fijos)agregar(l)
   for(const [k] of lugares)if(!vistos.has(k)&&!activos.has(k))lugares.delete(k)
  }
  // Lugar aceptado: ninguno de mayor prioridad, ya ubicado, a menos de SEPARACION.
@@ -1012,14 +940,30 @@ export function vendedores({altura:a}){
   soltar(q.persona);q.persona=null
  }
  // Gente de las plazas de mercado: atiende, compra o lleva la zorra. Sólo los más cercanos, hasta GENTE.
- const puestosPlaza=[...genteTunjuelito,...genteVenecia,...genteUsaquen15,...gentePlazas,...genteVictorino,...gente19,...genteBacata,...genteRevisados,...genteNorteOriental,...genteServicios,...genteJusticia,...genteAndresitos,...genteCentros,...genteOccidente,...genteBosa,...genteOriente,...genteKennedy,...genteKennedy_kennedy2,...gentePortal,...genteNorte,...gentePortal80,...gente80,...genteSuba,...genteSuba_suba2,...genteSanCristobal,...genteSimonBolivar,...genteSantafe,...genteCedritos,...genteCampin,...genteColina,...gentePuenteAranda,...genteFontibon,...genteBolivar,...genteSilencio,...genteOriente_kennedy3,...genteUribe,...genteMartires,...genteNarino,...genteEngativa,...genteUsme,...genteGuaymaral].filter(f=>alturaGente[f.x+','+f.z]!==-1).map((f,i)=>({f,i,persona:null,ramo:-1,tela:-1,zorra:-1,px:f.x,pz:f.z,s:0,ida:1,pausa:0,d:0}))
+ const enPie=f=>alturaGente[f.x+','+f.z]!==-1,puesta=(f,i)=>({f,i,persona:null,ramo:-1,tela:-1,zorra:-1,px:f.x,pz:f.z,s:0,ida:1,pausa:0,d:0})
+ const puestosPlaza=[...gentePlazas,...genteVictorino,...gente19,...genteRevisados,...genteNorteOriental,...genteServicios,...genteJusticia,...genteAndresitos,...genteCentros].filter(enPie).map(puesta)
  // `capa`: está sobre un piso levantado (pisosCerro.js), no sobre el terreno.
  const pieDe=({f,px,pz})=>f.capa?pieEnCapa(px,pz,altura(px,pz)):altura(px,pz)+.2+(alturaGente[f.x+','+f.z]??0)
  let elegidos=new Set(),repaso=0
+ // Las listas de una zona llegan con el jugador a menos de CERCA de ella: a 100 km/h, unos veinte segundos antes de verse.
+ const CERCA=600,zonas=zonasGente.map(z=>({z,desde:0}))
+ function traerZonas(p,now){
+  for(let k=zonas.length;k--;){
+   const q=zonas[k],[x0,z0,x1,z1,cargar,gente,puestos]=q.z
+   if(q.desde>now||p.x<x0-CERCA||p.x>x1+CERCA||p.z<z0-CERCA||p.z>z1+CERCA)continue
+   // Si no llega, otra vez a los quince segundos.
+   q.desde=Infinity
+   cargar().then(m=>{
+    zonas.splice(zonas.indexOf(q),1)
+    for(const f of m[gente]??[])if(enPie(f))puestosPlaza.push(puesta(f,puestosPlaza.length))
+    if(puestos){fijos.push(...m[puestos]);if(entornoPrevio){recolectar(entornoPrevio);cx=Infinity}}
+   },e=>{console.warn('Gente de la zona',e);q.desde=now+15000})
+  }
+ }
  function plazas(dt,p,t,now){
   repaso-=dt
   if(repaso<=0){
-   repaso=.4
+   repaso=.4;traerZonas(p,now)
    const cerca=[]
    const madrugada=horaLocal>=0&&horaLocal<9
    // Quien trabaja de madrugada no llega más tarde; el que ya estaba a la vista se queda hasta que uno se aleje.

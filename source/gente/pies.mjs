@@ -6,6 +6,8 @@ import {spawn} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 const R=new URL('../../',import.meta.url),src=readFileSync(new URL('dist/vendedores.js',R),'utf8')
 const listas=[...src.matchAll(/^import \{([^}]*gente[^}]*)\} from '\.\/(\w+)\.js'/gm)].flatMap(m=>m[1].split(',').map(s=>s.trim().split(' as ')[0]).filter(n=>/^gente/.test(n)).map(n=>[m[2],n]))
+// Las de cada zona, que vendedores.js trae al acercarse.
+for(const m of readFileSync(new URL('dist/genteZonas.js',R),'utf8').matchAll(/import\('\.\/(\w+)\.js'\),'(gente\w*)'/g))listas.push([m[1],m[2]])
 const [parte,de]=process.argv.slice(2).map(Number)
 if(de){
  globalThis.createImageBitmap??=async()=>({width:2048,height:512,close(){}})
