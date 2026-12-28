@@ -192,8 +192,8 @@ function junto(r,x,z){
 }
 // Decodificar fuera del hilo principal: con un <img>, el navegador volvía a
 // decodificar la lámina entera al subirla y detenía el cuadro hasta 35 ms.
-async function descargarAtlas(id,chica){
- const r=await fetch(laminaFoto(id,chica),{priority:'low',...conPlazo(20000)})
+async function descargarAtlas(id,chica,plazo=20000){
+ const r=await fetch(laminaFoto(id,chica),{priority:'low',...conPlazo(plazo)})
  if(!r.ok)throw Error('Letreros '+id+' '+r.status)
  const blob=await r.blob()
  // El WebP con transparencia guarda el tamaño en el encabezado VP8X.
@@ -277,7 +277,9 @@ function letreros({id},g,avisar,cerca){
    // Y esos entran con la lámina del celular, que pesa la mitad. La completa la releva ya jugando.
    const previa=!telefono&&!yaEntro()&&typeof createImageBitmap==='function'
    try{
-    const atlas=typeof createImageBitmap==='function'?await (previa?descargarAtlas(id,true):archivo??=descargarAtlas(id)):null
+    // En computador se piden varias a la vez: con mala red ninguna alcanzaba en 20 s, y repetir con el mismo plazo sería perder lo bajado.
+    const plazo=telefono?undefined:Math.min(60000,20000*(fallas+1))
+    const atlas=typeof createImageBitmap==='function'?await (previa?descargarAtlas(id,true,plazo):archivo??=descargarAtlas(id,undefined,plazo)):null
     if(turno!==generacion||mats[clave]!==m)return
     const deCerca=estado.cercanosFoto&&!desdeArriba,tamano=deCerca?undefined:atlas?.reducido,chica=telefono?!deCerca:!!tamano
     if(enCamino?.chica===chica)return
@@ -297,8 +299,8 @@ function letreros({id},g,avisar,cerca){
    }catch(e){
     if(mats[clave]===m&&turno===generacion){
      archivo=null;console.warn('Sin letreros en '+id,e)
-     // En celular la señal va y viene: volver a intentar mientras la cuadra siga ahí.
-     if(telefono)setTimeout(()=>{if(mats[clave]===m&&turno===generacion)pintar()},espera(fallas++))
+     // La señal va y viene: volver a intentar mientras la cuadra siga ahí.
+     setTimeout(()=>{if(mats[clave]===m&&turno===generacion)pintar()},espera(fallas++))
     }
    }
   }
