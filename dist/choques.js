@@ -6,6 +6,9 @@ import {cierre,chocaCuerpo} from './calzadaCerrada.js'
 import {chocaPilar} from './apoyos.js'
 const {sin,cos,abs,min,max,hypot,exp}=Math
 const listas=[cars,traffic],rodando=new Set(),plan=new Map()
+// Un empuje sigue siendo el mismo hasta que pasan estos segundos sin tocarse.
+const SUELTO=.22
+let reloj=0,golpeNuevo=0
 // Semidimensiones en metros. En dos ruedas cuentan el manubrio y los
 // extremos de las llantas, incluido el espacio lateral para el piloto.
 const ancho=c=>c.ride?(c.tipo==='bike'?.34:.42):c.sport?.99:c.semiancho?c.semiancho*c.obj.scale.x:c.taxi?.85:c.suv?.957:.917
@@ -84,9 +87,11 @@ function probar(c,x,z,a,piso,vel,conductor,origen){
 }
 function aplicar(){
  let fuerza=0
+ golpeNuevo=0
  for(const [q,d] of plan){
   const previo=(q.vxGolpe||0)*d.nx+(q.vzGolpe||0)*d.nz
   fuerza=max(fuerza,d.fuerza-previo)
+  if(!(reloj-q.empujado<SUELTO))golpeNuevo=max(golpeNuevo,d.fuerza-previo)
   q.desplazado=true;q.bahia=false;q.marcha=0
   const impulso=max(0,min(12,d.fuerza*(q.suv?.63:.74))-previo)
   q.vxGolpe=(q.vxGolpe||0)+d.nx*impulso
@@ -100,6 +105,7 @@ export function detenerGolpe(q){
  rodando.delete(q);q.vxGolpe=q.vzGolpe=0
 }
 export function inercia(dt,p,piso){
+ reloj+=dt
  if(!rodando.size)return
  for(const q of [...rodando]){
   const v=hypot(q.vxGolpe,q.vzGolpe)
@@ -230,12 +236,15 @@ export function conducir(p,x,z,a,piso,dt){
  }
  if(plan.size){
   const fuerza=aplicar()
-  p.impacto=max(p.impacto||0,fuerza)
+  // El empujado sólo recibe tres cuartos de la velocidad. Esa diferencia no es
+  // otro choque: contada en cada paso, el golpe sonaba tres veces por segundo.
+  for(const q of plan.keys())q.empujado=reloj
+  p.impacto=max(p.impacto||0,golpeNuevo)
   // Un solo intercambio de impulso al primer contacto. Al seguir acelerando
   // hay resistencia al empuje, sin anular la velocidad en cada subpaso.
   if(!c.contacto)p.v*=1-min(.48,.32*fuerza/max(.1,v))
   p.v*=exp(-dt*min(1.75,.43*plan.size))
-  c.contacto=.22
+  c.contacto=SUELTO
  }else c.contacto=max(0,(c.contacto||0)-dt)
  impactoUrbano(p,x,z,a,dt)
  return 0
