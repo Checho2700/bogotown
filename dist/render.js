@@ -22,7 +22,7 @@ import {variarSuelos} from './suelos.js'
 import {muros,murosGLSL,camposMuro,conPatina} from './patina.js'
 import {conCortina} from './muroCortina.js'
 import {soltarLienzos,soltarImagen} from './soltar.js'
-import {telefono} from './telefono.js'
+import {telefono,mobile as deCelular} from './telefono.js'
 import {insistir} from './turnos.js'
 import {apartes,abrirAparte} from './texturasAparte.js'
 import {comprimidas,abrirComprimida} from './texturasCelular.js'
@@ -60,7 +60,7 @@ export const pick=a=>a[Math.floor(rnd()*a.length)],rand=(a,b)=>a+(b-a)*rnd()
 export function semillaArbolado(){seed=1542271461}
 // 1 mientras la avioneta va en el aire (cerros.js).
 export const enVuelo={value:0}
-export const mobile=matchMedia('(pointer:coarse)').matches
+export const mobile=deCelular
 if(telefono)soltarLienzos(T)
 export const scene=new T.Scene(),camera=new T.PerspectiveCamera(71,1,.085,26000)
 // La escena es el sistema de coordenadas fijo del mapa. Los hijos que sí
