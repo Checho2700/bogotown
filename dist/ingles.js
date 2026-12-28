@@ -95,6 +95,7 @@ export default {
  "Cargando Bogotown…":"Loading Bogotown…",
  "Idioma":"Language",
  "El navegador pausó los gráficos después de una falla. Volvemos a intentar en {s} s.":"Your browser paused graphics after a crash. Trying again in {s} s.",
+ "El navegador todavía no devuelve los gráficos. Espera unos minutos, cierra otras pestañas y vuelve a intentar.":"Your browser hasn't given the graphics back yet. Wait a few minutes, close other tabs and try again.",
  "Este navegador no tiene WebGL 2 activo. Para jugar abre el enlace en Safari o Chrome con aceleración gráfica.":"WebGL 2 is not enabled in this browser. To play, open the link in Safari or Chrome with graphics acceleration on.",
  "Ver la escena en grande":"See the scene full size",
  "No se pudo cargar la cuadra.":"The block could not be loaded.",
