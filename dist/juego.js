@@ -76,6 +76,7 @@ import {tableroTM} from './tableroBus.js'
 import {policia} from './policia.js'
 import {precargaGeometria} from './precargaGeometria.js'
 import {plan} from './planificador.js'
+import {malabarista} from './malabarista.js'
 import {calentarFuentes} from './fuentes.js'
 import {bebes} from './bebes.js'
 import {vendedores} from './vendedores.js'
@@ -566,6 +567,7 @@ function accesible(e){
 function alarma(x,z){
  ciclo.susto(x,z)
  let oido=alarmaPeatones(x,z)
+ if(malabares.alarmar(x,z))oido=true
  if(ambulantes.alarmar(x,z))oido=true
  if(piso.terminal.alarma(x,z,altura(p.x,p.z)+piso.offset))oido=true
  for(const q of gente.lista){
@@ -597,6 +599,7 @@ const coches=bebes()
 const ambulantes=vendedores({T,scene,altura})
 const jauria=perros()
 const deporte=deportistas()
+const malabares=malabarista({altura})
 // Domingos y festivos de 7 a 2, hora de Bogotá (ciclovia.js). ?ciclovia=1 la abre siempre y ?ciclovia=0 la quita.
 const claveCiclovia='bogotown.ciclovia'
 let modoCiclovia='real'
@@ -1348,6 +1351,7 @@ function tick(now){
   coches.actualizar(dt,p,entorno,!cargaInicial.hidden)
   ambulantes.actualizar(dt,p,entorno,now)
   jauria.actualizar(dt,p)
+  malabares.actualizar(dt,p,now)
   // También mientras carga: al entrar, la calle ya está cerrada y no hay tirones por armar a la gente.
   ciclo.actualizar(dt,p,!!p.seat?.avion)
   deporte.actualizar(dt,p,entorno)
