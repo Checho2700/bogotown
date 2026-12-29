@@ -739,7 +739,7 @@ function casetaMediana72(b,anillo,altura,n,T,mats){
 }
 
 function bancosMediana72(b,n){
-  const bancos=[[784.06,2327.56,.15],[780.78,2327.14,.15]]
+  const bancos=[[783.61,2325.87,.15],[780.33,2325.45,.15]]
   for(const [x,z,a] of bancos){
     b.box('cement',0xbeae95,x,.54,z,1.90,.15,.56,a)
     b.box('solid',0x474d49,x+.02,.88,z+.28,1.88,.42,.085,a)
@@ -3114,8 +3114,8 @@ function pasacalleNorte72(b,T,mats){
   const dorso=[[x-.006,y,Z],[x-.006,h,Z],[x-.006,h,z],[x-.006,y,z]]
   b.face(mats[material]?material:'solid',dorso,mats[material]?0xffffff:0xe5a156,[1,0,1,1,0,1,0,0])
   for(const y of [6.50,7.73])
-    b.rod('solid',0x6a6e66,[x,y-.04,2231.7],[x,y+.02,2260.6],.015,.015,5)
-  for(const z of [2231.7,2260.6])
+    b.rod('solid',0x6a6e66,[x,y-.04,2229.95],[x,y+.02,2262.6],.015,.015,5)
+  for(const z of [2229.95,2262.6])
     b.rod('solid',0x666b61,[x,.22,z],[x,7.78,z],.068,.047,8)
 }
 

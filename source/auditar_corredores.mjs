@@ -49,7 +49,7 @@ export async function auditar(numeros=TALLER,todas=false){
      if(y>2.2&&bajo<2&&puntos.some(p=>p[1]<2.2))continue
      const [l,t]=cerca(x,z);if(l<peor[0])peor=[l,t,x,y,z]
     }
-    if(peor[0]<-MARGEN)anotar('calzada',peor[2],peor[3],peor[4],{dentro:+(-peor[0]).toFixed(2),via:peor[1][3],forma,m,alto:+alto.toFixed(2)})
+    if(peor[0]<-MARGEN)anotar('calzada',peor[2],peor[3],peor[4],{dentro:+(-peor[0]).toFixed(2),via:peor[1][3],eje:peor[1].slice(0,2),forma,m,alto:+alto.toFixed(2)})
    }
    const b={
     face(m,p){mirar('cara',m,p)},

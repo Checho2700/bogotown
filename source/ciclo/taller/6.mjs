@@ -1806,7 +1806,7 @@ function ciclorrutaOnce116(b,n){
 }
 
 function señalesSurOnce116(b,n){
-  for(const [x,z,lado] of [[655.42,-2532.25,1],[665.83,-2530.66,1],[680.92,-2534.67,-1]]){
+  for(const [x,z,lado] of [[656.30,-2531.37,1],[665.83,-2530.66,1],[680.92,-2534.67,-1]]){
     const P=(s,y,d=0)=>[x+s,y,z+d]
     b.rod('solid',0xcdcec3,P(0,.23),P(0,2.71),.035,.031,7)
     for(let i=0;i<(n===2?16:10);i++){
@@ -2620,7 +2620,7 @@ function alamedaP25Calle116(b,n){
     b.rod('solid',0x657c52,p(s,.43,.24),p(s+.021,.79,.24),.110,.138,7)
     b.rod('solid',0xc5ab61,p(s,.75,.24),p(s+.029,.88,.24),.047,.053,6)
   }
-  const x=428.3,z=-2498.2
+  const x=427.26,z=-2502.06
   b.box('solid',0x866445,x,.61,z,1.70,.11,.45,-.22)
   b.box('solid',0x896849,x-.045,.87,z-.183,1.70,.25,.074,-.22)
   for(const d of [-.62,.62])b.box('steel',0x484d47,x+d,.40,z-d*.22,.070,.36,.39,-.22)
@@ -2963,7 +2963,7 @@ function esquinasCarreraCatorce116(b,[id,pisos,,ring],n,altura,T){
 
 function esquinaVerdeCatorce116(b,n){
   const p=(x,y,d=0)=>[x,y,-2451.77-.229*(x-208)+d]
-  for(const [a,e] of [[186.2,198.56],[225.11,237.42]]){
+  for(const [a,e] of [[186.2,198.56],[227.2,237.42]]){
     b.box('clay',0xbb886d,...p((a+e)*.5,.42,-2.62),e-a,.52,.42,-.225)
     const v=[p(a,.657,-2.40),p(a,.657,-3.44),p(e,.657,-3.44),p(e,.657,-2.40)]
     b.face('grass',v,0x718559,[a*.4,0,a*.4,.55,e*.4,.55,e*.4,0])
@@ -2973,15 +2973,15 @@ function esquinaVerdeCatorce116(b,n){
     for(let x=a+.27;x<e-.25;x+=2.24)
       b.rod('solid',0x454d48,p(x,.24,.19),p(x,.82,.19),.058,.053,8)
   }
-  const x=220.08
+  const x=218.90
   b.rod('solid',0x736256,p(x,.18,-.93),p(x,1.07,-.93),.057,.054,8)
   b.rod('steel',0x646e64,p(x,2.61,-.95),p(x,2.61,-.87),.226,.226,21)
   b.rod('solid',0xaa4239,p(x,2.61,-.87),p(x,2.61,-.841),.218,.218,21)
   b.rod('solid',0xe8e6d9,p(x,2.61,-.835),p(x,2.61,-.804),.174,.174,21)
   b.rod('steel',0x687e70,p(x,.21,-.95),p(x,2.78,-.95),.029,.024,8)
   for(let y=.29;y<1.22;y+=.16)
-    b.rod('solid',Math.round(y/.16)%2?0x313633:0xc5a344,p(224.82,y,-1.49),p(224.82,y+.16,-1.49),.053,.053,8)
-  b.rod('steel',0x717974,p(224.82,1.22,-1.49),p(224.82,2.64,-1.49),.032,.029,8)
+    b.rod('solid',Math.round(y/.16)%2?0x313633:0xc5a344,p(226.90,y,-1.49),p(226.90,y+.16,-1.49),.053,.053,8)
+  b.rod('steel',0x717974,p(226.90,1.22,-1.49),p(226.90,2.64,-1.49),.032,.029,8)
   b.rod('steel',0x616962,p(226.14,.23,-.79),p(226.14,.88,-.79),.188,.188,12)
   b.rod('solid',0x555e58,p(226.14,.88,-.79),p(226.14,.93,-.79),.204,.204,12)
   const X=210.42,z=-2450.4
@@ -3150,7 +3150,7 @@ function pisoYMobiliarioPunto33Calle116(b,n){
     [138.2,158.0,2.59,2.80,0x6a6d68],[138.2,158.0,3.02,3.25,0xbba577]]){
     b.face('pavers',[p(a,.255,d),p(a,.255,D),p(e,.255,D),p(e,.255,d)],c,[0,0,0,1,(e-a)*.50,1,(e-a)*.50,0])
   }
-  for(const x of [133.76,135.18,136.56])
+  for(const x of [135.80,136.60,138.20])
     b.rod('steel',0x353e3b,p(x,.20,3.38),p(x,.81,3.38),.06,.055,8)
   const x=137.32,d=3.75
   b.rod('steel',0xb54638,p(x,.20,d),p(x,.92,d),.114,.103,11)
@@ -3565,7 +3565,7 @@ function jardinesYMedianaPunto36Calle116(b,n){
   for(let y=-3.04;y<3.0;y+=.91){
     b.face('paint',[[xC,.211,f(xC)+y],[xC,.211,f(xC)+y+.42],[eC,.211,f(eC)+y+.42],[eC,.211,f(eC)+y]],0xd4d0c2)
   }
-  const S=57.83,Z=-2385.16
+  const S=55.89,Z=-2383.22
   b.rod('steel',0x7a8077,[S,.21,Z],[S,2.39,Z],.031,.028,8)
   b.rod('solid',0xd5d4c8,[S,2.21,Z-.021],[S,2.21,Z+.024],.174,.174,18)
   const ax=67.18,az=-2397.7
@@ -9643,7 +9643,7 @@ export function detalle({b,t,d,n,mats,altura,T}) {
     if(d[bloquesParque116].some(([id])=>id===1770385585))basamentoOnceC116(b,n)
     medianaOccidentalOnce116(b,n)
     if(d[bloquesParque116].some(([id])=>id===515402265)){
-      const x=490.82,z=-2509.31
+      const x=491.14,z=-2508.10
       b.rod('steel',0x777d76,[x,.19,z],[x,2.78,z],.029,.026,7)
       b.rod('solid',0xdddcd2,[x-.027,2.57,z],[x+.027,2.57,z],.235,.235,18)
     }

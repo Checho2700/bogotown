@@ -2557,7 +2557,7 @@ function predioArboladoOccidental100(b,n){
 
 function vallaMagenta100(b,n){
   if(n!==2)return
-  const x=715.72,z=-992.55
+  const x=715.72,z=-987.05
   b.rod('steel',0x747a74,[x,.22,z],[x,7.65,z],.142,.098,10)
   b.box('solid',0x575657,x,8.28,z,5.2,2.18,.22)
   const P=(a,y)=>[x+a,y,z-.132]
@@ -3069,7 +3069,7 @@ function oficinasPignon100(b,[id,pisosCatastro,,ring],altura,T,n,mats){
 
 function vallasEstacionOnce100(b,n){
   if(n!==2)return
-  for(const [x,z,y,c] of [[486.51,-988.72,7.72,0x557858],[534.17,-999.21,9.00,0xb17789]]){
+  for(const [x,z,y,c] of [[486.51,-988.72,7.72,0x557858],[533.65,-1001.14,9.00,0xb17789]]){
     b.rod('steel',0x737d73,[x,.19,z],[x,y+.72,z],.107,.076,9)
     b.box('solid',0x68716b,x,y+.61,z,5.12,1.83,.19)
     const P=(s,h)=>[x+s,y+h,z-.11]
@@ -4363,7 +4363,7 @@ function vallaPuenteP41(b,x,z,w,rosa,ángulo,digital=false){
 }
 
 function marcasYEquipamientoPuenteP42(b,altura,T,mats){
-  const x=16.21,z=-1037.67
+  const x=11.44,z=-1042.44
   for(const a of [-1.25,1.25])
     b.rod('steel',0x69736a,[x+a,.09,z],[x+a,1.37,z],.037,.037,8)
   b.box('solid',0xe1e1d8,x,1.05,z,2.84,.58,.070,.009)
@@ -5284,7 +5284,7 @@ function andénP51Calle100(b,n,T,mats){
     b.face(paradero,[p(A+.35,2.51,Z+.025),p(A+.35,2.84,Z+.025),p(A-.35,2.84,Z+.025),p(A-.35,2.51,Z+.025)],
       0xffffff,[1,0,1,1,0,1,0,0])
   }
-  for(const [u,c] of [[-263.8,0xa65255],[-256.94,0xa96570]]){
+  for(const [u,c] of [[-260.12,0xa65255],[-256.94,0xa96570]]){
     const q=(x,y,z)=>[u+x,y,-895.36+(z+(u+260)*-.30)]
     b.box('solid',0x726356,...q(0,.83,0),1.33,.87,.71,.009)
     for(const x of [-.79,.79])for(const z of [-.48,.48])

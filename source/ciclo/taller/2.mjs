@@ -6039,7 +6039,7 @@ function accesoSerrezuelaP48Calle94(b,n,T,mats){
 
 
 function señalAlturaP48Calle94(b,T,mats){
-  const x=-255.31,z=-330.73,y=2.43,r=.42
+  const x=-255.89,z=-332.90,y=2.43,r=.42
   b.rod('steel',0x737872,[x,.23,z],[x,2.85,z],.040,.036,8)
   const v=[[x,y+r,z],[x,y,z-r],[x,y-r,z],[x,y,z+r]]
   b.face('solid',v,0x937339)
@@ -6586,7 +6586,7 @@ function esquinaTransversalP53Calle94(b,n){
     b.face('solid',v,0x717d70);b.face('solid',v.slice().reverse(),0x717d70)
     b.rod('steel',0x555f57,p(u,.21,z),p(u,1.79,z),.027,.027,7)
   }
-  for(const [x,z,rombo] of [[-641.34,-231.62,false],[-645.27,-233.78,true],[-653.70,-235.61,false]]){
+  for(const [x,z,rombo] of [[-639.17,-232.19,false],[-649.10,-235.09,true],[-653.70,-235.61,false]]){
     b.rod('steel',0x737b74,p(x,.24,z),p(x,2.88,z),.034,.033,8)
     const y=2.54,r=.33
     if(rombo){
@@ -6599,12 +6599,12 @@ function esquinaTransversalP53Calle94(b,n){
       b.box('solid',0xa94c42,...p(x,y,z+.073),.32,.070,.021,-.31)
     }
   }
-  const A=-644.62,Z=-236.6
+  const A=-648.30,Z=-235.61
   b.rod('cement',0xa1a094,p(A,.24,Z),p(A,6.91,Z),.105,.070,8)
   for(const k of [-.32,.31]){
     b.rod('steel',0x626761,p(A+k,6.09,Z),p(A+k,6.45,Z),.029,.029,7)
     for(let i=0;i<5;i++){
-      const q=t=>p(A+k+t*12.4,6.47-.50*Math.sin(Math.PI*t),Z+t*2.13)
+      const q=t=>p(A+k+t*16.08,6.47-.50*Math.sin(Math.PI*t),Z+t*1.14)
       b.rod('steel',0x525953,q(i/5),q((i+1)/5),.015,.015,6)
     }
   }
@@ -6850,7 +6850,7 @@ function edificiosCompensarP54Calle94(b,[id,pisos,,ring],n,altura,T,mats){
 
 function mobiliarioCompensarP54Calle94(b,n){
   const p=(x,y,z)=>[x,y,z-.315*(x+681)]
-  const x=-679.82,z=-193.38
+  const x=-678.45,z=-190.57
   b.rod('steel',0x777f77,p(x,.23,z),p(x,2.74,z),.044,.036,8)
   const tri=[p(x-.31,2.61,z),p(x+.31,2.61,z),p(x,2.09,z)]
   b.face('solid',tri,0xaa4a42);b.face('solid',tri.slice().reverse(),0x9d4f42)
@@ -6929,7 +6929,7 @@ function entornoMilanoP55Calle94(b,n,T,mats){
     b.face('paving',[p(a,.273,-210.67),p(a,.273,-210.18),p(e,.273,-210.18),p(e,.273,-210.67)],0xa7745e,
       [0,0,0,.49,(e-a)*.60,.49,(e-a)*.60,0])
   }
-  const q=(x,y,z)=>[x,y,z-.301*(x+706)]
+  const q=(x,y,z)=>[x,y,z-2.76-.301*(x+706)]
   const sección=(x,k)=>{
     const b=k*Math.PI*.25
     return q(x,1.26+.99*Math.sin(b)+.053*Math.sin(x*.6+k),-190.05+.53*Math.cos(b))
@@ -7000,7 +7000,7 @@ function entornoMilanoP55Calle94(b,n,T,mats){
 }
 
 function jardinYDesagueP56Calle94(b,n,T,mats){
-  const q=(x,y,z)=>[x,y,z-.301*(x+706)]
+  const q=(x,y,z)=>[x,y,z-2.76-.301*(x+706)]
   for(let i=0;i<(n===2?19:10);i++){
     const x=-712.49+i*(n===2?.40:.75)
     const z=-189.71+.09*Math.cos(i*2.4)
