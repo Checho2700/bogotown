@@ -80,6 +80,7 @@ import {calentarFuentes} from './fuentes.js'
 import {bebes} from './bebes.js'
 import {vendedores} from './vendedores.js'
 import {esperaSitp} from './esperaSitp.js'
+import {calleViva} from './calleViva.js'
 const opciones=new URLSearchParams(location.search)
 const larga=opciones.get('prueba')==='fluidez',probar=larga||opciones.get('prueba')==='15'
 const ruta=opciones.get('prueba'),paseo=['costado','giro','angulo'].includes(ruta)
@@ -598,6 +599,7 @@ const gente=personajes({T,scene,p,altura})
 const coches=bebes()
 const ambulantes=vendedores({T,scene,altura})
 const paraderos=esperaSitp({altura})
+const usada=calleViva({altura})
 const jauria=perros()
 const deporte=deportistas()
 // Domingos y festivos de 7 a 2, hora de Bogotá (ciclovia.js). ?ciclovia=1 la abre siempre y ?ciclovia=0 la quita.
@@ -1351,6 +1353,7 @@ function tick(now){
   coches.actualizar(dt,p,entorno,!cargaInicial.hidden)
   ambulantes.actualizar(dt,p,entorno,now)
   paraderos.actualizar(dt,p,now)
+  usada.actualizar(p,entorno,now)
   jauria.actualizar(dt,p)
   // También mientras carga: al entrar, la calle ya está cerrada y no hay tirones por armar a la gente.
   ciclo.actualizar(dt,p,!!p.seat?.avion)
@@ -1483,6 +1486,7 @@ async function prepararInicio(){
    gente.actualizar(0,ahora)
   }
   coches.actualizar(0,p,entorno,true)
+  usada.actualizar(p,entorno,ahora)
   if(!personas)personas=vida(p,0,ahora,entorno,true)
   if(!autos){
    const dosRuedas=updateRides(p)
