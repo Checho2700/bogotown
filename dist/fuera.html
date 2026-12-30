@@ -1,0 +1,31 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Bogotown · Jugar en bogo.town</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Lo que se ve cuando otro sitio muestra bogo.town dentro de su página. Llega aquí desde el primer guion de index.html. -->
+<style>
+/* La portada es la misma de la carga en index.html. */
+*{box-sizing:border-box}html{color-scheme:dark}
+body{position:fixed;inset:0;margin:0;overflow:hidden;background:#1b3a52;color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+#portada{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);aspect-ratio:16/9;transform:translate(-50%,-50%)}
+#portada img{position:absolute;display:block}#portada .ciudad{inset:0;width:100%;height:100%}#portada .torres{left:0;top:50%;width:100%}
+h1{position:absolute;inset:0 0 28%;margin:0;overflow:hidden}
+h1 img{left:50%;bottom:17%;width:min(62%,92vw,118vh);transform:translateX(-50%)}
+@media(max-aspect-ratio:1/1){#portada{transform:translate(-46.5%,-50%)}h1 img{left:46.5%;bottom:20%}}
+#salida{position:absolute;inset:auto 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding:min(120px,24vh) max(4vw,env(safe-area-inset-right)) max(24px,4vh,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));background:linear-gradient(transparent,#0a1a28b8 45%,#0a1a28f2)}
+p{flex:1 1 260px;margin:0;font-size:18px;font-weight:600;line-height:1.4;text-shadow:0 1px 3px #0009}
+a{padding:15px 26px;border-radius:10px;background:#ffdb61;color:#112023;font-size:19px;font-weight:700;text-align:center;text-decoration:none;white-space:nowrap}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:600px){a{flex:1 0 100%}}
+@media(max-height:330px){#salida{padding-top:30px;padding-bottom:14px}p{font-size:15px}a{padding:11px 20px;font-size:17px}}
+</style>
+<div id="portada"><img class="ciudad" src="portada.webp?v=1" alt=""><h1><picture><source media="(max-aspect-ratio:1/1)" srcset="logo-alto.svg?v=1"><img src="logo.svg?v=1" alt="Bogotown"></picture></h1><img class="torres" src="portada-torres.webp?v=1" alt=""></div>
+<div id="salida"><p>Bogotown se juega gratis en su sitio oficial.</p><a href="./" target="_top">Jugar en bogo.town</a></div>
+<script>
+// El idioma se escoge como en idioma.js: manda el enlace y luego el navegador.
+{
+ const enlace=new URLSearchParams(location.search).get('idioma'),corto=v=>String(v||'').toLowerCase().split(/[-_]/)[0]
+ if([enlace,...navigator.languages||[navigator.language]].map(corto).find(v=>v==='es'||v==='en')==='en'){
+  document.documentElement.lang='en';document.title='Bogotown · Play on bogo.town'
+  document.querySelector('p').textContent='Bogotown is free to play on its official site.'
+  const a=document.querySelector('a');a.textContent='Play on bogo.town';if(enlace)a.href='./en'
+ }
+}
+</script></html>
