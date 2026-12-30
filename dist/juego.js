@@ -10,7 +10,6 @@ import {superficiesSalto} from './salto.js'
 import {accion} from './accion.js'
 import {infraestructura,corte94} from './pisos.js'
 import {mirada,orientar} from './mirada.js'
-import {pantallaCompleta} from './pantallaCompleta.js'
 import {mandoListo,segun,doble,glifo} from './leyendas.js'
 import {circular} from "./rodantes.js"
 import {ambulancias} from './ambulancias.js'
@@ -1620,7 +1619,7 @@ if(paseo)say(tr('Carrera 16 · Toca para tomar el control'))
 else if(tactil&&!probar)say(tr('Mueve el círculo para caminar. Desliza para mirar.'))
 function photo(){clean=!clean;$('#hud').style.display=clean?'none':'block';$('#shade').hidden=clean}
 $('#photo').onclick=()=>{pause();photo()}
-pantallaCompleta($('#completa'))
+import('./pantallaCompleta.js').then(m=>m.pantallaCompleta($('#completa'))).catch(e=>console.warn('Sin pantalla completa.',e))
 view.addEventListener('click',()=>{if(clean)photo()})
 addEventListener('keydown',e=>{if(e.code==='KeyH'&&!paused&&!e.repeat)photo()})
 
