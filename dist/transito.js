@@ -88,6 +88,32 @@ function liberar(q){
  q.reincorporar=true
 }
 
+// Esquinas en T: la calle que llega acaba en medio de un tramo de la otra, que no trae ese punto. Sin unirlas, quien
+// llega no tiene por dónde seguir. Sólo a ras: un puente o un túnel no se une con la calle que cruza.
+const aRas=via=>!via[6]&&via[5]==null
+function puntasDe(vias){
+ const puntas=new Map()
+ for(const via of vias)if(aRas(via))for(const p of [via[3][0],via[3].at(-1)]){
+  const k=clave(floor(p[0]/paso),floor(p[1]/paso))
+  if(!puntas.has(k))puntas.set(k,new Map())
+  puntas.get(k).set(claveNodo(p[0],p[1]),p)
+ }
+ return puntas
+}
+function unirEsquinas(r,puntas){
+ const s=[r[0]]
+ for(let i=1;i<r.length;i++){
+  const [x,z]=r[i-1],[X,Z]=r[i],dx=X-x,dz=Z-z,l=hypot(dx,dz),medio=[]
+  for(let a=floor((min(x,X)-.4)/paso);a<=floor((max(x,X)+.4)/paso);a++)for(let b=floor((min(z,Z)-.4)/paso);b<=floor((max(z,Z)+.4)/paso);b++)
+   for(const q of puntas.get(clave(a,b))?.values()??[]){
+    const d=((q[0]-x)*dx+(q[1]-z)*dz)/l
+    if(d>1&&d<l-1&&abs((q[0]-x)*dz-(q[1]-z)*dx)<.4*l)medio.push([d,q])
+   }
+  for(const [,q] of medio.sort((a,b)=>a[0]-b[0]))s.push(q)
+  s.push(r[i])
+ }
+ return s
+}
 function construir(datos){
  nodos=new Map();revisionVial++
  function nodo([x,z]){
@@ -96,9 +122,11 @@ function construir(datos){
   return nodos.get(k)
  }
  indice.clear()
- for(const via of viasTransito94(datos)){
+ const vias=[...viasTransito94(datos)],puntas=puntasDe(vias)
+ for(const via of vias){
   // Por posición: en iPhone con Safari 18 y 26, repartir la lista entre corchetes falla a veces («undefined is not a function»).
-  const cm=via[0],tipo=via[1],nombre=via[2],r=via[3],unico=via[4],subterraneo=via[5],nivelRuta=via[6]??0
+  // El dato de túnel llega como null en las calles que también traen nivel (la 53 sobre la 30): ahí no hay túnel.
+  const cm=via[0],tipo=via[1],nombre=via[2],r=aRas(via)?unirEsquinas(via[3],puntas):via[3],unico=via[4],subterraneo=via[5]??undefined,nivelRuta=via[6]??0
   // Mismo ancho que la pintura. En doble sentido, positivo siempre
   // significa a la derecha del conductor. Si hay una franja impar
   // compartida, ninguno de los dos sentidos ocupa el centro.
@@ -577,6 +605,10 @@ function limite(q,r,p){
 }
 // Comprueba también los apoyos de los otros coches contra el coche en
 // movimiento. Los dos sentidos de la prueba pueden diferir en una curva.
+// En una esquina angosta tres carros pueden quedar atravesados sin que ninguno quepa. Tras un buen rato, uno sale
+// rozando a los que tiene cruzados. Al jugador, a la gente y a lo parqueado los respeta igual.
+const ENGANCHE=14
+let rozando=false
 function alcanzaAuto(q,x,z,a,nivel,u,v){
  // Los apoyos de cabeAuto consultan un margen de 9 m. Reunir sus
  // candidatos aquí evita recorrer de nuevo las listas completas de coches.
@@ -588,6 +620,7 @@ function alcanzaAuto(q,x,z,a,nivel,u,v){
   for(const {q:t} of celda){
    const dx=t.x-x,dz=t.z-z
    if(t===q||abs(dx)>9||abs(dz)>9||abs((t.nivel||0)-nivel)>2.4)continue
+   if(rozando&&circulando.has(t)&&abs(sin(t.a-a))>.2)continue
    autosCercanos.push(t)
    const m=q.contorno,o=t.contorno,r=o?.ancho??.91
    const ancho=(m?.ancho??.98)+r,largo=(m?.largo??2.24)+r
@@ -1015,7 +1048,14 @@ function simular(p,dt,vecinas){
   r.v=min(r.v+dt*(q.bus?2.9:q.emergencia?5:3.6+(r.orden%5)*.18),max(tope,r.v-dt*7.8))
   const d=marchaAtras?max(marchaAtras.d,r.d-dt*r.v):min(r.l-1,r.d+min(dt*r.v,q.hastaRojo??Infinity))
   const [x,z,a,h,capa,nivelRuta]=posicion(r,d)
-  if(abs(d-r.d)<.00001||!pasoLibre(q,p,x,z,a,h)){
+  rozando=r.d<(r.suelto??-1)
+  let libre=abs(d-r.d)>=.00001&&pasoLibre(q,p,x,z,a,h)
+  if(!libre&&!rozando&&!q.bus&&tope>1&&r.parado>ENGANCHE+(r.orden%7)*2){
+   rozando=true
+   if(libre=pasoLibre(q,p,x,z,a,h))r.suelto=r.d+8
+  }
+  rozando=false
+  if(!libre){
    r.v=0;r.parado+=dt;q.marcha=0
    if(marchaAtras)r.reversa=null
   }else{

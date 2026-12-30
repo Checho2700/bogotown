@@ -73,15 +73,12 @@ import {salud} from './salud.js'
 import {multijugador} from './multijugador.js'
 import {enemigos} from './enemigos.js'
 import {sonidos} from './sonidos.js'
-import {tableroTM} from './tableroBus.js'
 import {policia} from './policia.js'
 import {precargaGeometria} from './precargaGeometria.js'
 import {plan} from './planificador.js'
-import {malabarista} from './malabarista.js'
 import {calentarFuentes} from './fuentes.js'
 import {bebes} from './bebes.js'
 import {vendedores} from './vendedores.js'
-import {esperaSitp} from './esperaSitp.js'
 import {calleViva} from './calleViva.js'
 const opciones=new URLSearchParams(location.search)
 const larga=opciones.get('prueba')==='fluidez',probar=larga||opciones.get('prueba')==='15'
@@ -570,9 +567,9 @@ function accesible(e){
 function alarma(x,z){
  ciclo.susto(x,z)
  let oido=alarmaPeatones(x,z)
- if(malabares.alarmar(x,z))oido=true
+ if(malabares?.alarmar(x,z))oido=true
  if(ambulantes.alarmar(x,z))oido=true
- if(paraderos.alarmar(x,z))oido=true
+ if(paraderos?.alarmar(x,z))oido=true
  if(piso.terminal.alarma(x,z,altura(p.x,p.z)+piso.offset))oido=true
  for(const q of gente.lista){
   if(!q.cuerpo?.visible||!q.g.visible||hypot(q.x-x,q.z-z)>38)continue
@@ -601,11 +598,15 @@ function disparoJugador(x,y,z,tx,ty,tz,delito){
 const gente=personajes({T,scene,p,altura})
 const coches=bebes()
 const ambulantes=vendedores({T,scene,altura})
-const paraderos=esperaSitp({altura})
+// Quien espera el bus y el malabarista del semáforo no hacen falta para entrar: se traen con la ciudad ya abierta.
+let paraderos=null,malabares=null
+addEventListener('juego-listo',()=>{
+ import('./esperaSitp.js').then(m=>{paraderos=m.esperaSitp({altura})}).catch(e=>console.warn('Sin gente en los paraderos.',e))
+ import('./malabarista.js').then(m=>{malabares=m.malabarista({altura,compilar:g=>renderer.compileAsync(g,camera,scene),contexto:()=>puedeSonar()?ac:null})}).catch(e=>console.warn('Sin malabarista.',e))
+},{once:true})
 const usada=calleViva({altura})
 const jauria=perros()
 const deporte=deportistas()
-const malabares=malabarista({altura})
 // Domingos y festivos de 7 a 2, hora de Bogotá (ciclovia.js). ?ciclovia=1 la abre siempre y ?ciclovia=0 la quita.
 const claveCiclovia='bogotown.ciclovia'
 let modoCiclovia='real'
@@ -1257,7 +1258,12 @@ function informar(id,texto){
  const nodo=$(id)
  if(nodo.textContent!==texto)nodo.textContent=texto
 }
-const tableroBus=tableroTM($('#place'))
+// El tablero del pasajero se trae la primera vez que hay algo que mostrar.
+let tableroBus=null,trayendoTablero=null
+function mostrarTablero(h){
+ if(h)trayendoTablero??=import('./tableroBus.js').then(m=>{tableroBus=m.tableroTM($('#place'))}).catch(()=>{trayendoTablero=null})
+ tableroBus?.mostrar(h)
+}
 let then=performance.now(),uiTime=-1e4,t0=0
 // Descartar los intervalos de carga y los de pestañas en segundo plano.
 document.addEventListener('visibilitychange',()=>{then=performance.now();t0=0;adjust(0)})
@@ -1372,10 +1378,10 @@ function tick(now){
   vida(p,dt,now,entorno)
   coches.actualizar(dt,p,entorno,!cargaInicial.hidden)
   ambulantes.actualizar(dt,p,entorno,now)
-  paraderos.actualizar(dt,p,now)
+  paraderos?.actualizar(dt,p,now)
   usada.actualizar(p,entorno,now)
   jauria.actualizar(dt,p)
-  malabares.actualizar(dt,p,now)
+  malabares?.actualizar(dt,p,now)
   // También mientras carga: al entrar, la calle ya está cerrada y no hay tirones por armar a la gente.
   ciclo.actualizar(dt,p,!!p.seat?.avion)
   deporte.actualizar(dt,p,entorno)
@@ -1396,8 +1402,8 @@ function tick(now){
     const pct=pendiente(p.x,p.z,p.a)*100+(piso.nivelCamara(p.x+3*sin(p.a),p.z-3*cos(p.a))-piso.nivelCamara(p.x-3*sin(p.a),p.z+3*cos(p.a)))*100/6
     informar('#cota',tr('{n} m s. n. m.',{n:formatoAltura.format(Math.round(2550+altura(p.x,p.z)+piso.offset))})+'   ·   '+(pct>.05?'↗ +':pct<-.05?'↘ −':'→ ')+tr('{n} %',{n:Math.abs(pct).toFixed(1).replace('.',coma)}))
    }
-   tableroBus.mostrar(piso.itinerario??piso.proximos)
-   informar('#road',hogar.adentro?hogar.lugar:piso.enMuseo?tr('Estación {nombre}',{nombre:'Museo Nacional'}):piso.enTerminal?tr('Aeropuerto El Dorado · {nivel}',{nivel:tr(piso.offset>9?'Nivel 3':piso.offset>4?'Salidas':'Llegadas')}):piso.enBus?tableroBus.titulo(piso.itinerario):piso.letreroCerro?piso.letreroCerro:piso.estacion?tr('Estación {nombre}',{nombre:piso.estacion.nombre}):tr(piso.offset< -1?nombrePaso(p.x,p.z)||'Deprimido de la 94':nombreVia()))
+   mostrarTablero(piso.itinerario??piso.proximos)
+   informar('#road',hogar.adentro?hogar.lugar:piso.enMuseo?tr('Estación {nombre}',{nombre:'Museo Nacional'}):piso.enTerminal?tr('Aeropuerto El Dorado · {nivel}',{nivel:tr(piso.offset>9?'Nivel 3':piso.offset>4?'Salidas':'Llegadas')}):piso.enBus?(tableroBus?.titulo(piso.itinerario)??'TransMilenio'):piso.letreroCerro?piso.letreroCerro:piso.estacion?tr('Estación {nombre}',{nombre:piso.estacion.nombre}):tr(piso.offset< -1?nombrePaso(p.x,p.z)||'Deprimido de la 94':nombreVia()))
    informar('#place .micro',abs(p.x)<131&&abs(p.z+115)<150?'Bogotá  /  Chicó':(p.x>345&&p.x<570&&p.z> -253&&p.z< -103?'Bogotá  /  Parque de la 93':tr('Bogotá  /  Distrito Capital')));informar('#km',String(Math.round(abs(p.v)*3.6)))
    const cerca=p.seat?null:vehiculoAccion(piso)
    const charlar=volando||piso.enBus?null:gente.etiqueta(),puesto=volando||charlar?null:puestoCercano(),comida=puesto&&COMIDAS[puesto.tipo]

@@ -651,6 +651,8 @@ export function animar(q,dt,t,p){
   const ojo=altura(p.x,p.z)+(p.height??1.9)-g.position.y-1.5
   mira={yaw:envolver(atan2(p.x-g.position.x,p.z-g.position.z)-g.rotation.y),pitch:-atan2(ojo,max(d,.5)),cerca:false}
  }else if(q.mirar!=null)mira={yaw:envolver(q.mirar-g.rotation.y),pitch:q.bajar??.08,cerca:false}
+ // El malabarista sigue al jugador con la cabeza, sin girar los pies.
+ if(q.malabar)mira.yaw=max(-1.2,min(1.2,mira.yaw))
  q.vida(paso,t,null,mira)
  if(q.florista&&!g.userData.alarma)gesto(q,t)
 }

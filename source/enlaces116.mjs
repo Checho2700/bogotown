@@ -156,6 +156,12 @@ for(const id of ['-5_-8','-6_-8','-6_-7']){
 // Debajo de las losas no hay sitio para árboles: sus ramas las atraviesan.
 const bajoLosa=(x,z,aire)=>[...rampas,medio].some(R=>{const f=frente(R,1,x,z);return !f.punta&&f.h>.05&&f.d<f.w+aire})
 for(const id of ['-5_-8','-6_-8','-6_-7']){const d=abrir(id),n=d[3].length;d[3]=d[3].filter(a=>!bajoLosa(a[0]/10,a[1]/10,1.2));if(d[3].length<n){cambiadas.add(id);console.log(id,n-d[3].length,'árboles retirados')}}
+// Los que están al lado del tablero ya alto se quedan, pero más bajos que la losa: la copa se metía en el carril.
+for(const id of ['-5_-8','-6_-8','-6_-7']){
+ const d=abrir(id);let n=0
+ for(const q of d[3])for(const R of [...rampas,medio]){const f=frente(R,1,q[0]/10,q[1]/10),tope=Math.floor((f.h-1.2)*2)/2;if(!f.punta&&f.h>4.7&&f.d<f.w+3.4&&q[2]>tope){q[2]=tope;n++}}
+ if(n){cambiadas.add(id);console.log(id,n,'árboles bajados')}
+}
 // Antejardines y accesos (jardines.js): cada uno va a 2,68 m de un tramo recto del bordillo. Los que perdieron el suyo se
 // apoyan en el nuevo y ceden por el lado de la calle; si no les queda fondo, salen.
 const RETIRO=2.68
