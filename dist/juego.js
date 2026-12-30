@@ -1618,7 +1618,8 @@ function comprobarInicio(){
 if(paseo)say(tr('Carrera 16 · Toca para tomar el control'))
 else if(tactil&&!probar)say(tr('Mueve el círculo para caminar. Desliza para mirar.'))
 function photo(){clean=!clean;$('#hud').style.display=clean?'none':'block';$('#shade').hidden=clean}
-$('#photo').onclick=photo
+$('#photo').onclick=()=>{pause();photo()}
+import('./pantallaCompleta.js').then(m=>m.pantallaCompleta($('#completa'))).catch(e=>console.warn('Sin pantalla completa.',e))
 view.addEventListener('click',()=>{if(clean)photo()})
 addEventListener('keydown',e=>{if(e.code==='KeyH'&&!paused&&!e.repeat)photo()})
 
