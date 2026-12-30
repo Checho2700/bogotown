@@ -4,6 +4,9 @@ export default {
  // Página y menú de pausa
  "Bogotown · Recorrido 3D por Bogotá":"Bogotown · A 3D tour of Bogotá",
  "Ocultar controles":"Hide controls",
+ "Pantalla completa":"Full screen",
+ "Salir de pantalla completa":"Exit full screen",
+ "Oculta los controles. Toca la escena para que vuelvan":"Hides the controls. Tap the scene to bring them back",
  "Vista limpia":"Clean view",
  "Activar sonido":"Turn sound on",
  "Sonido":"Sound",

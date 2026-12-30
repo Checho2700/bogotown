@@ -10,6 +10,7 @@ import {superficiesSalto} from './salto.js'
 import {accion} from './accion.js'
 import {infraestructura,corte94} from './pisos.js'
 import {mirada,orientar} from './mirada.js'
+import {pantallaCompleta} from './pantallaCompleta.js'
 import {mandoListo,segun,doble,glifo} from './leyendas.js'
 import {circular} from "./rodantes.js"
 import {ambulancias} from './ambulancias.js'
@@ -1587,7 +1588,8 @@ function comprobarInicio(){
 if(paseo)say(tr('Carrera 16 · Toca para tomar el control'))
 else if(tactil&&!probar)say(tr('Mueve el círculo para caminar. Desliza para mirar.'))
 function photo(){clean=!clean;$('#hud').style.display=clean?'none':'block';$('#shade').hidden=clean}
-$('#photo').onclick=photo
+$('#photo').onclick=()=>{pause();photo()}
+pantallaCompleta($('#completa'))
 view.addEventListener('click',()=>{if(clean)photo()})
 addEventListener('keydown',e=>{if(e.code==='KeyH'&&!paused&&!e.repeat)photo()})
 
