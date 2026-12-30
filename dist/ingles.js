@@ -16,6 +16,8 @@ export default {
  "Explorar la ciudad":"Explore the city",
  "Mapa · G":"Map · G",
  "Modelos 3D":"3D models",
+ "Cómo jugar":"How to play",
+ "Guía para jugar":"How to play guide",
  "Subir al carro":"Get in the car",
  "Cambiar cámara":"Change camera",
  "Ver en primera persona":"First-person view",
