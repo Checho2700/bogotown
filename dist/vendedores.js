@@ -614,9 +614,9 @@ export async function vestir(q){
   q.g.add(c);q.cuerpo=c;q.mix=mix
   q.vida=reposo(T,q.g,c,mix,r)
   q.mano=c.getObjectByName('Hand_R')
-  if(q.florista){
+  if(q.florista||q.malabar){
    q.huesos=Object.fromEntries(['UpperArm_L','LowerArm_L','UpperArm_R','LowerArm_R','Hand_L','Spine','Head'].map(n=>[n,c.getObjectByName(n)]))
-   q.ropa=q.florista.delantal?cortarDelantal(modelo,q.florista.delantal):null
+   q.ropa=q.florista?.delantal?cortarDelantal(modelo,q.florista.delantal):null
   }
   scene.add(q.g)
  }catch(e){console.warn('Vendedor',e);q.fallo=performance.now()+10000}
@@ -660,7 +660,7 @@ export function animar(q,dt,t,p){
 // con los mismos ejes de brazo de centroVida.js: x negativo adelanta el brazo.
 const PISO_PLAZA=.247
 const ejeCodo=[1,-1].map(k=>new T.Vector3(cos(.68),k*sin(.68),0))
-function brazo(q,lado,x,z,codo,y=0){
+export function brazo(q,lado,x,z,codo,y=0){
  const k=lado==='L'?1:-1
  q.huesos['UpperArm_'+lado].rotation.set(x,k*y,k*(-.64+z),'XZY')
  q.huesos['LowerArm_'+lado].quaternion.setFromAxisAngle(ejeCodo[k>0?0:1],-codo)
@@ -685,7 +685,7 @@ const Mf=new T.Matrix4(),Va=new T.Vector3(),Vb=new T.Vector3(),Qf=new T.Quaterni
 // Vendedor de semáforo: espera en la esquina de un acceso regulado y, con el
 // rojo para ese acceso, baja junto a la ventanilla del primer carro detenido
 // en el carril derecho; vuelve al andén antes del verde o si el carro arranca.
-function rojoRestante(t,e,principal){
+export function rojoRestante(t,e,principal){
  if(fase(t,e,principal)!==0)return 0
  let s=0
  while(s<40&&fase(t+s+.5,e,principal)===0)s+=.5
